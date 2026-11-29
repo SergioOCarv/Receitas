@@ -416,9 +416,9 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 - Criar: comando `bombocado:email-teste {para}`.
 - Teste: `tests/Feature/EmailTest.php`.
 
-- [ ] Testes (mailer `array`): o assunto ganha ` - teste do docker` fora da produção e não ganha em produção; o comando manda um e-mail para o endereço pedido.
-- [ ] Envio real pelo Docker de testes: `scripts/dc.sh php artisan bombocado:email-teste <e-mail do Sergio>`. O Sergio confirma que chegou (e não caiu no spam).
-- [ ] Commit: `E-mail do Bom Bocado pelo Gmail do app (passo 20)`.
+- [x] Testes (mailer `array`): o assunto ganha ` - teste do docker` fora da produção e não ganha em produção; o comando manda um e-mail para o endereço pedido.
+- [x] Envio real pelo Docker de testes: `scripts/dc.sh php artisan bombocado:email-teste <e-mail do Sergio>`. O Sergio confirma que chegou (e não caiu no spam).
+- [x] Commit: `E-mail do Bom Bocado pelo Gmail do app (passo 20)`.
 
 ### Passo 21: convites (administrador)
 
