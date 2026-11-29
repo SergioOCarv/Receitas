@@ -348,5 +348,7 @@ Feito em 2026-11-27. Tarefa nova não foi preciso: a `\Claude\Docker-WSL (Claude
 
 ### Passo 15: 🙋 instalar no celular
 
-- [ ] O Sergio abre o endereço no Chrome do Android → menu ⋮ → "Instalar app".
-- [ ] Esperado: o ícone azul da rosquinha na tela inicial com o nome "Bom Bocado"; ao abrir, tela cheia sem a barra do Chrome, na tela de login.
+- [x] O Sergio abre o endereço no Chrome do Android → menu ⋮ → "Instalar app".
+- [x] Esperado: o ícone azul da rosquinha na tela inicial com o nome "Bom Bocado"; ao abrir, tela cheia sem a barra do Chrome, na tela de login.
+
+Feito em 2026-11-28 (Samsung, Android). Na primeira tentativa, o app ficou instalado pela metade: o Chrome dizia "já está instalado", mas não havia ícone nem app na gaveta. Resolveu com "Limpar e redefinir" nas configurações do site e instalar de novo (o "Bloquear layout da tela inicial" do Samsung pode impedir o ícone). "Criar atalho" faz só um atalho do Chrome, que abre com a barra de endereço: não usar. O app abria na página de boas-vindas do Laravel: o `/` passou a levar ao painel (e, sem login, à tela de login), teste `EnderecoInicialTest`. IP real conferido: a sessão do celular gravou o IPv6 da operadora.

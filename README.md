@@ -4,7 +4,7 @@
 
 Um livro de receitas para o celular Android. Viu uma receita no Instagram, no YouTube ou num site? Toque em **Compartilhar → Bom Bocado** e pronto: o app lê o link, monta a receita com ingredientes e modo de preparo, escolhe os tipos (quente, gelado, assado, bebida…) e guarda no seu livro. Sem formulário e sem perguntas.
 
-> **Situação:** em construção. Os testes de viabilidade terminaram e o esqueleto do app está pronto: login sem cadastro aberto, visual do Bom Bocado nos temas claro e escuro, ícone e instalação como app (PWA). A próxima etapa é publicar a primeira versão para instalar no celular. O andamento está no [roteiro](#roteiro) abaixo.
+> **Situação:** em construção. O esqueleto do app já está publicado e instalado num celular Android: abre em tela cheia, com o ícone do Bom Bocado, direto na tela de login. Ainda não dá para entrar: as contas, os convites e a tela de login com a cara do app chegam na próxima etapa. O andamento está no [roteiro](#roteiro) abaixo.
 
 ![Telas do Bom Bocado nos temas claro e escuro](docs/prototipos/telas-bom-bocado.png)
 
@@ -137,8 +137,8 @@ O trabalho está dividido em 12 fases e 77 passos pequenos, cada um feito e test
 |---|---|---|
 | 0 | Testes de viabilidade: leitura de Instagram, YouTube e sites; custo da IA; publicação pela internet | Concluída |
 | 1 | Esqueleto do app, tema visual (claro e escuro), ícone e PWA | Concluída |
-| 2 | Primeira publicação: o app instalável no celular | Em andamento |
-| 3 | Contas: login, convites, esqueci a senha, foto de perfil | |
+| 2 | Primeira publicação: o app instalável no celular | Concluída |
+| 3 | Contas: login, convites, esqueci a senha, foto de perfil | Em andamento |
 | 4 | Receitas feitas à mão, com foto | |
 | 5 | Lista, busca e filtros | |
 | 6 | Livros compartilhados e exclusão de conta | |

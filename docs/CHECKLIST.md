@@ -31,7 +31,7 @@ Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 - [x] 12 Arquivos de produção
 - [x] 13 🙋 Segredos de produção
 - [x] 14 Primeira publicação + Funnel
-- [ ] 15 🙋 Instalar no celular
+- [x] 15 🙋 Instalar no celular
 
 ## Fase 3 – Contas e acesso
 - [ ] 16 Detalhar a fase
