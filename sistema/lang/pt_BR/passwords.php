@@ -1,10 +1,11 @@
 <?php
 
-// Mensagens do "esqueci a senha" (o fluxo completo é o passo 21).
+// Mensagens do "esqueci a senha" (passo 23). "user" e "token" são iguais de propósito:
+// a tela não revela se o e-mail tem conta.
 return [
-    'reset' => 'Sua senha foi trocada.',
-    'sent' => 'Se o e-mail estiver cadastrado, enviamos um link para criar uma senha nova.',
+    'reset' => 'Sua senha foi trocada. Entre com a nova.',
+    'sent' => 'Se o e-mail tiver conta, o link chega em instantes.',
     'throttled' => 'Espere um pouco antes de pedir de novo.',
     'token' => 'Este link para trocar a senha não vale mais. Peça outro.',
-    'user' => 'Se o e-mail estiver cadastrado, enviamos um link para criar uma senha nova.',
+    'user' => 'Este link para trocar a senha não vale mais. Peça outro.',
 ];

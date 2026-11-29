@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\RedefinirSenhaNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -64,6 +65,12 @@ class User extends Authenticatable
     public function livroPadrao(): BelongsTo
     {
         return $this->belongsTo(Livro::class, 'livro_padrao_id');
+    }
+
+    /** E-mail do "esqueci a senha", em português. */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new RedefinirSenhaNotification($token));
     }
 
     public function estaBloqueado(): bool

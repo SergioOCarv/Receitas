@@ -455,7 +455,7 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 - Modificar: `routes/auth.php`: `throttle:6,1` (por IP) no POST de `forgot-password` e de `reset-password`, além do intervalo de 60 s por e-mail do próprio Laravel.
 - Teste: `tests/Feature/Auth/EsqueciASenhaTest.php` (substitui o `PasswordResetTest` do kit).
 
-- [ ] Testes: pedir o link manda a notificação em português; e-mail sem conta recebe a mesma resposta ("Se o e-mail tiver conta, o link chega em instantes"), sem revelar nada; o 7.º pedido no minuto é barrado; o link troca a senha, e a senha antiga deixa de valer; o link usado uma vez não vale de novo.
+- [x] Testes: pedir o link manda a notificação em português; e-mail sem conta recebe a mesma resposta ("Se o e-mail tiver conta, o link chega em instantes"), sem revelar nada; o 7.º pedido no minuto é barrado; o link troca a senha, e a senha antiga deixa de valer; o link usado uma vez não vale de novo.
 - [ ] Envio real no Docker de testes para o e-mail do Sergio; ele troca a senha pelo link e entra.
 - [ ] Commit: `Esqueci a senha em português (passo 23)`.
 

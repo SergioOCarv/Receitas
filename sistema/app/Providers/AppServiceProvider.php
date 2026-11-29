@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Support\EnderecoSeguro;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,5 +25,22 @@ class AppServiceProvider extends ServiceProvider
     {
         // Links em https:// na produção (atrás do Tailscale Funnel).
         EnderecoSeguro::aplicar($this->app->environment(), (string) config('app.url'));
+
+        $this->limitesDoEsqueciASenha();
+    }
+
+    /**
+     * "Esqueci a senha": 6 envios por minuto e por IP, em cada um dos dois formulários.
+     * O excesso volta como erro no campo de e-mail, e não como página de erro.
+     */
+    private function limitesDoEsqueciASenha(): void
+    {
+        foreach (['pedir-link', 'nova-senha'] as $nome) {
+            RateLimiter::for($nome, fn (Request $request) => Limit::perMinute(6)
+                ->by($request->ip())
+                ->response(fn (Request $request, array $cabecalhos) => back()->withErrors([
+                    'email' => trans('auth.throttle', ['seconds' => $cabecalhos['Retry-After'] ?? 60]),
+                ])));
+        }
     }
 }

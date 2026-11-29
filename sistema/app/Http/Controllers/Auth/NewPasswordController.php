@@ -17,53 +17,47 @@ use Inertia\Response;
 class NewPasswordController extends Controller
 {
     /**
-     * Show the password reset page.
+     * Tela aberta pelo link do e-mail.
      */
     public function create(Request $request): Response
     {
         return Inertia::render('auth/ResetPassword', [
-            'email' => $request->email,
+            'email' => (string) $request->query('email', ''),
             'token' => $request->route('token'),
         ]);
     }
 
     /**
-     * Handle an incoming new password request.
+     * Grava a senha nova. O link vale uma vez só.
      *
      * @throws \Illuminate\Validation\ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $request->validate([
-            'token' => 'required',
-            'email' => 'required|email',
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // Here we will attempt to reset the user's password. If it is successful we
-        // will update the password on an actual user model and persist it to the
-        // database. Otherwise we will parse the error and return the response.
-        $status = Password::reset(
+        $situacao = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user) use ($request) {
-                $user->forceFill([
+            function ($usuario) use ($request) {
+                // O "lembrar" antigo deixa de valer junto com a senha.
+                $usuario->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
                 ])->save();
 
-                event(new PasswordReset($user));
+                event(new PasswordReset($usuario));
             }
         );
 
-        // If the password was successfully reset, we will redirect the user back to
-        // the application's home authenticated view. If there is an error we can
-        // redirect them back to where they came from with their error message.
-        if ($status == Password::PasswordReset) {
-            return to_route('login')->with('status', __($status));
+        if ($situacao === Password::PasswordReset) {
+            return to_route('login')->with('status', trans($situacao));
         }
 
-        throw ValidationException::withMessages([
-            'email' => [__($status)],
-        ]);
+        throw ValidationException::withMessages(['email' => trans($situacao)]);
     }
 }
