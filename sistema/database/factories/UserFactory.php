@@ -32,6 +32,16 @@ class UserFactory extends Factory
         ];
     }
 
+    public function admin(): static
+    {
+        return $this->state(fn () => ['e_admin' => true]);
+    }
+
+    public function bloqueado(): static
+    {
+        return $this->state(fn () => ['bloqueado_em' => now()]);
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */

@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -12,8 +14,11 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
+    public const MENSAGEM_BLOQUEADA = 'Sua conta está bloqueada. Fale com o administrador.';
+
     /**
-     * The attributes that are mass assignable.
+     * Campos que podem vir de formulário. Administrador, bloqueio, foto e livro padrão
+     * ficam de fora: só o próprio app os grava.
      *
      * @var list<string>
      */
@@ -24,8 +29,6 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
-     *
      * @var list<string>
      */
     protected $hidden = [
@@ -34,8 +37,6 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -43,6 +44,30 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'e_admin' => 'boolean',
+            'bloqueado_em' => 'datetime',
         ];
+    }
+
+    /** Livros dos quais a pessoa é dona. */
+    public function livros(): HasMany
+    {
+        return $this->hasMany(Livro::class, 'dono_id');
+    }
+
+    public function livroPessoal(): HasOne
+    {
+        return $this->hasOne(Livro::class, 'dono_id')->where('e_pessoal', true);
+    }
+
+    /** Destino das receitas que chegam pelo Compartilhar. */
+    public function livroPadrao(): BelongsTo
+    {
+        return $this->belongsTo(Livro::class, 'livro_padrao_id');
+    }
+
+    public function estaBloqueado(): bool
+    {
+        return $this->bloqueado_em !== null;
     }
 }

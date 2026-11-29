@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -41,11 +42,23 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        // A checagem do bloqueio só roda com a senha certa: senha errada não revela nada.
+        $bloqueada = false;
+        $entrou = Auth::attemptWhen(
+            $this->only('email', 'password'),
+            function (User $usuario) use (&$bloqueada) {
+                $bloqueada = $usuario->estaBloqueado();
+
+                return ! $bloqueada;
+            },
+            $this->boolean('remember'),
+        );
+
+        if (! $entrou) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => $bloqueada ? User::MENSAGEM_BLOQUEADA : trans('auth.failed'),
             ]);
         }
 

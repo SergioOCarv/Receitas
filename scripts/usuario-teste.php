@@ -16,13 +16,16 @@ $email = 'teste@bombocado.local';
 $acao = $argv[1] ?? '';
 
 if ($acao === 'criar') {
-    App\Models\User::updateOrCreate(
-        ['email' => $email],
-        ['name' => 'Pessoa de Teste', 'password' => Illuminate\Support\Facades\Hash::make('senha-de-teste-123'), 'email_verified_at' => now()],
-    );
+    $usuario = App\Models\User::where('email', $email)->first()
+        ?? app(App\Acoes\CriarConta::class)->executar('Pessoa de Teste', $email, null);
+    $usuario->forceFill(['password' => Illuminate\Support\Facades\Hash::make('senha-de-teste-123')])->save();
     echo "Usuário de teste pronto: {$email}\n";
 } elseif ($acao === 'apagar') {
-    App\Models\User::where('email', $email)->delete();
+    // Os livros saem primeiro: o banco não deixa apagar um usuário que ainda é dono de um.
+    if ($usuario = App\Models\User::where('email', $email)->first()) {
+        $usuario->livros()->delete();
+        $usuario->delete();
+    }
     echo "Usuário de teste apagado.\n";
 } else {
     echo "Uso: php ../scripts/usuario-teste.php criar|apagar\n";

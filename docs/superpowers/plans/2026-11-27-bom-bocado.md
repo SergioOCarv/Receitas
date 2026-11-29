@@ -380,9 +380,9 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 - Modificar: `UserFactory` (estados `admin()` e `bloqueado()`).
 - Teste: `tests/Feature/Contas/CriarContaTest.php`, `CriarAdminTest.php`, `BloqueioTest.php`.
 
-- [ ] Testes (escrever antes, ver falhar): `CriarConta` cria o usuário, o livro pessoal (`e_pessoal` verdadeiro, dono = o usuário) e o livro padrão = o pessoal; sem senha, ninguém entra com senha vazia; o comando cria um administrador e recusa e-mail repetido; bloqueado não entra no login (e a mensagem é a de bloqueio); bloqueado já logado é deslogado na próxima página; `e_admin` não é gravado por formulário (mass assignment).
-- [ ] Rodar as migrações no banco de testes: `scripts/dc.sh php artisan migrate`.
-- [ ] Commit: `Contas: administrador, bloqueio e livro pessoal (passo 17)`.
+- [x] Testes (escrever antes, ver falhar): `CriarConta` cria o usuário, o livro pessoal (`e_pessoal` verdadeiro, dono = o usuário) e o livro padrão = o pessoal; sem senha, ninguém entra com senha vazia; o comando cria um administrador e recusa e-mail repetido; bloqueado não entra no login (e a mensagem é a de bloqueio); bloqueado já logado é deslogado na próxima página; `e_admin` não é gravado por formulário (mass assignment).
+- [x] Rodar as migrações no banco de testes: `scripts/dc.sh php artisan migrate`.
+- [x] Commit: `Contas: administrador, bloqueio e livro pessoal (passo 17)`.
 
 ### Passo 18: tela de login e limpeza do kit
 

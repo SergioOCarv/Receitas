@@ -35,7 +35,7 @@ Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 
 ## Fase 3 – Contas e acesso
 - [x] 16 Detalhar a fase
-- [ ] 17 Usuários e administrador
+- [x] 17 Usuários e administrador
 - [ ] 18 Tela de login
 - [ ] 19 🙋 Conta Gmail do app + senha de app
 - [ ] 20 Envio de e-mail
