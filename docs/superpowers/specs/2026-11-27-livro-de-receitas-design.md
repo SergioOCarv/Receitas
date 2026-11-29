@@ -52,11 +52,11 @@ Um livro de receitas no celular ou tablet Android. Quem vê uma receita no Insta
 ## 5. O que o app faz
 
 ### 5.1 Contas e acesso
-- Login com e-mail e senha. Sessão longa ("lembrar de mim"), para o Compartilhar funcionar sem pedir login toda vez **(decisão minha)**.
+- Login com e-mail e senha. Sessão longa ("lembrar de mim"), para o Compartilhar funcionar sem pedir login toda vez **(decisão minha)**. Sem a caixinha "lembrar de mim": o app sempre lembra (P44, 2026-11-28).
 - **Só o administrador (Sergio) cria contas**, por convite: informa nome e e-mail, e o app manda um link para a pessoa criar a senha. O link vale 7 dias e serve uma vez só **(decisão minha)**.
 - **Esqueci a senha:** link de redefinição por e-mail, enviado por uma conta Gmail nova, só do app, via SMTP com "senha de app" (no `.env`).
 - Ícone do usuário: uma bolinha no canto superior direito. Sem foto, mostra a inicial do nome sobre uma cor **(decisão minha)**; com foto, a foto toma o lugar da cor.
-- Tocar na bolinha abre as **opções do usuário**: trocar a foto, **mudar a senha**, escolher o **livro padrão**, **Indicar alguém** (5.15), **FAQ** (5.13), **Excluir minha conta** (5.14) e sair. O administrador vê também o item "Administração".
+- Tocar na bolinha abre as **opções do usuário**: trocar a foto, **mudar a senha**, escolher o **livro padrão**, **Indicar alguém** (5.15), **FAQ** (5.13), **Excluir minha conta** (5.14) e sair. O administrador vê também o item "Administração". A pessoa também pode **editar o próprio nome** ali (P45, 2026-11-28).
 
 ### 5.2 Livros e permissões
 - Todo usuário tem um **livro pessoal**, privado e criado junto com a conta.
@@ -122,7 +122,7 @@ O mesmo formulário serve para criar e editar: título, foto (câmera ou galeria
 As receitas já abertas e as fotos delas ficam guardadas no celular (*service worker*) e abrem sem internet. Adicionar, editar e buscar no servidor exigem conexão.
 
 ### 5.12 Administração (só o Sergio)
-Tela simples, com: convidar usuário; **indicações pendentes** (5.15), com "Convidar" ou "Recusar" num toque; lista de usuários com opção de bloquear ou desbloquear; ajustar a cota diária e o teto mensal; ver o consumo de IA no mês.
+Tela simples, com: convidar usuário; **indicações pendentes** (5.15), com "Convidar" ou "Recusar" num toque; lista de usuários com opção de bloquear ou desbloquear; ajustar a cota diária e o teto mensal; ver o consumo de IA no mês. A tela de convites lista os **convites pendentes e vencidos**, com "Reenviar" (link e prazo novos) e "Cancelar" (P46, 2026-11-28).
 
 ### 5.13 FAQ (perguntas frequentes) – incluído em 2026-11-27
 - Item **FAQ** nas opções do usuário. A tela é uma lista de perguntas.

@@ -79,14 +79,14 @@
 | Passo | Quem | O que acontece | O que você confere | Seu tempo |
 |---|---|---|---|---|
 | 16 | Claude | Detalhar a Fase 3 neste plano. **Incluir obrigatoriamente** (revisão de segurança de 2026-11-27 sobre o código do starter kit): (a) limite de tentativas (`throttle`) na confirmação de senha, na troca de senha e na exclusão de conta; (b) **tirar a troca de e-mail** das configurações do kit (o design não prevê; se um dia voltar, exigir a senha atual e confirmar o novo e-mail por link, avisando o endereço antigo). Cada item com teste | Ler o resumo | 5 min |
-| 17 | Claude | Usuários com administrador, bloqueio, foto e livro padrão; comando para criar o administrador | Nada | 0 |
-| 18 | Claude | Tela de login no visual do app, com "lembrar de mim" longo e limite de tentativas | Captura clara e escura | 5 min |
+| 17 | Claude | Usuários com administrador, bloqueio, foto e livro padrão; livro pessoal criado junto com a conta; comando para criar o administrador | Nada | 0 |
+| 18 | Claude | Tela de login no visual do app, sempre lembrando (sem caixinha, P44), com limite de tentativas; limpeza do kit (troca de e-mail, excluir conta, verificação de e-mail, aparência) | Captura clara e escura | 5 min |
 | 19 | 🙋 | Criar a conta Gmail do app, ligar a verificação em duas etapas, gerar a "senha de app" e colar no `.env` (campos que eu deixo prontos) | Campos preenchidos | 15 min |
 | 20 | Claude | Envio de e-mail funcionando (e-mail de teste) | Receber o e-mail de teste | 5 min |
-| 21 | Claude | Convites: tela do administrador "Convidar pessoa" e e-mail com o link (7 dias, uso único) | Captura da tela e do e-mail | 5 min |
+| 21 | Claude | Convites: tela do administrador "Convidar pessoa" e e-mail com o link (7 dias, uso único); lista dos convites pendentes e vencidos com "Reenviar" e "Cancelar" (P46) | Captura da tela e do e-mail | 5 min |
 | 22 | Claude | Aceitar o convite: a pessoa cria a senha, e o livro pessoal nasce junto | Captura do fluxo | 5 min |
 | 23 | Claude | Esqueci a senha, por e-mail | Receber o e-mail e trocar a senha (no Docker de testes) | 10 min |
-| 24 | Claude | Bolinha do usuário (inicial sobre cor) e tela de opções do usuário (com "Sair") | Captura | 5 min |
+| 24 | Claude | Bolinha do usuário (inicial sobre cor) e tela de opções do usuário (editar o nome, P45, e "Sair") | Captura | 5 min |
 | 25 | Claude | Trocar a foto: a bolinha passa a mostrar a foto | Captura | 5 min |
 | 26 | Claude | Mudar a senha nas preferências | Captura | 5 min |
 | 27 | 🙋 + Claude | Publico e crio a sua conta de administrador | No celular: entrar, pôr foto, trocar a senha | 10 min |
@@ -352,3 +352,154 @@ Feito em 2026-11-27. Tarefa nova não foi preciso: a `\Claude\Docker-WSL (Claude
 - [x] Esperado: o ícone azul da rosquinha na tela inicial com o nome "Bom Bocado"; ao abrir, tela cheia sem a barra do Chrome, na tela de login.
 
 Feito em 2026-11-28 (Samsung, Android). Na primeira tentativa, o app ficou instalado pela metade: o Chrome dizia "já está instalado", mas não havia ícone nem app na gaveta. Resolveu com "Limpar e redefinir" nas configurações do site e instalar de novo (o "Bloquear layout da tela inicial" do Samsung pode impedir o ícone). "Criar atalho" faz só um atalho do Chrome, que abre com a barra de endereço: não usar. O app abria na página de boas-vindas do Laravel: o `/` passou a levar ao painel (e, sem login, à tela de login), teste `EnderecoInicialTest`. IP real conferido: a sessão do celular gravou o IPv6 da operadora.
+
+
+---
+
+## Detalhe técnico – Fase 3
+
+Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1** (sem a caixinha "lembrar de mim": o app sempre lembra); **P45 = 1** (a pessoa pode editar o próprio nome nas opções do usuário); **P46 = 1** (a Administração lista os convites pendentes e vencidos, com "Reenviar" e "Cancelar"). Decisões minhas, aceitas no mesmo passo: o botão de excluir conta do kit sai já (a exclusão certa é o passo 48a); a conta do administrador nasce sem senha conhecida, e o Sergio define a senha pelo "esqueci a senha"; a tabela `livros` (sem membros) entra no passo 17, porque o livro pessoal nasce com a conta.
+
+**Regras que valem para toda a fase:**
+- Tudo em português do Brasil na tela e nos e-mails. Arquivos de tradução próprios em `sistema/lang/pt_BR/` (`auth.php`, `passwords.php`, `validation.php` só com as regras usadas, e `pt_BR.json` para as frases soltas). `APP_LOCALE=pt_BR` já está no `.env`.
+- Visual da seção 9 do design (Unbounded nos títulos, DM Sans no texto, cores `bb`, claro e escuro). As telas de conta usam um layout próprio, `layouts/LayoutConta.vue`: logo da rosquinha, título em Unbounded e o conteúdo numa coluna de até 400 px.
+- **Limite de tentativas de senha** (`app/Support/LimiteDeSenha.php`): `conferir(string $chave, string $campo): void` lança `ValidationException` no campo quando há 5 erros no último minuto ("Muitas tentativas. Tente de novo em N segundos."); `errou(string $chave): void`; `acertou(string $chave): void`. A chave leva o id do usuário (ex.: `confirmar-senha|7`). Usado na confirmação de senha (18), na troca de senha (26) e na exclusão de conta (48a, obrigatório).
+- Toda ação confere a permissão no servidor. Rotas do administrador atrás do middleware `admin` (403 para quem não é).
+- Antes de commitar: `scripts/dc.sh php artisan test` sozinho, código de saída 0.
+
+### Passo 17: usuários, administrador e livro pessoal
+
+**Arquivos:**
+- Criar: migração `adicionar_campos_de_conta_aos_usuarios` (`e_admin` bool padrão falso, `bloqueado_em` timestamp nulo, `foto` string nula, `livro_padrao_id` nulo, chave estrangeira para `livros` com `nullOnDelete`).
+- Criar: migração `criar_tabela_livros` (`id`, `nome`, `dono_id` → `users`, `e_pessoal` bool, `timestamps`). Os membros entram na Fase 6.
+- Criar: `app/Models/Livro.php` (`dono()`), e em `User`: `livros()`, `livroPessoal()`, `livroPadrao()`, `estaBloqueado(): bool`. `e_admin` e `bloqueado_em` fora do `$fillable`.
+- Criar: `app/Acoes/CriarConta.php` → `executar(string $nome, string $email, ?string $senha): User`. Numa transação: cria o usuário (senha nula vira uma senha aleatória de 64 caracteres, que ninguém conhece), cria o livro pessoal "Meu livro" e o põe como livro padrão.
+- Criar: comando `bombocado:criar-admin {email} {nome}`: usa o `CriarConta` sem senha, marca `e_admin`, recusa e-mail que já existe e termina com "Conta criada. Defina a senha pelo 'Esqueci a senha' na tela de login."
+- Criar: middleware `app/Http/Middleware/RecusarBloqueado.php` no grupo `web`: usuário bloqueado é deslogado na próxima requisição e volta ao login com "Sua conta está bloqueada. Fale com o administrador."
+- Modificar: `LoginRequest::authenticate`: conta bloqueada não entra (mesma mensagem), e o erro conta como tentativa.
+- Modificar: `UserFactory` (estados `admin()` e `bloqueado()`).
+- Teste: `tests/Feature/Contas/CriarContaTest.php`, `CriarAdminTest.php`, `BloqueioTest.php`.
+
+- [ ] Testes (escrever antes, ver falhar): `CriarConta` cria o usuário, o livro pessoal (`e_pessoal` verdadeiro, dono = o usuário) e o livro padrão = o pessoal; sem senha, ninguém entra com senha vazia; o comando cria um administrador e recusa e-mail repetido; bloqueado não entra no login (e a mensagem é a de bloqueio); bloqueado já logado é deslogado na próxima página; `e_admin` não é gravado por formulário (mass assignment).
+- [ ] Rodar as migrações no banco de testes: `scripts/dc.sh php artisan migrate`.
+- [ ] Commit: `Contas: administrador, bloqueio e livro pessoal (passo 17)`.
+
+### Passo 18: tela de login e limpeza do kit
+
+**Arquivos:**
+- Criar: `sistema/lang/pt_BR/*` (ver regras da fase).
+- Criar: `layouts/LayoutConta.vue`; modificar `pages/auth/Login.vue` (textos em português, sem a caixinha "lembrar de mim", logo da rosquinha no lugar do logo do Laravel, botão "Entrar", link "Esqueci a senha").
+- Modificar: `LoginRequest`: `Auth::attempt(..., remember: true)` sempre (P44). O limite de 5 tentativas por e-mail + IP do kit fica.
+- **Limpeza do kit (revisão de segurança de 2026-11-27):**
+  - tirar a troca de e-mail: `ProfileUpdateRequest` só com `name` (o perfil do kit some no passo 24; até lá, só o nome);
+  - tirar o botão de excluir conta: `components/DeleteUser.vue` e a rota `profile.destroy` (a exclusão certa é o passo 48a);
+  - tirar a verificação de e-mail (rotas `verification.*`, `VerifyEmail.vue`, controladores e `EmailVerificationTest`): a conta nasce por convite, e o e-mail já é conhecido. O `verified` sai da rota `dashboard`;
+  - tirar a tela de aparência (`settings/Appearance.vue`, rota `appearance`): o tema segue o celular;
+  - limite na confirmação de senha: `ConfirmablePasswordController::store` usa o `LimiteDeSenha` (chave `confirmar-senha|<id>`).
+- Teste: `tests/Feature/Auth/LoginTest.php` (substitui o `AuthenticationTest` do kit, em português), `tests/Feature/Auth/LimpezaDoKitTest.php`, `PasswordConfirmationTest` ajustado.
+
+- [ ] Testes: login entra e grava o cookie "lembrar" (`remember_web_*`) sem marcar nada; senha errada não entra; a 6.ª tentativa errada mostra "Muitas tentativas"; a página de login está em português; `PATCH settings/profile` com outro `email` **não** muda o e-mail; `DELETE settings/profile` dá 404 ou 405; `verify-email` e `settings/appearance` dão 404; confirmação de senha: a 6.ª errada no minuto mostra "Muitas tentativas", e a certa, depois de esperar (`$this->travel(61)->seconds()`), passa.
+- [ ] `npm run build`; captura clara e escura: `node scripts/capturar.mjs --url http://localhost:8085/receitas/login --saida docs/capturas/18-login.png --dupla`.
+- [ ] Commit: `Tela de login do Bom Bocado e limpeza do kit (passo 18)`.
+
+### Passo 19: 🙋 conta Gmail do app
+
+- [ ] Eu deixo prontos, vazios e comentados, os campos `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS` no `sistema/.env` (testes) e no `.env.example`, com `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtps`, `MAIL_HOST=smtp.gmail.com` e `MAIL_PORT=465`. Confiro o `.gitignore`.
+- [ ] O Sergio cria a conta Gmail do app, liga a verificação em duas etapas, gera a "senha de app" (myaccount.google.com → Segurança → Senhas de app) e preenche os três campos do `sistema/.env`. Eu confiro só os nomes preenchidos, nunca os valores.
+- [ ] Na produção, os mesmos valores são copiados do `sistema/.env` para `C:\Receitas-producao\segredos\.env` no passo 27, sem aparecer na tela.
+
+### Passo 20: envio de e-mail
+
+**Arquivos:**
+- Criar: `app/Listeners/MarcarEmailDeTeste.php` (evento `MessageSending`): fora da produção, acrescenta ` - teste do docker` ao fim do assunto (regra geral do plano).
+- Criar: tema dos e-mails (`php artisan vendor:publish --tag=laravel-mail`, ajustado: nome "Bom Bocado", cor `#FF6B2C` no botão, sem "Regards, Laravel", rodapé em português).
+- Criar: comando `bombocado:email-teste {para}`.
+- Teste: `tests/Feature/EmailTest.php`.
+
+- [ ] Testes (mailer `array`): o assunto ganha ` - teste do docker` fora da produção e não ganha em produção; o comando manda um e-mail para o endereço pedido.
+- [ ] Envio real pelo Docker de testes: `scripts/dc.sh php artisan bombocado:email-teste <e-mail do Sergio>`. O Sergio confirma que chegou (e não caiu no spam).
+- [ ] Commit: `E-mail do Bom Bocado pelo Gmail do app (passo 20)`.
+
+### Passo 21: convites (administrador)
+
+**Arquivos:**
+- Criar: migração `criar_tabela_convites` (`id`, `nome`, `email`, `token_hash` (SHA-256 do token; o token só existe no link), `convidado_por_id`, `expira_em`, `usado_em` nulo, `cancelado_em` nulo, `timestamps`).
+- Criar: `app/Models/Convite.php` (`situacao(): string` → `pendente`, `vencido`, `aceito` ou `cancelado`; `scopeAbertos` = pendentes e vencidos) e `app/Acoes/EnviarConvite.php` → `executar(string $nome, string $email, User $admin): Convite` (gera token de 64 caracteres, validade de 7 dias, manda a notificação). **Reenviar** gera token e prazo novos no mesmo convite, e o link antigo deixa de valer.
+- Criar: `app/Notifications/ConviteNotification.php` (assunto "Você foi convidado para o Bom Bocado"; botão "Criar minha senha" com `route('convite.mostrar', $token)`; texto dizendo que o link vale 7 dias e uma vez só).
+- Criar: middleware `admin` (alias em `bootstrap/app.php`).
+- Criar: `app/Http/Controllers/Admin/ConviteController.php`: `index` (GET `admin/convites`), `store` (POST), `reenviar` (POST `admin/convites/{convite}/reenviar`) e `destroy` (DELETE `admin/convites/{convite}`, marca `cancelado_em`).
+- Criar: `pages/admin/Convites.vue` (formulário "Convidar pessoa", com nome e e-mail; lista dos convites abertos com a situação, a validade e os botões "Reenviar" e "Cancelar").
+- Teste: `tests/Feature/Admin/ConvitesTest.php`.
+
+- [ ] Testes: quem não é administrador recebe 403 em todas as rotas; convidar manda a notificação (`Notification::fake`) e grava só o hash do token; e-mail que já tem conta ou convite pendente é recusado com mensagem no campo; reenviar troca o token (o antigo deixa de achar o convite) e renova os 7 dias; cancelar tira o convite da lista; convite aceito some da lista.
+- [ ] Capturas: a tela de convites (com um convite pendente e um vencido) e o e-mail (o HTML da notificação gravado num arquivo e capturado pelo `capturar.mjs`).
+- [ ] Commit: `Convites do administrador (passo 21)`.
+
+### Passo 22: aceitar o convite
+
+**Arquivos:**
+- Criar: `app/Http/Controllers/AceitarConviteController.php`: `mostrar` (GET `convite/{token}`, só visitante) e `aceitar` (POST `convite/{token}`), com `throttle:10,1`.
+- Criar: `pages/auth/AceitarConvite.vue` (nome já preenchido e editável, e-mail só para ver, senha e confirmação; botão "Criar minha conta").
+- Reaproveitar: `CriarConta` (passo 17), na mesma transação que marca `usado_em`.
+- Teste: `tests/Feature/Contas/AceitarConviteTest.php`.
+
+- [ ] Testes: link válido mostra a tela com nome e e-mail; aceitar cria a conta, o livro pessoal e o livro padrão, marca o convite como usado e já entra no app; o mesmo link de novo, um link vencido, cancelado ou inventado mostram "Este convite não vale mais. Peça um novo ao administrador." (sem dizer o motivo); senha curta ou sem confirmação é recusada; se o e-mail ganhou conta nesse meio-tempo, recusa sem criar outra.
+- [ ] Captura do fluxo (tela do convite e o app logo depois).
+- [ ] Commit: `Aceitar convite e criar a senha (passo 22)`.
+
+### Passo 23: esqueci a senha
+
+**Arquivos:**
+- Modificar: `pages/auth/ForgotPassword.vue` e `ResetPassword.vue` (português, `LayoutConta`).
+- Criar: `app/Notifications/RedefinirSenhaNotification.php` (português, botão "Criar nova senha", validade de 60 minutos) e `User::sendPasswordResetNotification`.
+- Modificar: `routes/auth.php`: `throttle:6,1` (por IP) no POST de `forgot-password` e de `reset-password`, além do intervalo de 60 s por e-mail do próprio Laravel.
+- Teste: `tests/Feature/Auth/EsqueciASenhaTest.php` (substitui o `PasswordResetTest` do kit).
+
+- [ ] Testes: pedir o link manda a notificação em português; e-mail sem conta recebe a mesma resposta ("Se o e-mail tiver conta, o link chega em instantes"), sem revelar nada; o 7.º pedido no minuto é barrado; o link troca a senha, e a senha antiga deixa de valer; o link usado uma vez não vale de novo.
+- [ ] Envio real no Docker de testes para o e-mail do Sergio; ele troca a senha pelo link e entra.
+- [ ] Commit: `Esqueci a senha em português (passo 23)`.
+
+### Passo 24: bolinha do usuário e opções
+
+**Arquivos:**
+- Criar: `components/BolinhaUsuario.vue` (inicial do nome sobre uma cor da paleta dos tipos, escolhida pelo id; com foto, a foto).
+- Modificar: `layouts/AppLayout.vue` → barra de cima do design ("Bom Bocado" em Unbounded à esquerda, bolinha à direita). Tirar a barra lateral e o menu do kit (`AppSidebar`, `NavMain`, `NavUser`, `UserMenuContent`, `PlaceholderPattern`).
+- Modificar: `pages/Dashboard.vue` → "Suas receitas vão aparecer aqui" (a lista vazia de verdade é o passo 31).
+- Criar: `app/Http/Controllers/ContaController.php` e `pages/conta/Opcoes.vue` (GET `conta`): nome (editável, P45, PATCH `conta/nome`), "Trocar foto" (25), "Mudar senha" (26), "Administração" (só o administrador; leva a `admin/convites`) e "Sair". Os itens das fases seguintes ("Livro padrão", "Indicar alguém", "FAQ", "Excluir minha conta") entram nos passos deles, sem aparecer antes.
+- Remover: `routes/settings.php`, `pages/settings/*`, `layouts/settings/*` e os testes `Settings/*` (o que valia passa para `conta`).
+- Teste: `tests/Feature/Contas/OpcoesTest.php`.
+
+- [ ] Testes: a página de opções abre logada e manda para o login sem estar; o administrador vê "Administração" e o usuário comum não; mudar o nome grava (obrigatório, até 80 caracteres) e não aceita mudar o e-mail; "Sair" desloga; `settings/*` dá 404.
+- [ ] Captura clara e escura da tela inicial com a bolinha e da tela de opções.
+- [ ] Commit: `Bolinha do usuário e tela de opções (passo 24)`.
+
+### Passo 25: trocar a foto
+
+**Arquivos:**
+- Biblioteca de imagem (vale também para o passo 32): `intervention/image` 3 com o driver GD. **Conferir no começo do passo** se o GD do PHP 8.5 lê HEIC no Docker de testes e na imagem de produção; se não ler, trocar para o Imagick nas duas (o Docker de testes imita a KingHost: anotar a diferença no `CLAUDE.md`).
+- Criar: `app/Acoes/SalvarFotoPerfil.php` → `executar(User $usuario, UploadedFile $arquivo): void` (recorta quadrado, reduz para 400×400, grava JPEG em `storage/app/public/perfis/<id>-<aleatório>.jpg` e apaga a foto anterior).
+- Criar: POST `conta/foto` e DELETE `conta/foto` (tirar a foto); tela com o seletor de arquivo (câmera ou galeria: `accept="image/*"`).
+- Teste: `tests/Feature/Contas/FotoPerfilTest.php` (`Storage::fake('public')`, `UploadedFile::fake()->image()`).
+
+- [ ] Testes: JPEG, PNG e WebP até 15 MB são aceitos, e a foto sai 400×400; PDF, arquivo maior que 15 MB e imagem quebrada são recusados com mensagem em português; a foto antiga é apagada ao trocar; tirar a foto volta para a inicial.
+- [ ] Captura da bolinha com foto (clara e escura).
+- [ ] Commit: `Foto do perfil (passo 25)`.
+
+### Passo 26: mudar a senha
+
+**Arquivos:**
+- Criar: GET/PUT `conta/senha` e `pages/conta/Senha.vue` (senha atual, nova senha e confirmação).
+- Lógica: confere a senha atual com o `LimiteDeSenha` (chave `trocar-senha|<id>`), grava a nova, encerra as outras sessões (`Auth::logoutOtherDevices`) e mostra "Senha alterada".
+- Teste: `tests/Feature/Contas/MudarSenhaTest.php` (substitui o `PasswordUpdateTest` do kit).
+
+- [ ] Testes: senha atual certa troca a senha; errada não troca; a 6.ª errada no minuto mostra "Muitas tentativas", mesmo com a senha certa; nova senha curta ou sem confirmação é recusada; as outras sessões do usuário saem.
+- [ ] Captura.
+- [ ] Commit: `Mudar a senha (passo 26)`.
+
+### Passo 27: 🙋 publicar e criar a conta do Sergio
+
+- [ ] Copiar `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS` do `sistema/.env` para `C:\Receitas-producao\segredos\.env`, sem mostrar os valores; conferir só que estão preenchidos.
+- [ ] Publicar (`echo producao | powershell -File producao/publicar.ps1`); conferir o login pelo Funnel (200).
+- [ ] Criar o administrador na produção: `docker compose -p receitas-producao exec -T -u www-data web php artisan bombocado:criar-admin <e-mail do Sergio> "Sergio"` (pelo Git Bash, com `MSYS_NO_PATHCONV=1`).
+- [ ] O Sergio, no celular: "Esqueci a senha" → recebe o e-mail (sem " - teste do docker" no assunto) → cria a senha → entra → põe a foto → troca a senha.
+- [ ] Atualizar o README (fim da Fase 3: roteiro e "Situação"), o `CLAUDE.md` e o checklist. Commit.

@@ -34,7 +34,7 @@ Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 - [x] 15 🙋 Instalar no celular
 
 ## Fase 3 – Contas e acesso
-- [ ] 16 Detalhar a fase
+- [x] 16 Detalhar a fase
 - [ ] 17 Usuários e administrador
 - [ ] 18 Tela de login
 - [ ] 19 🙋 Conta Gmail do app + senha de app
