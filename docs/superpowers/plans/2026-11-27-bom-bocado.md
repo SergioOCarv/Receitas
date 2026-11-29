@@ -404,7 +404,7 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 
 ### Passo 19: 🙋 conta Gmail do app
 
-- [ ] Eu deixo prontos, vazios e comentados, os campos `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS` no `sistema/.env` (testes) e no `.env.example`, com `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtps`, `MAIL_HOST=smtp.gmail.com` e `MAIL_PORT=465`. Confiro o `.gitignore`.
+- [x] Eu deixo prontos, vazios e comentados, os campos `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS` no `sistema/.env` (testes) e no `.env.example`, com `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtps`, `MAIL_HOST=smtp.gmail.com` e `MAIL_PORT=465`. Confiro o `.gitignore`.
 - [ ] O Sergio cria a conta Gmail do app, liga a verificação em duas etapas, gera a "senha de app" (myaccount.google.com → Segurança → Senhas de app) e preenche os três campos do `sistema/.env`. Eu confiro só os nomes preenchidos, nunca os valores.
 - [ ] Na produção, os mesmos valores são copiados do `sistema/.env` para `C:\Receitas-producao\segredos\.env` no passo 27, sem aparecer na tela.
 
