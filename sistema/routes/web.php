@@ -3,9 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome');
-})->name('home');
+// Endereço inicial do app instalado (start_url do manifest). O painel exige login:
+// quem não entrou cai na tela de login; quem já entrou vai direto para o painel.
+Route::redirect('/', 'dashboard')->name('home');
 
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
