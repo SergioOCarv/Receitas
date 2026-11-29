@@ -7,6 +7,8 @@ certificados/
 # Dependências e gerados
 node_modules/
 vendor/
+# ...menos os modelos de e-mail publicados do Laravel (passo 20), que são código do app
+!sistema/resources/views/vendor/
 
 # Sistema
 Thumbs.db
