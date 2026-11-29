@@ -57,7 +57,7 @@ class BloqueioTest extends TestCase
 
         // X-Inertia: é como o app envia os formulários (o redirecionamento precisa sair como 303).
         $this->actingAs($usuario)
-            ->patch('/settings/profile', ['name' => 'Depois', 'email' => $usuario->email], ['X-Inertia' => 'true'])
+            ->patch('/conta/nome', ['name' => 'Depois'], ['X-Inertia' => 'true'])
             ->assertStatus(303)
             ->assertRedirect(route('login'));
 

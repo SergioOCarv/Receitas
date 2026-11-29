@@ -1,0 +1,90 @@
+<script setup lang="ts">
+// Opções do usuário (passo 24). Os itens das próximas etapas entram quando existirem.
+import BolinhaUsuario from '@/components/BolinhaUsuario.vue';
+import InputError from '@/components/InputError.vue';
+import type { SharedData } from '@/types';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { ChevronLeft, ChevronRight, LoaderCircle, LogOut, ShieldCheck } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+
+defineProps<{
+    status?: string;
+}>();
+
+const usuario = computed(() => usePage<SharedData>().props.auth.user);
+
+const form = useForm({ name: usuario.value.name });
+
+const salvar = () => {
+    form.patch(route('conta.nome'), {
+        preserveScroll: true,
+        // O servidor tira os espaços das pontas: o campo passa a mostrar o nome gravado.
+        onSuccess: () => {
+            form.defaults({ name: usuario.value.name });
+            form.reset();
+        },
+    });
+};
+
+const saindo = ref(false);
+
+const sair = () => {
+    saindo.value = true;
+    router.post(route('logout'), {}, { onFinish: () => (saindo.value = false) });
+};
+
+const campo =
+    'block h-12 w-full rounded-xl bg-bb-campo px-4 text-base text-bb-texto outline-none placeholder:text-bb-texto-suave focus:ring-2 focus:ring-bb-laranja';
+const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisoria text-left text-base font-bold';
+</script>
+
+<template>
+    <Head title="Minha conta" />
+
+    <!-- Sem o usuário (logo depois de "Sair"), não há o que mostrar. -->
+    <div v-if="usuario" class="min-h-svh bg-bb-fundo text-bb-texto">
+        <div class="mx-auto w-full max-w-[520px] px-[18px] pb-10">
+            <header class="flex items-center gap-1 py-3">
+                <Link :href="route('dashboard')" class="-ml-2 grid h-11 w-11 place-items-center rounded-full" aria-label="Voltar">
+                    <ChevronLeft class="h-6 w-6" />
+                </Link>
+                <h1 class="font-titulo text-[22px] tracking-tight">Minha conta</h1>
+            </header>
+
+            <div class="mb-6 mt-2 flex flex-col items-center gap-2.5 text-center">
+                <BolinhaUsuario :id="usuario.id" :nome="usuario.name" :foto="usuario.foto" class="h-[88px] w-[88px] text-[34px]" />
+                <span class="break-all text-[15px] text-bb-texto-suave">{{ usuario.email }}</span>
+            </div>
+
+            <p v-if="status" role="status" class="mb-4 rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">{{ status }}</p>
+
+            <form @submit.prevent="salvar" class="grid gap-2">
+                <label for="name" class="text-sm font-bold">Nome</label>
+                <div class="flex gap-2">
+                    <input id="name" v-model="form.name" type="text" required maxlength="80" autocomplete="name" :class="campo" />
+                    <button
+                        type="submit"
+                        :disabled="form.processing || !form.isDirty"
+                        class="flex h-12 shrink-0 items-center gap-2 rounded-xl bg-bb-botao px-4 text-sm font-bold text-bb-botao-texto disabled:opacity-40"
+                    >
+                        <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
+                        Salvar
+                    </button>
+                </div>
+                <InputError :message="form.errors.name" />
+            </form>
+
+            <nav class="mt-8 border-t border-bb-divisoria">
+                <Link v-if="usuario.e_admin" :href="route('admin.convites.index')" :class="item">
+                    <ShieldCheck class="h-5 w-5" />
+                    <span class="flex-1">Administração</span>
+                    <ChevronRight class="h-5 w-5 text-bb-texto-suave" />
+                </Link>
+                <button type="button" :disabled="saindo" @click="sair" :class="[item, 'disabled:opacity-60']">
+                    <LogOut class="h-5 w-5" />
+                    <span class="flex-1">Sair</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+</template>

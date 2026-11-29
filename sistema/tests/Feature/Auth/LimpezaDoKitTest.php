@@ -7,29 +7,16 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 // Partes do starter kit retiradas no passo 18 (revisão de segurança de 2026-11-27).
+// O perfil e as configurações do kit saíram no passo 24 (ver Contas\OpcoesTest).
 class LimpezaDoKitTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_o_perfil_muda_o_nome_mas_nao_o_email(): void
-    {
-        $usuario = User::factory()->create(['email' => 'antes@exemplo.com']);
-
-        $this->actingAs($usuario)
-            ->patch('/settings/profile', ['name' => 'Novo Nome', 'email' => 'outro@exemplo.com'])
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/settings/profile');
-
-        $usuario->refresh();
-        $this->assertSame('Novo Nome', $usuario->name);
-        $this->assertSame('antes@exemplo.com', $usuario->email);
-    }
-
-    public function test_nao_existe_excluir_conta_pelo_perfil(): void
+    public function test_nao_existe_excluir_conta(): void
     {
         $usuario = User::factory()->create();
 
-        $resposta = $this->actingAs($usuario)->delete('/settings/profile', ['password' => 'password']);
+        $resposta = $this->actingAs($usuario)->delete('/conta', ['password' => 'password']);
 
         $this->assertContains($resposta->getStatusCode(), [404, 405]);
         $this->assertNotNull($usuario->fresh());

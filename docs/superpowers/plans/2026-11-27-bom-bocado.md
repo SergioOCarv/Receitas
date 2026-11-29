@@ -469,9 +469,9 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 - Remover: `routes/settings.php`, `pages/settings/*`, `layouts/settings/*` e os testes `Settings/*` (o que valia passa para `conta`).
 - Teste: `tests/Feature/Contas/OpcoesTest.php`.
 
-- [ ] Testes: a página de opções abre logada e manda para o login sem estar; o administrador vê "Administração" e o usuário comum não; mudar o nome grava (obrigatório, até 80 caracteres) e não aceita mudar o e-mail; "Sair" desloga; `settings/*` dá 404.
-- [ ] Captura clara e escura da tela inicial com a bolinha e da tela de opções.
-- [ ] Commit: `Bolinha do usuário e tela de opções (passo 24)`.
+- [x] Testes: a página de opções abre logada e manda para o login sem estar; o administrador vê "Administração" e o usuário comum não; mudar o nome grava (obrigatório, até 80 caracteres) e não aceita mudar o e-mail; "Sair" desloga; `settings/*` dá 404.
+- [x] Captura clara e escura da tela inicial com a bolinha e da tela de opções.
+- [x] Commit: `Bolinha do usuário e tela de opções (passo 24)`.
 
 ### Passo 25: trocar a foto
 
@@ -489,7 +489,7 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 
 **Arquivos:**
 - Criar: GET/PUT `conta/senha` e `pages/conta/Senha.vue` (senha atual, nova senha e confirmação).
-- Lógica: confere a senha atual com o `LimiteDeSenha` (chave `trocar-senha|<id>`), grava a nova, encerra as outras sessões (`Auth::logoutOtherDevices`) e mostra "Senha alterada".
+- Lógica: confere a senha atual com o `LimiteDeSenha` (chave `trocar-senha|<id>`), grava a nova, encerra as outras sessões e mostra "Senha alterada". Decisão do Sergio (2026-11-29): vale também para a redefinição pelo "esqueci a senha"; o `Auth::logoutOtherDevices` sozinho não basta (falta apagar as sessões do banco ou ligar o `AuthenticateSession`).
 - Teste: `tests/Feature/Contas/MudarSenhaTest.php` (substitui o `PasswordUpdateTest` do kit).
 
 - [ ] Testes: senha atual certa troca a senha; errada não troca; a 6.ª errada no minuto mostra "Muitas tentativas", mesmo com a senha certa; nova senha curta ou sem confirmação é recusada; as outras sessões do usuário saem.
