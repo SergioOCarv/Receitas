@@ -24,6 +24,9 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+
+    // Link do e-mail de convite. O endereço já é usado pelo passo 21; a tela chega no passo 22.
+    Route::get('convite/{token}', fn () => abort(404))->name('convite.mostrar');
 });
 
 // Sem verificação de e-mail (passo 18): a conta nasce por convite, e o e-mail já é conhecido.

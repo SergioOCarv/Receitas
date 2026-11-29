@@ -19,6 +19,7 @@ return [
     'attributes' => [
         'email' => 'o e-mail',
         'name' => 'o nome',
+        'nome' => 'o nome',
         'password' => 'a senha',
         'current_password' => 'a senha atual',
         'password_confirmation' => 'a confirmação da senha',

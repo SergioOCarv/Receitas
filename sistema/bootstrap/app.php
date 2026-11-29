@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RecusarBloqueado;
+use App\Http\Middleware\SomenteAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -26,6 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
         );
         // Fora do ambiente local, só aceita o endereço do APP_URL (o do Funnel).
         $middleware->trustHosts();
+
+        $middleware->alias(['admin' => SomenteAdmin::class]);
 
         $middleware->web(append: [
             HandleInertiaRequests::class,

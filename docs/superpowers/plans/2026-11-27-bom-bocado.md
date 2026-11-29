@@ -431,9 +431,9 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 - Criar: `pages/admin/Convites.vue` (formulário "Convidar pessoa", com nome e e-mail; lista dos convites abertos com a situação, a validade e os botões "Reenviar" e "Cancelar").
 - Teste: `tests/Feature/Admin/ConvitesTest.php`.
 
-- [ ] Testes: quem não é administrador recebe 403 em todas as rotas; convidar manda a notificação (`Notification::fake`) e grava só o hash do token; e-mail que já tem conta ou convite pendente é recusado com mensagem no campo; reenviar troca o token (o antigo deixa de achar o convite) e renova os 7 dias; cancelar tira o convite da lista; convite aceito some da lista.
-- [ ] Capturas: a tela de convites (com um convite pendente e um vencido) e o e-mail (o HTML da notificação gravado num arquivo e capturado pelo `capturar.mjs`).
-- [ ] Commit: `Convites do administrador (passo 21)`.
+- [x] Testes: quem não é administrador recebe 403 em todas as rotas; convidar manda a notificação (`Notification::fake`) e grava só o hash do token; e-mail que já tem conta ou convite pendente é recusado com mensagem no campo; reenviar troca o token (o antigo deixa de achar o convite) e renova os 7 dias; cancelar tira o convite da lista; convite aceito some da lista.
+- [x] Capturas: a tela de convites (com um convite pendente e um vencido) e o e-mail (o HTML da notificação gravado num arquivo e capturado pelo `capturar.mjs`).
+- [x] Commit: `Convites do administrador (passo 21)`.
 
 ### Passo 22: aceitar o convite
 

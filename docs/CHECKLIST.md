@@ -39,7 +39,7 @@ Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 - [x] 18 Tela de login
 - [x] 19 🙋 Conta Gmail do app + senha de app
 - [x] 20 Envio de e-mail
-- [ ] 21 Convites
+- [x] 21 Convites
 - [ ] 22 Aceitar convite
 - [ ] 23 Esqueci a senha
 - [ ] 24 Bolinha do usuário + opções
