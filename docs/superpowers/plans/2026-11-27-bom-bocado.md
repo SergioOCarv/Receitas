@@ -398,9 +398,9 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
   - limite na confirmação de senha: `ConfirmablePasswordController::store` usa o `LimiteDeSenha` (chave `confirmar-senha|<id>`).
 - Teste: `tests/Feature/Auth/LoginTest.php` (substitui o `AuthenticationTest` do kit, em português), `tests/Feature/Auth/LimpezaDoKitTest.php`, `PasswordConfirmationTest` ajustado.
 
-- [ ] Testes: login entra e grava o cookie "lembrar" (`remember_web_*`) sem marcar nada; senha errada não entra; a 6.ª tentativa errada mostra "Muitas tentativas"; a página de login está em português; `PATCH settings/profile` com outro `email` **não** muda o e-mail; `DELETE settings/profile` dá 404 ou 405; `verify-email` e `settings/appearance` dão 404; confirmação de senha: a 6.ª errada no minuto mostra "Muitas tentativas", e a certa, depois de esperar (`$this->travel(61)->seconds()`), passa.
-- [ ] `npm run build`; captura clara e escura: `node scripts/capturar.mjs --url http://localhost:8085/receitas/login --saida docs/capturas/18-login.png --dupla`.
-- [ ] Commit: `Tela de login do Bom Bocado e limpeza do kit (passo 18)`.
+- [x] Testes: login entra e grava o cookie "lembrar" (`remember_web_*`) sem marcar nada; senha errada não entra; a 6.ª tentativa errada mostra "Muitas tentativas"; a página de login está em português; `PATCH settings/profile` com outro `email` **não** muda o e-mail; `DELETE settings/profile` dá 404 ou 405; `verify-email` e `settings/appearance` dão 404; confirmação de senha: a 6.ª errada no minuto mostra "Muitas tentativas", e a certa, depois de esperar (`$this->travel(61)->seconds()`), passa.
+- [x] `npm run build`; captura clara e escura: `node scripts/capturar.mjs --url http://localhost:8085/receitas/login --saida docs/capturas/18-login.png --dupla`.
+- [x] Commit: `Tela de login do Bom Bocado e limpeza do kit (passo 18)`.
 
 ### Passo 19: 🙋 conta Gmail do app
 

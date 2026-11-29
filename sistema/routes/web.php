@@ -9,7 +9,7 @@ Route::redirect('/', 'dashboard')->name('home');
 
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware('auth')->name('dashboard');
 
 // Página de conferência do tema visual (passo 10). Só existe no ambiente local.
 if (app()->isLocal()) {

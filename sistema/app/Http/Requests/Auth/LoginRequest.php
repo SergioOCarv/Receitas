@@ -51,7 +51,7 @@ class LoginRequest extends FormRequest
 
                 return ! $bloqueada;
             },
-            $this->boolean('remember'),
+            remember: true, // P44: sem a caixinha "lembrar de mim"; o app sempre lembra.
         );
 
         if (! $entrou) {

@@ -1,53 +1,16 @@
-import { onMounted, ref } from 'vue';
+// Tema claro ou escuro: sempre o do celular (design, seção 9). A tela de aparência do kit
+// saiu no passo 18, então não há mais escolha guardada no aparelho.
 
-type Appearance = 'light' | 'dark' | 'system';
+const consulta = window.matchMedia('(prefers-color-scheme: dark)');
 
-export function updateTheme(value: Appearance) {
-    if (value === 'system') {
-        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.classList.toggle('dark', systemTheme === 'dark');
-    } else {
-        document.documentElement.classList.toggle('dark', value === 'dark');
-    }
+function aplicarTemaDoCelular() {
+    document.documentElement.classList.toggle('dark', consulta.matches);
 }
-
-const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-const handleSystemThemeChange = () => {
-    const currentAppearance = localStorage.getItem('appearance') as Appearance | null;
-    updateTheme(currentAppearance || 'system');
-};
 
 export function initializeTheme() {
-    // Initialize theme from saved preference or default to system...
-    const savedAppearance = localStorage.getItem('appearance') as Appearance | null;
-    updateTheme(savedAppearance || 'system');
+    // Escolha antiga da tela de aparência do kit, se alguém chegou a usar.
+    localStorage.removeItem('appearance');
 
-    // Set up system theme change listener...
-    mediaQuery.addEventListener('change', handleSystemThemeChange);
-}
-
-export function useAppearance() {
-    const appearance = ref<Appearance>('system');
-
-    onMounted(() => {
-        initializeTheme();
-
-        const savedAppearance = localStorage.getItem('appearance') as Appearance | null;
-
-        if (savedAppearance) {
-            appearance.value = savedAppearance;
-        }
-    });
-
-    function updateAppearance(value: Appearance) {
-        appearance.value = value;
-        localStorage.setItem('appearance', value);
-        updateTheme(value);
-    }
-
-    return {
-        appearance,
-        updateAppearance,
-    };
+    aplicarTemaDoCelular();
+    consulta.addEventListener('change', aplicarTemaDoCelular);
 }
