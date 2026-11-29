@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AceitarConviteController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -25,8 +26,14 @@ Route::middleware('guest')->group(function () {
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
 
-    // Link do e-mail de convite. O endereço já é usado pelo passo 21; a tela chega no passo 22.
-    Route::get('convite/{token}', fn () => abort(404))->name('convite.mostrar');
+    // Link do e-mail de convite (passo 22).
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::get('convite/{token}', [AceitarConviteController::class, 'mostrar'])
+            ->name('convite.mostrar');
+
+        Route::post('convite/{token}', [AceitarConviteController::class, 'aceitar'])
+            ->name('convite.aceitar');
+    });
 });
 
 // Sem verificação de e-mail (passo 18): a conta nasce por convite, e o e-mail já é conhecido.

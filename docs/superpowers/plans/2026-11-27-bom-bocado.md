@@ -443,9 +443,9 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 - Reaproveitar: `CriarConta` (passo 17), na mesma transação que marca `usado_em`.
 - Teste: `tests/Feature/Contas/AceitarConviteTest.php`.
 
-- [ ] Testes: link válido mostra a tela com nome e e-mail; aceitar cria a conta, o livro pessoal e o livro padrão, marca o convite como usado e já entra no app; o mesmo link de novo, um link vencido, cancelado ou inventado mostram "Este convite não vale mais. Peça um novo ao administrador." (sem dizer o motivo); senha curta ou sem confirmação é recusada; se o e-mail ganhou conta nesse meio-tempo, recusa sem criar outra.
-- [ ] Captura do fluxo (tela do convite e o app logo depois).
-- [ ] Commit: `Aceitar convite e criar a senha (passo 22)`.
+- [x] Testes: link válido mostra a tela com nome e e-mail; aceitar cria a conta, o livro pessoal e o livro padrão, marca o convite como usado e já entra no app; o mesmo link de novo, um link vencido, cancelado ou inventado mostram "Este convite não vale mais. Peça um novo ao administrador." (sem dizer o motivo); senha curta ou sem confirmação é recusada; se o e-mail ganhou conta nesse meio-tempo, recusa sem criar outra.
+- [x] Captura do fluxo (tela do convite e o app logo depois).
+- [x] Commit: `Aceitar convite e criar a senha (passo 22)`.
 
 ### Passo 23: esqueci a senha
 
