@@ -43,7 +43,7 @@ class OpcoesTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get('/conta')
             ->assertInertia(fn (AssertableInertia $p) => $p
-                ->has('auth.user', fn (AssertableInertia $u) => $u->hasAll(['id', 'name', 'email', 'e_admin']))
+                ->has('auth.user', fn (AssertableInertia $u) => $u->hasAll(['id', 'name', 'email', 'e_admin', 'foto']))
                 ->missing('quote'));
     }
 

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Acoes\SalvarFotoPerfil;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,5 +29,35 @@ class ContaController extends Controller
         $request->user()->update($dados);
 
         return to_route('conta')->with('status', 'Nome salvo.');
+    }
+
+    public function salvarFoto(Request $request, SalvarFotoPerfil $salvar): RedirectResponse
+    {
+        $request->validate([
+            'foto' => ['bail', 'required', 'file', 'max:'.(15 * 1024), 'mimetypes:'.implode(',', SalvarFotoPerfil::TIPOS)],
+        ], [
+            'foto.required' => 'Escolha uma foto.',
+            'foto.uploaded' => 'Não consegui receber a foto. Ela pode ter no máximo 15 MB.',
+            'foto.file' => 'Escolha uma foto.',
+            'foto.max' => 'A foto pode ter no máximo 15 MB.',
+            'foto.mimetypes' => 'Envie uma foto (JPEG, PNG, WebP ou HEIC).',
+        ]);
+
+        $salvar->executar($request->user(), $request->file('foto'));
+
+        return to_route('conta')->with('status', 'Foto salva.');
+    }
+
+    /** Volta para a bolinha com a inicial. */
+    public function tirarFoto(Request $request): RedirectResponse
+    {
+        $usuario = $request->user();
+
+        if ($anterior = $usuario->foto) {
+            $usuario->forceFill(['foto' => null])->save();
+            Storage::disk('public')->delete($anterior);
+        }
+
+        return to_route('conta')->with('status', 'Foto retirada.');
     }
 }

@@ -24,6 +24,9 @@ if ($acao === 'criar') {
     // Os livros saem primeiro: o banco não deixa apagar um usuário que ainda é dono de um.
     if ($usuario = App\Models\User::where('email', $email)->first()) {
         $usuario->livros()->delete();
+        if ($usuario->foto) {
+            Illuminate\Support\Facades\Storage::disk('public')->delete($usuario->foto);
+        }
         $usuario->delete();
     }
     echo "Usuário de teste apagado.\n";

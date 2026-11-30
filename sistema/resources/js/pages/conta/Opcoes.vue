@@ -4,7 +4,7 @@ import BolinhaUsuario from '@/components/BolinhaUsuario.vue';
 import InputError from '@/components/InputError.vue';
 import type { SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight, LoaderCircle, LogOut, ShieldCheck } from 'lucide-vue-next';
+import { Camera, ChevronLeft,ChevronRight, LoaderCircle, LogOut, ShieldCheck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 defineProps<{
@@ -24,6 +24,31 @@ const salvar = () => {
             form.reset();
         },
     });
+};
+
+// Foto: escolher o arquivo já envia. O mesmo limite do servidor é conferido antes de subir.
+const LIMITE_DA_FOTO = 15 * 1024 * 1024;
+const formFoto = useForm<{ foto: File | null }>({ foto: null });
+
+const escolherFoto = (evento: Event) => {
+    const campoDeArquivo = evento.target as HTMLInputElement;
+    const arquivo = campoDeArquivo.files?.[0];
+    campoDeArquivo.value = ''; // permite escolher o mesmo arquivo de novo
+    if (!arquivo) return;
+
+    formFoto.clearErrors();
+    if (arquivo.size > LIMITE_DA_FOTO) {
+        formFoto.setError('foto', 'A foto pode ter no máximo 15 MB.');
+        return;
+    }
+
+    formFoto.foto = arquivo;
+    formFoto.post(route('conta.foto'), { preserveScroll: true, onFinish: () => formFoto.reset() });
+};
+
+const tirarFoto = () => {
+    formFoto.clearErrors();
+    formFoto.delete(route('conta.foto.tirar'), { preserveScroll: true });
 };
 
 const saindo = ref(false);
@@ -54,6 +79,29 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
             <div class="mb-6 mt-2 flex flex-col items-center gap-2.5 text-center">
                 <BolinhaUsuario :id="usuario.id" :nome="usuario.name" :foto="usuario.foto" class="h-[88px] w-[88px] text-[34px]" />
                 <span class="break-all text-[15px] text-bb-texto-suave">{{ usuario.email }}</span>
+
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <!-- No celular, o seletor oferece a câmera ou a galeria. -->
+                    <label
+                        class="flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-bb-campo px-4 text-sm font-bold focus-within:ring-2 focus-within:ring-bb-laranja"
+                        :class="{ 'pointer-events-none opacity-60': formFoto.processing }"
+                    >
+                        <LoaderCircle v-if="formFoto.processing" class="h-4 w-4 animate-spin" />
+                        <Camera v-else class="h-4 w-4" />
+                        {{ usuario.foto ? 'Trocar foto' : 'Pôr uma foto' }}
+                        <input type="file" accept="image/*" class="sr-only" :disabled="formFoto.processing" @change="escolherFoto" />
+                    </label>
+                    <button
+                        v-if="usuario.foto"
+                        type="button"
+                        :disabled="formFoto.processing"
+                        @click="tirarFoto"
+                        class="h-11 rounded-xl px-3 text-sm font-bold text-bb-texto-suave underline underline-offset-4 disabled:opacity-60"
+                    >
+                        Tirar foto
+                    </button>
+                </div>
+                <InputError :message="formFoto.errors.foto" />
             </div>
 
             <p v-if="status" role="status" class="mb-4 rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">{{ status }}</p>

@@ -481,9 +481,9 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 - Criar: POST `conta/foto` e DELETE `conta/foto` (tirar a foto); tela com o seletor de arquivo (câmera ou galeria: `accept="image/*"`).
 - Teste: `tests/Feature/Contas/FotoPerfilTest.php` (`Storage::fake('public')`, `UploadedFile::fake()->image()`).
 
-- [ ] Testes: JPEG, PNG e WebP até 15 MB são aceitos, e a foto sai 400×400; PDF, arquivo maior que 15 MB e imagem quebrada são recusados com mensagem em português; a foto antiga é apagada ao trocar; tirar a foto volta para a inicial.
-- [ ] Captura da bolinha com foto (clara e escura).
-- [ ] Commit: `Foto do perfil (passo 25)`.
+- [x] Testes: JPEG, PNG e WebP até 15 MB são aceitos, e a foto sai 400×400; PDF, arquivo maior que 15 MB e imagem quebrada são recusados com mensagem em português; a foto antiga é apagada ao trocar; tirar a foto volta para a inicial.
+- [x] Captura da bolinha com foto (clara e escura).
+- [x] Commit: `Foto do perfil (passo 25)`.
 
 ### Passo 26: mudar a senha
 

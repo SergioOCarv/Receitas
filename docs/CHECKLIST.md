@@ -43,7 +43,7 @@ Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 - [x] 22 Aceitar convite
 - [x] 23 Esqueci a senha
 - [x] 24 Bolinha do usuário + opções
-- [ ] 25 Foto do usuário
+- [x] 25 Foto do usuário
 - [ ] 26 Mudar senha
 - [ ] 27 🙋 Publicar e testar no celular
 
