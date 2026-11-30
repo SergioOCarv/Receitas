@@ -22,10 +22,15 @@ class SalvarFotoPerfil
 
     private const LADO = 400;
 
-    /** Acima disso a imagem nem é aberta: ocuparia memória demais (câmeras vão até uns 50 milhões). */
+    /** Soma de todos os quadros. Acima disso a imagem nem é aberta (câmeras vão até uns 50 milhões). */
     private const MAXIMO_DE_PONTOS = 64_000_000;
 
+    /** Foto não precisa de animação: poucos quadros ainda passam (algumas HEIC têm mais de um). */
+    private const MAXIMO_DE_QUADROS = 20;
+
     private const NAO_LI = 'Não consegui ler esta imagem. Tente outra.';
+
+    private const GRANDE_DEMAIS = 'Esta imagem é grande demais. Tente outra.';
 
     public function executar(User $usuario, UploadedFile $arquivo): void
     {
@@ -49,17 +54,28 @@ class SalvarFotoPerfil
         }
 
         try {
-            // Só o cabeçalho, para saber o tamanho.
+            $this->limitarImageMagick();
+
+            // Só o cabeçalho, para saber o número de quadros e o tamanho de cada um.
             $cabecalho = new Imagick;
             $cabecalho->pingImage($origem);
 
-            if ($cabecalho->getImageWidth() * $cabecalho->getImageHeight() > self::MAXIMO_DE_PONTOS) {
-                $this->recusar('Esta imagem é grande demais. Tente outra.');
+            if ($cabecalho->getNumberImages() > self::MAXIMO_DE_QUADROS) {
+                $this->recusar(self::GRANDE_DEMAIS);
+            }
+
+            $pontos = 0;
+            foreach ($cabecalho as $quadro) {
+                $pontos += $quadro->getImageWidth() * $quadro->getImageHeight();
+            }
+
+            if ($pontos > self::MAXIMO_DE_PONTOS) {
+                $this->recusar(self::GRANDE_DEMAIS);
             }
 
             return (string) ImageManager::imagick(strip: true)
                 ->read($origem)
-                ->removeAnimation()
+                ->removeAnimation(0)
                 ->cover(self::LADO, self::LADO)
                 ->toJpeg(85);
         } catch (ValidationException $erro) {
@@ -68,6 +84,19 @@ class SalvarFotoPerfil
             report($erro);
             $this->recusar(self::NAO_LI);
         }
+    }
+
+    /**
+     * Teto de memória e disco do ImageMagick, que não obedece ao memory_limit do PHP.
+     * Passando da memória, ele usa o disco; passando do disco, desiste da imagem.
+     */
+    private function limitarImageMagick(): void
+    {
+        $mega = 1024 * 1024;
+
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_MEMORY, 256 * $mega);
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_MAP, 512 * $mega);
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_DISK, 1024 * $mega);
     }
 
     private function recusar(string $mensagem): never

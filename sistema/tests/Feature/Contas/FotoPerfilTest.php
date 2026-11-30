@@ -131,6 +131,35 @@ class FotoPerfilTest extends TestCase
         $this->assertNull($this->usuario->fresh()->foto);
     }
 
+    private function animacao(int $quadros): UploadedFile
+    {
+        $animacao = new Imagick;
+        for ($i = 0; $i < $quadros; $i++) {
+            $animacao->newImage(60, 60, $i % 2 ? 'blue' : 'red');
+            $animacao->setImageFormat('webp');
+            $animacao->setImageDelay(10);
+        }
+
+        return UploadedFile::fake()->createWithContent('animada.webp', $animacao->getImagesBlob());
+    }
+
+    public function test_animacao_curta_usa_o_primeiro_quadro(): void
+    {
+        $this->enviar($this->animacao(3))->assertSessionHasNoErrors();
+
+        $foto = new Imagick;
+        $foto->readImageBlob(Storage::disk('public')->get($this->assertFotoQuadrada()));
+        $this->assertGreaterThan(0.9, $foto->getImagePixelColor(200, 200)->getColor(1)['r']);
+    }
+
+    public function test_animacao_com_quadros_demais_e_recusada(): void
+    {
+        $this->enviar($this->animacao(21))
+            ->assertSessionHasErrors(['foto' => 'Esta imagem é grande demais. Tente outra.']);
+
+        $this->assertNull($this->usuario->fresh()->foto);
+    }
+
     public function test_sem_arquivo_pede_a_foto(): void
     {
         $this->actingAs($this->usuario)->post('/conta/foto', [])
