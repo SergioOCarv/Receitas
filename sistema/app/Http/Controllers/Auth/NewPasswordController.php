@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Acoes\EncerrarOutrasSessoes;
 use App\Http\Controllers\Controller;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
@@ -49,6 +50,9 @@ class NewPasswordController extends Controller
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
                 ])->save();
+
+                // Decisão do Sergio (2026-11-29): trocar a senha desconecta todos os aparelhos.
+                app(EncerrarOutrasSessoes::class)->executar($usuario);
 
                 event(new PasswordReset($usuario));
             }

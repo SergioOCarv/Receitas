@@ -492,9 +492,9 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 - Lógica: confere a senha atual com o `LimiteDeSenha` (chave `trocar-senha|<id>`), grava a nova, encerra as outras sessões e mostra "Senha alterada". Decisão do Sergio (2026-11-29): vale também para a redefinição pelo "esqueci a senha"; o `Auth::logoutOtherDevices` sozinho não basta (falta apagar as sessões do banco ou ligar o `AuthenticateSession`).
 - Teste: `tests/Feature/Contas/MudarSenhaTest.php` (substitui o `PasswordUpdateTest` do kit).
 
-- [ ] Testes: senha atual certa troca a senha; errada não troca; a 6.ª errada no minuto mostra "Muitas tentativas", mesmo com a senha certa; nova senha curta ou sem confirmação é recusada; as outras sessões do usuário saem.
-- [ ] Captura.
-- [ ] Commit: `Mudar a senha (passo 26)`.
+- [x] Testes: senha atual certa troca a senha; errada não troca; a 6.ª errada no minuto mostra "Muitas tentativas", mesmo com a senha certa; nova senha curta ou sem confirmação é recusada; as outras sessões do usuário saem.
+- [x] Captura.
+- [x] Commit: `Mudar a senha (passo 26)`.
 
 ### Passo 27: 🙋 publicar e criar a conta do Sergio
 

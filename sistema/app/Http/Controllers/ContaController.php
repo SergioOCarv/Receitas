@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Acoes\EncerrarOutrasSessoes;
 use App\Acoes\SalvarFotoPerfil;
+use App\Support\LimiteDeSenha;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -46,6 +51,36 @@ class ContaController extends Controller
         $salvar->executar($request->user(), $request->file('foto'));
 
         return to_route('conta')->with('status', 'Foto salva.');
+    }
+
+    public function senha(): Response
+    {
+        return Inertia::render('conta/Senha');
+    }
+
+    /** Troca a senha (passo 26): confere a atual, com limite de tentativas, e desconecta os outros aparelhos. */
+    public function atualizarSenha(Request $request, EncerrarOutrasSessoes $encerrar): RedirectResponse
+    {
+        $usuario = $request->user();
+        $chave = 'trocar-senha|'.$usuario->id;
+        LimiteDeSenha::conferir($chave, 'current_password');
+
+        if (! Hash::check((string) $request->input('current_password'), $usuario->password)) {
+            LimiteDeSenha::errou($chave);
+
+            throw ValidationException::withMessages(['current_password' => __('auth.password')]);
+        }
+
+        $dados = $request->validate([
+            'password' => ['required', 'confirmed', Password::defaults()],
+        ]);
+
+        LimiteDeSenha::acertou($chave);
+
+        $usuario->forceFill(['password' => Hash::make($dados['password'])])->save();
+        $encerrar->executar($usuario, $request->session()->getId());
+
+        return to_route('conta')->with('status', 'Senha alterada.');
     }
 
     /** Volta para a bolinha com a inicial. */

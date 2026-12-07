@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->group(function () {
     Route::get('conta', [ContaController::class, 'opcoes'])->name('conta');
     Route::patch('conta/nome', [ContaController::class, 'atualizarNome'])->name('conta.nome');
+    Route::get('conta/senha', [ContaController::class, 'senha'])->name('conta.senha');
+    Route::put('conta/senha', [ContaController::class, 'atualizarSenha'])->name('conta.senha.atualizar');
     Route::post('conta/foto', [ContaController::class, 'salvarFoto'])->name('conta.foto');
     Route::delete('conta/foto', [ContaController::class, 'tirarFoto'])->name('conta.foto.tirar');
 });
