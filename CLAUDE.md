@@ -79,16 +79,16 @@ node scripts/gerar-icones.mjs                                        # PNGs do �
 
 ## Pendências e próximos passos
 
-Ver `docs/CHECKLIST.md`. Próximo: passo 26 (mudar a senha).
+Ver `docs/CHECKLIST.md`. Próximo: fechar o passo 27 (teste do Sergio no celular, README e checklist).
 
 ## Onde paramos
 
-**Retomada (fim de 2026-11-29):**
+**Retomada (fim de 2026-12-06):**
 
-- **Feito:** passos 1 a 25. Código enviado ao GitHub, 115 testes passando.
-- **Falta, em ordem:** passo 26 (mudar a senha, desconectando os outros aparelhos também na redefinição); passo 27 🙋 (publicar: copiar os `MAIL_*` do `sistema/.env` para `C:\Receitas-producao\segredos\.env` sem mostrar os valores, publicar e criar a conta do Sergio); depois, as fases seguintes (`docs/CHECKLIST.md`).
-- **Primeiro, na próxima sessão:** ligar o Docker de testes (`powershell -File C:\Automacao\docker-ligar.ps1`; foi desligado no fim do dia) e ler o detalhe do passo 26 no plano.
-- **Em aberto:** os passos 17 a 25 ainda **não estão na produção**. Oferecido no passo 22 e sem resposta: reduzir o espaço acima do logo para o botão "Criar minha conta" caber inteiro em 360x760.
+- **Feito:** passos 1 a 26 (122 testes passando, tudo no GitHub). Passo 26: tela `conta/senha`, limite `trocar-senha|id`, e `App\Acoes\EncerrarOutrasSessoes` apaga as sessões dos outros aparelhos (também na redefinição pelo "esqueci a senha"). Passo 27 **pela metade**: `MAIL_*` copiados para `C:\Receitas-producao\segredos\.env`; produção publicada em `8493d21` (login 200 pelo Funnel); conta de administrador criada na produção (`computador@ipsim.com.br`, nome Sergio, **sem senha ainda**).
+- **Falta, em ordem:** (1) o Sergio, no celular, faz "Esqueci a senha" na produção, recebe o e-mail (assunto sem " - teste do docker"), cria a senha, entra, põe a foto e testa "Mudar a senha"; se o e-mail não chegar, olhar o spam e o log da fila (`wsl.exe -- docker logs receitas-producao-fila-1`); (2) fechar o passo 27: README (fim da Fase 3: roteiro e "Situação"), este `CLAUDE.md`, `docs/CHECKLIST.md` (marcar o 27) e commit; (3) fases seguintes (`docs/CHECKLIST.md`), começando pelo detalhe da Fase 4 no plano.
+- **Primeiro, na próxima sessão:** perguntar ao Sergio se o teste do celular deu certo. O Docker de testes foi **deixado ligado** de propósito (o Sergio está com o ERP aberto nele; é o mesmo `Teste-de-apps-pre-producao`).
+- **Em aberto:** oferecido no passo 22 e sem resposta: reduzir o espaço acima do logo para o botão "Criar minha conta" caber inteiro em 360x760.
 
 Histórico:
 
