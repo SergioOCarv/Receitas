@@ -611,10 +611,10 @@ Decisões minhas, aceitas no mesmo passo:
   - a foto sobe junto com o formulário, com a barra de progresso do Inertia.
 - Teste: `tests/Feature/Receitas/CriarReceitaTest.php`, `tests/Unit/LeitorDeImagemTest.php`.
 
-- [ ] Testes: criar só com título funciona, e a receita fica `pronta`, com autor = a pessoa e no livro padrão; linhas vazias de ingredientes e passos são ignoradas; a ordem dos tipos é a escolhida; tipo fora da lista e link `javascript:` são recusados; foto grande sai com 1600 px de largura e a miniatura com 240×240; foto pequena não é aumentada; PDF, arquivo maior que 15 MB e imagem quebrada são recusados com mensagem em português; foto com mais quadros ou pontos que o limite é recusada (como no passo 25); os testes da foto do perfil continuam passando.
-- [ ] Teste à mão com uma foto HEIC de verdade (a do passo 25 serve) no Docker de testes.
-- [ ] Capturas do formulário vazio e preenchido (claro e escuro).
-- [ ] Commit: `Criar receita à mão, com foto (passo 32)`.
+- [x] Testes: criar só com título funciona, e a receita fica `pronta`, com autor = a pessoa e no livro padrão; linhas vazias de ingredientes e passos são ignoradas; a ordem dos tipos é a escolhida; tipo fora da lista e link `javascript:` são recusados; foto grande sai com 1600 px de largura e a miniatura com 240×240; foto pequena não é aumentada; PDF, arquivo maior que 15 MB e imagem quebrada são recusados com mensagem em português; foto com mais quadros ou pontos que o limite é recusada (como no passo 25); os testes da foto do perfil continuam passando.
+- [x] Teste à mão com uma foto HEIC de verdade (a do passo 25 serve) no Docker de testes.
+- [x] Capturas do formulário vazio e preenchido (claro e escuro).
+- [x] Commit: `Criar receita à mão, com foto (passo 32)`.
 
 ### Passo 33: tela da receita
 

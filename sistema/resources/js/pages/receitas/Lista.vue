@@ -12,6 +12,7 @@ import { ref } from 'vue';
 const props = defineProps<{
     receitas: ItemDaLista[];
     proxima: number | null;
+    status?: string | null;
 }>();
 
 const carregando = ref(false);
@@ -34,6 +35,8 @@ const destinoDa = (id: number) => (route().has('receitas.show') ? route('receita
     <Head title="Suas receitas" />
 
     <AppLayout>
+        <p v-if="status" role="status" class="mx-[18px] mt-2 rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">{{ status }}</p>
+
         <div v-if="receitas.length === 0" class="flex flex-col items-center px-8 pt-[18vh] text-center">
             <LogoBomBocado class="mb-5 h-[72px] w-[72px] opacity-90" />
             <h2 class="font-titulo text-lg">Adicione sua primeira receita</h2>

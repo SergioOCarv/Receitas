@@ -52,7 +52,7 @@ Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 - [x] 29 Tabelas
 - [x] 30 Regras de permissão
 - [x] 31 Lista de receitas (vazia e simples)
-- [ ] 32 Criar receita com foto
+- [x] 32 Criar receita com foto
 - [ ] 33 Tela da receita
 - [ ] 34 Editar e apagar
 - [ ] 34a Lixeira (apagadas recentemente)

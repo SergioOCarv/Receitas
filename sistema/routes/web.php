@@ -13,6 +13,8 @@ Route::redirect('dashboard', 'receitas');
 
 Route::middleware('auth')->group(function () {
     Route::get('receitas', [ReceitaController::class, 'index'])->name('receitas.index');
+    Route::get('receitas/nova', [ReceitaController::class, 'create'])->name('receitas.create');
+    Route::post('receitas', [ReceitaController::class, 'store'])->name('receitas.store');
 });
 
 // Página de conferência do tema visual (passo 10). Só existe no ambiente local.

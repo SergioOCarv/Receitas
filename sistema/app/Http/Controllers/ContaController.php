@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Acoes\EncerrarOutrasSessoes;
 use App\Acoes\SalvarFotoPerfil;
+use App\Support\LeitorDeImagem;
 use App\Support\LimiteDeSenha;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,15 +39,10 @@ class ContaController extends Controller
 
     public function salvarFoto(Request $request, SalvarFotoPerfil $salvar): RedirectResponse
     {
-        $request->validate([
-            'foto' => ['bail', 'required', 'file', 'max:'.(15 * 1024), 'mimetypes:'.implode(',', SalvarFotoPerfil::TIPOS)],
-        ], [
-            'foto.required' => 'Escolha uma foto.',
-            'foto.uploaded' => 'Não consegui receber a foto. Ela pode ter no máximo 15 MB.',
-            'foto.file' => 'Escolha uma foto.',
-            'foto.max' => 'A foto pode ter no máximo 15 MB.',
-            'foto.mimetypes' => 'Envie uma foto (JPEG, PNG, WebP ou HEIC).',
-        ]);
+        $request->validate(
+            ['foto' => ['required', ...LeitorDeImagem::regras()]],
+            LeitorDeImagem::mensagens('foto'),
+        );
 
         $salvar->executar($request->user(), $request->file('foto'));
 

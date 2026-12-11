@@ -1,0 +1,220 @@
+<script setup lang="ts">
+// Formulário de receita (design 5.9): criar à mão (passo 32) e, no passo 34, editar.
+// Só o título é obrigatório. Ingredientes e passos: um por linha.
+import InputError from '@/components/InputError.vue';
+import { corDoTipo, TIPOS } from '@/lib/tipos';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Camera, ChevronLeft, LoaderCircle, X } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, ref } from 'vue';
+
+defineProps<{
+    receita: null;
+}>();
+
+const form = useForm({
+    titulo: '',
+    foto: null as File | null,
+    porcoes: '',
+    tempo: '',
+    tipos: [] as string[],
+    descricao: '',
+    ingredientes: '',
+    passos: '',
+    link_origem: '',
+});
+
+// Prévia da foto escolhida, antes de enviar. HEIC o navegador nem sempre mostra:
+// aí aparece o nome do arquivo, e o servidor converte a foto do mesmo jeito.
+const previa = ref<string | null>(null);
+const semPrevia = ref(false);
+
+function escolherFoto(evento: Event) {
+    const arquivo = (evento.target as HTMLInputElement).files?.[0] ?? null;
+    form.foto = arquivo;
+    form.clearErrors('foto');
+    semPrevia.value = false;
+    trocarPrevia(arquivo ? URL.createObjectURL(arquivo) : null);
+}
+
+// O aviso de erro de um campo some assim que a pessoa mexe nele.
+function limparErro(evento: Event) {
+    const id = (evento.target as HTMLElement).id;
+    if (id) form.clearErrors(id as never);
+}
+
+function tirarFoto() {
+    form.foto = null;
+    semPrevia.value = false;
+    trocarPrevia(null);
+}
+
+function trocarPrevia(endereco: string | null) {
+    if (previa.value) URL.revokeObjectURL(previa.value);
+    previa.value = endereco;
+}
+
+onBeforeUnmount(() => trocarPrevia(null));
+
+// Tipos: tocar liga ou desliga; a ordem dos toques vale, e o primeiro é o principal (dá a cor).
+function alternarTipo(slug: string) {
+    form.tipos = form.tipos.includes(slug) ? form.tipos.filter((s) => s !== slug) : [...form.tipos, slug];
+    form.clearErrors(...(Object.keys(form.errors).filter((campo) => campo.startsWith('tipos')) as never[]));
+}
+
+const erroDosTipos = computed(() => Object.entries(form.errors).find(([campo]) => campo.startsWith('tipos'))?.[1]);
+
+const salvar = () => form.post(route('receitas.store'), { preserveScroll: (pagina) => Object.keys(pagina.props.errors).length > 0 });
+
+const campo =
+    'block w-full rounded-xl bg-bb-campo px-4 text-base text-bb-texto outline-none placeholder:text-bb-texto-suave focus:ring-2 focus:ring-bb-laranja';
+const rotulo = 'text-sm font-bold';
+</script>
+
+<template>
+    <Head title="Nova receita" />
+
+    <div class="min-h-svh bg-bb-fundo text-bb-texto">
+        <div class="mx-auto w-full max-w-[520px] px-[18px] pb-32">
+            <header class="flex items-center gap-1 py-3">
+                <Link :href="route('receitas.index')" class="-ml-2 grid h-11 w-11 place-items-center rounded-full" aria-label="Voltar">
+                    <ChevronLeft class="h-6 w-6" />
+                </Link>
+                <h1 class="font-titulo text-[22px] tracking-tight">Nova receita</h1>
+            </header>
+
+            <form id="formulario-receita" @submit.prevent="salvar" @input="limparErro" class="mt-2 flex flex-col gap-5">
+                <div class="grid gap-2">
+                    <label for="titulo" :class="rotulo">Título</label>
+                    <input id="titulo" v-model="form.titulo" required maxlength="120" placeholder="Ex.: Bolo de cenoura" :class="[campo, 'h-12']" />
+                    <InputError :message="form.errors.titulo" />
+                </div>
+
+                <!-- Foto: no celular, o seletor oferece a câmera ou a galeria. -->
+                <div class="grid gap-2">
+                    <span :class="rotulo">Foto</span>
+                    <div v-if="previa" class="relative">
+                        <img v-if="!semPrevia" :src="previa" alt="Prévia da foto" class="aspect-[4/3] w-full rounded-2xl object-cover" @error="semPrevia = true" />
+                        <div v-else class="flex min-h-28 flex-col justify-center gap-1 rounded-2xl bg-bb-campo px-4 py-4 pr-14 text-[15px]">
+                            <b class="break-all">{{ form.foto?.name }}</b>
+                            <span class="text-bb-texto-suave">Foto escolhida. Ela aparece depois de salvar.</span>
+                        </div>
+                        <button
+                            type="button"
+                            class="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white"
+                            aria-label="Tirar a foto"
+                            @click="tirarFoto"
+                        >
+                            <X class="h-5 w-5" />
+                        </button>
+                    </div>
+                    <label
+                        v-else
+                        class="flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-bb-divisoria bg-bb-campo text-[15px] font-bold text-bb-texto-suave focus-within:ring-2 focus-within:ring-bb-laranja"
+                    >
+                        <Camera class="h-8 w-8" />
+                        Tirar ou escolher uma foto
+                        <input type="file" accept="image/*" class="sr-only" @change="escolherFoto" />
+                    </label>
+                    <InputError :message="form.errors.foto" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="grid gap-2">
+                        <label for="porcoes" :class="rotulo">Porções</label>
+                        <input id="porcoes" v-model="form.porcoes" maxlength="40" placeholder="Ex.: 8 fatias" :class="[campo, 'h-12']" />
+                        <InputError :message="form.errors.porcoes" />
+                    </div>
+                    <div class="grid gap-2">
+                        <label for="tempo" :class="rotulo">Tempo</label>
+                        <input id="tempo" v-model="form.tempo" maxlength="40" placeholder="Ex.: 40 min" :class="[campo, 'h-12']" />
+                        <InputError :message="form.errors.tempo" />
+                    </div>
+                </div>
+
+                <fieldset class="grid gap-2">
+                    <legend :class="rotulo">Tipos</legend>
+                    <p class="-mt-1 text-[13px] text-bb-texto-suave">O primeiro que você escolher dá a cor da receita.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button
+                            v-for="tipo in TIPOS"
+                            :key="tipo.slug"
+                            type="button"
+                            class="flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-bold"
+                            :class="form.tipos.includes(tipo.slug) ? 'text-white' : 'bg-bb-campo'"
+                            :style="form.tipos.includes(tipo.slug) ? { background: corDoTipo(tipo.slug) } : {}"
+                            :aria-pressed="form.tipos.includes(tipo.slug)"
+                            @click="alternarTipo(tipo.slug)"
+                        >
+                            <i class="inline-block h-[9px] w-[9px] rounded-full" :style="{ background: form.tipos.includes(tipo.slug) ? '#fff' : corDoTipo(tipo.slug) }" />
+                            {{ tipo.nome }}
+                            <span v-if="form.tipos[0] === tipo.slug" class="ml-0.5 rounded bg-white/25 px-1 text-[10px] uppercase tracking-wide">cor</span>
+                        </button>
+                    </div>
+                    <InputError :message="erroDosTipos" />
+                </fieldset>
+
+                <div class="grid gap-2">
+                    <label for="ingredientes" :class="rotulo">Ingredientes</label>
+                    <textarea
+                        id="ingredientes"
+                        v-model="form.ingredientes"
+                        rows="6"
+                        :placeholder="'Um por linha. Ex.:\n3 cenouras\n2 xícaras de açúcar'"
+                        :class="[campo, 'py-3 leading-relaxed']"
+                    />
+                    <InputError :message="form.errors.ingredientes" />
+                </div>
+
+                <div class="grid gap-2">
+                    <label for="passos" :class="rotulo">Modo de preparo</label>
+                    <textarea
+                        id="passos"
+                        v-model="form.passos"
+                        rows="6"
+                        :placeholder="'Um passo por linha. Ex.:\nBata tudo no liquidificador.\nAsse por 40 minutos.'"
+                        :class="[campo, 'py-3 leading-relaxed']"
+                    />
+                    <InputError :message="form.errors.passos" />
+                </div>
+
+                <div class="grid gap-2">
+                    <label for="descricao" :class="rotulo">Observações</label>
+                    <textarea id="descricao" v-model="form.descricao" rows="3" maxlength="1000" placeholder="Opcional" :class="[campo, 'py-3']" />
+                    <InputError :message="form.errors.descricao" />
+                </div>
+
+                <div class="grid gap-2">
+                    <label for="link_origem" :class="rotulo">Link da receita original</label>
+                    <input
+                        id="link_origem"
+                        v-model="form.link_origem"
+                        type="url"
+                        inputmode="url"
+                        maxlength="2048"
+                        placeholder="Opcional. Ex.: https://…"
+                        :class="[campo, 'h-12']"
+                    />
+                    <InputError :message="form.errors.link_origem" />
+                </div>
+            </form>
+        </div>
+
+        <!-- Botão fixo embaixo, sempre à mão no celular. -->
+        <div class="fixed inset-x-0 bottom-0 border-t border-bb-divisoria bg-bb-fundo">
+            <div class="mx-auto w-full max-w-[520px] px-[18px] pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
+                <div v-if="form.progress" class="mb-2 h-1.5 overflow-hidden rounded-full bg-bb-campo">
+                    <div class="h-full bg-bb-laranja transition-all" :style="{ width: `${form.progress.percentage ?? 0}%` }" />
+                </div>
+                <button
+                    type="submit"
+                    form="formulario-receita"
+                    class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-bb-botao text-base font-bold text-bb-botao-texto disabled:opacity-60"
+                    :disabled="form.processing"
+                >
+                    <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
+                    Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
