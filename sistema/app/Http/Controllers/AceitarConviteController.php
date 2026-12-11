@@ -62,7 +62,7 @@ class AceitarConviteController extends Controller
         Auth::login($usuario, remember: true); // P44: o app sempre lembra.
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->route('receitas.index');
     }
 
     /** O convite, só se estiver pendente e o e-mail ainda não tiver conta. */

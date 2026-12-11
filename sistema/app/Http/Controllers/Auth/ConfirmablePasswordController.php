@@ -43,6 +43,6 @@ class ConfirmablePasswordController extends Controller
         LimiteDeSenha::acertou($chave);
         $request->session()->put('auth.password_confirmed_at', time());
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()->intended(route('receitas.index', absolute: false));
     }
 }

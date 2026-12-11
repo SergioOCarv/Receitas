@@ -70,7 +70,7 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
     <div v-if="usuario" class="min-h-svh bg-bb-fundo text-bb-texto">
         <div class="mx-auto w-full max-w-[520px] px-[18px] pb-10">
             <header class="flex items-center gap-1 py-3">
-                <Link :href="route('dashboard')" class="-ml-2 grid h-11 w-11 place-items-center rounded-full" aria-label="Voltar">
+                <Link :href="route('receitas.index')" class="-ml-2 grid h-11 w-11 place-items-center rounded-full" aria-label="Voltar">
                     <ChevronLeft class="h-6 w-6" />
                 </Link>
                 <h1 class="font-titulo text-[22px] tracking-tight">Minha conta</h1>

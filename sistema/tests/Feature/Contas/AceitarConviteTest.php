@@ -66,7 +66,7 @@ class AceitarConviteTest extends TestCase
 
         $resposta = $this->aceitar();
 
-        $resposta->assertSessionHasNoErrors()->assertRedirect(route('dashboard', absolute: false));
+        $resposta->assertSessionHasNoErrors()->assertRedirect(route('receitas.index', absolute: false));
 
         $usuario = User::where('email', 'maria@exemplo.com')->sole();
         $this->assertSame('Maria Souza', $usuario->name);
@@ -152,13 +152,13 @@ class AceitarConviteTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'maria@exemplo.com']);
     }
 
-    public function test_quem_ja_entrou_vai_para_o_painel(): void
+    public function test_quem_ja_entrou_vai_para_a_lista(): void
     {
         $this->convite();
 
         $this->actingAs(User::factory()->create())
             ->get('/convite/'.self::TOKEN)
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('receitas.index'));
     }
 
     public function test_ha_limite_de_tentativas_no_link(): void

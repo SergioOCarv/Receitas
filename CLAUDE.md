@@ -79,7 +79,7 @@ node scripts/gerar-icones.mjs                                        # PNGs do �
 
 ## Pendências e próximos passos
 
-Ver `docs/CHECKLIST.md`. Próximo: passo 31 (lista de receitas).
+Ver `docs/CHECKLIST.md`. Próximo: passo 32 (criar receita com foto).
 
 ## Onde paramos
 
@@ -89,7 +89,8 @@ Ver `docs/CHECKLIST.md`. Próximo: passo 31 (lista de receitas).
 - Passo 28 feito: "Detalhe técnico – Fase 4" no plano (passos 29 a 37, com o 34a novo: lixeira). Decisões: P47 = 1 (lixeira "Apagadas recentemente" por 30 dias, com tela de confirmação antes de apagar) e P48 = 2 (porções e tempo em texto livre, até 40 caracteres), registradas também no design (5.9).
 - Passo 29 feito (142 testes): migração `criar_tabelas_das_receitas` (`livro_membros`, `tipos` já preenchida, `receitas` com lixeira em `apagada_em`, `ingredientes`, `passos`, `receita_tipo` com `ordem`, `favoritos`), modelos `Receita`/`Ingrediente`/`Passo`/`Tipo`, `Livro::temMembro()`, `User::livrosQueParticipa()`, `App\Support\Tipos` (lista única; o `TiposTest` compara com o `tipos.ts`) e `App\Support\TextoDeBusca`. Conferência no MariaDB: `scripts/dc.sh php ../scripts/conferir-tabelas-receitas.php`. Ainda não publicado.
 - Passo 30 feito (163 testes): `app/Policies/ReceitaPolicy.php` e `LivroPolicy.php` (descobertas sozinhas pelo Laravel; 404 para quem não participa, 403 para quem participa sem poder), tabela legível em `docs/permissoes.md`.
-- **Falta, em ordem:** passos 31 a 37 (`docs/CHECKLIST.md`), um por pedido do Sergio.
+- Passo 31 feito (170 testes): lista em `GET receitas` (`ReceitaController@index`, 40 por página, "Ver mais" junta a página seguinte com `Inertia::merge`), `/` e `dashboard` redirecionam para ela (`redirectUsersTo` em `bootstrap/app.php`), componentes em `resources/js/components/receitas/`. Dados para capturas: `scripts/dc.sh php ../scripts/receitas-de-teste.php criar|apagar` (depois de `usuario-teste.php criar`). Sem foto, a linha mostra provisoriamente a cor clara do tipo principal (definitivo no passo 33).
+- **Falta, em ordem:** passos 32 a 37 (`docs/CHECKLIST.md`), um por pedido do Sergio.
 - **Primeiro, na próxima sessão:** ler o detalhe do passo pedido em "Detalhe técnico – Fase 4" do plano. A foto das receitas (passo 32) reaproveita as proteções da foto do perfil numa peça comum (`app/Support/LeitorDeImagem.php`). No passo 33, mostrar antes as opções de "receita sem foto" em imagem.
 - **Em aberto:** nada.
 

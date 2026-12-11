@@ -34,7 +34,7 @@ class LimpezaDoKitTest extends TestCase
     {
         $usuario = User::factory()->unverified()->create();
 
-        $this->actingAs($usuario)->get('/dashboard')->assertOk();
+        $this->actingAs($usuario)->get('/receitas')->assertOk();
     }
 
     public function test_nao_existe_tela_de_aparencia(): void

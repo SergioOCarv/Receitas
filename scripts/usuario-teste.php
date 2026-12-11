@@ -21,8 +21,15 @@ if ($acao === 'criar') {
     $usuario->forceFill(['password' => Illuminate\Support\Facades\Hash::make('senha-de-teste-123')])->save();
     echo "Usuário de teste pronto: {$email}\n";
 } elseif ($acao === 'apagar') {
-    // Os livros saem primeiro: o banco não deixa apagar um usuário que ainda é dono de um.
+    // Receitas, depois livros: o banco não deixa apagar um livro com receitas,
+    // nem um usuário que ainda é dono de um livro.
     if ($usuario = App\Models\User::where('email', $email)->first()) {
+        $disco = Illuminate\Support\Facades\Storage::disk('public');
+        App\Models\Receita::withTrashed()->whereIn('livro_id', $usuario->livros()->select('id'))->get()
+            ->each(function ($receita) use ($disco) {
+                $disco->delete(array_filter([$receita->foto, $receita->foto_miniatura]));
+                $receita->forceDelete();
+            });
         $usuario->livros()->delete();
         if ($usuario->foto) {
             Illuminate\Support\Facades\Storage::disk('public')->delete($usuario->foto);

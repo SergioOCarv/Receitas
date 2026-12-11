@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 /**
  * O app instalado no celular abre no endereço "/" (start_url do manifest).
- * Quem não entrou vai para o login; quem já entrou vai direto para o painel.
+ * Quem não entrou vai para o login; quem já entrou vai direto para a lista de receitas.
  */
 class EnderecoInicialTest extends TestCase
 {
@@ -21,10 +21,10 @@ class EnderecoInicialTest extends TestCase
             ->assertInertia(fn (Assert $pagina) => $pagina->component('auth/Login'));
     }
 
-    public function test_quem_ja_entrou_vai_para_o_painel(): void
+    public function test_quem_ja_entrou_vai_para_a_lista(): void
     {
         $this->actingAs(User::factory()->create())
             ->get('/')
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('receitas.index'));
     }
 }

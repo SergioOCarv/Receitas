@@ -30,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias(['admin' => SomenteAdmin::class]);
 
+        // Quem já entrou e abre uma tela só de visitante (login, convite) vai para a lista.
+        $middleware->redirectUsersTo(fn () => route('receitas.index'));
+
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

@@ -1,15 +1,19 @@
 <?php
 
+use App\Http\Controllers\ReceitaController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-// Endereço inicial do app instalado (start_url do manifest). O painel exige login:
-// quem não entrou cai na tela de login; quem já entrou vai direto para o painel.
-Route::redirect('/', 'dashboard')->name('home');
+// Endereço inicial do app instalado (start_url do manifest). A lista exige login:
+// quem não entrou cai na tela de login; quem já entrou vai direto para as receitas.
+Route::redirect('/', 'receitas')->name('home');
 
-Route::get('dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware('auth')->name('dashboard');
+// Endereço antigo da tela inicial (até o passo 30): quem tiver um link guardado não se perde.
+Route::redirect('dashboard', 'receitas');
+
+Route::middleware('auth')->group(function () {
+    Route::get('receitas', [ReceitaController::class, 'index'])->name('receitas.index');
+});
 
 // Página de conferência do tema visual (passo 10). Só existe no ambiente local.
 if (app()->isLocal()) {

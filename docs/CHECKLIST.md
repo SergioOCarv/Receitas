@@ -51,7 +51,7 @@ Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 - [x] 28 Detalhar a fase
 - [x] 29 Tabelas
 - [x] 30 Regras de permissão
-- [ ] 31 Lista vazia
+- [x] 31 Lista de receitas (vazia e simples)
 - [ ] 32 Criar receita com foto
 - [ ] 33 Tela da receita
 - [ ] 34 Editar e apagar

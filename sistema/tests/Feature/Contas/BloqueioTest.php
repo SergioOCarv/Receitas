@@ -41,11 +41,11 @@ class BloqueioTest extends TestCase
     public function test_bloqueado_ja_logado_sai_na_proxima_pagina(): void
     {
         $usuario = User::factory()->create();
-        $this->actingAs($usuario)->get('/dashboard')->assertOk();
+        $this->actingAs($usuario)->get('/receitas')->assertOk();
 
         $usuario->forceFill(['bloqueado_em' => now()])->save();
 
-        $this->get('/dashboard')
+        $this->get('/receitas')
             ->assertRedirect(route('login'))
             ->assertSessionHas('status', User::MENSAGEM_BLOQUEADA);
         $this->assertGuest();

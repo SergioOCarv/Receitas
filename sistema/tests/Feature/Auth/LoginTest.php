@@ -33,7 +33,7 @@ class LoginTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($usuario);
-        $resposta->assertRedirect(route('dashboard', absolute: false));
+        $resposta->assertRedirect(route('receitas.index', absolute: false));
         $resposta->assertCookie(Auth::guard('web')->getRecallerName());
         $this->assertNotNull($usuario->fresh()->remember_token);
     }

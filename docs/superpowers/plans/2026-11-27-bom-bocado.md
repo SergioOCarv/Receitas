@@ -582,9 +582,9 @@ Decisões minhas, aceitas no mesmo passo:
 - **Lista vazia:** desenho da rosquinha, "Adicione sua primeira receita" e uma frase curta apontando o "+". Na Fase 7 a frase ganha o "ou use o Compartilhar".
 - Teste: `tests/Feature/Receitas/ListaTest.php`.
 
-- [ ] Testes: sem login, vai para o login; a lista mostra as receitas dos livros da pessoa e não mostra as de livros alheios nem as apagadas; a mais recente vem primeiro; a página 2 existe com mais de 40; `/` e `dashboard` levam a `receitas`.
-- [ ] Capturas claras e escuras da lista vazia e da lista com 4 receitas de exemplo (`scripts/receitas-de-teste.php criar|apagar`, usando o usuário de teste).
-- [ ] Commit: `Lista de receitas e lista vazia (passo 31)`.
+- [x] Testes: sem login, vai para o login; a lista mostra as receitas dos livros da pessoa e não mostra as de livros alheios nem as apagadas; a mais recente vem primeiro; a página 2 existe com mais de 40; `/` e `dashboard` levam a `receitas`.
+- [x] Capturas claras e escuras da lista vazia e da lista com 4 receitas de exemplo (`scripts/receitas-de-teste.php criar|apagar`, usando o usuário de teste).
+- [x] Commit: `Lista de receitas e lista vazia (passo 31)`.
 
 ### Passo 32: criar receita com foto
 
