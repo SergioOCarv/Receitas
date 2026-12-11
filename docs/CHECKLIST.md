@@ -48,13 +48,14 @@ Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 - [x] 27 🙋 Publicar e testar no celular
 
 ## Fase 4 – Receitas feitas à mão
-- [ ] 28 Detalhar a fase
+- [x] 28 Detalhar a fase
 - [ ] 29 Tabelas
 - [ ] 30 Regras de permissão
 - [ ] 31 Lista vazia
 - [ ] 32 Criar receita com foto
 - [ ] 33 Tela da receita
 - [ ] 34 Editar e apagar
+- [ ] 34a Lixeira (apagadas recentemente)
 - [ ] 35 Favoritar
 - [ ] 36 Tela sempre ligada
 - [ ] 37 🙋 Publicar e criar 3 receitas no celular

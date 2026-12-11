@@ -56,7 +56,7 @@ Um livro de receitas no celular ou tablet Android. Quem vê uma receita no Insta
 - **Só o administrador (Sergio) cria contas**, por convite: informa nome e e-mail, e o app manda um link para a pessoa criar a senha. O link vale 7 dias e serve uma vez só **(decisão minha)**.
 - **Esqueci a senha:** link de redefinição por e-mail, enviado por uma conta Gmail nova, só do app, via SMTP com "senha de app" (no `.env`).
 - Ícone do usuário: uma bolinha no canto superior direito. Sem foto, mostra a inicial do nome sobre uma cor **(decisão minha)**; com foto, a foto toma o lugar da cor.
-- Tocar na bolinha abre as **opções do usuário**: trocar a foto, **mudar a senha**, escolher o **livro padrão**, **Indicar alguém** (5.15), **FAQ** (5.13), **Excluir minha conta** (5.14) e sair. O administrador vê também o item "Administração". A pessoa também pode **editar o próprio nome** ali (P45, 2026-11-28).
+- Tocar na bolinha abre as **opções do usuário**: trocar a foto, **mudar a senha**, escolher o **livro padrão**, **Indicar alguém** (5.15), **FAQ** (5.13), **Excluir minha conta** (5.14), **Apagadas recentemente** (5.9, P47) e sair. O administrador vê também o item "Administração". A pessoa também pode **editar o próprio nome** ali (P45, 2026-11-28).
 
 ### 5.2 Livros e permissões
 - Todo usuário tem um **livro pessoal**, privado e criado junto com a conta.
@@ -112,6 +112,9 @@ A IA escolhe um ou mais, e o usuário pode trocar ao editar.
 
 ### 5.9 Editar e criar à mão
 O mesmo formulário serve para criar e editar: título, foto (câmera ou galeria), porções, tempo, tipos, ingredientes (um por linha), passos (um por linha) e link de origem. Para completar um rascunho, abre-se esse mesmo formulário.
+- Porções e tempo são texto curto livre, até 40 caracteres ("4 porções", "40 min", "1 noite na geladeira") (P48, 2026-12-11).
+- Só o título é obrigatório. Receita criada à mão nunca é rascunho **(decisão minha, 2026-12-11)**.
+- **Apagar** mostra antes uma tela de confirmação. A receita apagada vai para **"Apagadas recentemente"** (nas opções do usuário), onde pode ser restaurada por 30 dias. Depois disso, o app a apaga de vez, com a foto (P47, 2026-12-11).
 
 ### 5.10 Compartilhar como imagem
 - Gera uma **imagem vertical 9:16 (formato de story)**: foto em cima, título, ingredientes e modo de preparo resumidos e o nome do app discreto no rodapé.
@@ -177,7 +180,7 @@ Tela simples, com: convidar usuário; **indicações pendentes** (5.15), com "Co
 - `livros`: nome, dono_id, é_pessoal.
 - `livro_membros`: livro_id, usuario_id.
 - `indicacoes`: indicado_por_id, nome, e-mail, situação (pendente/convidada/recusada).
-- `receitas`: livro_id, autor_id (vazio = "autor removido"), situação (rascunho/pronta), título, descrição, porções, tempo, foto, link_origem, idioma_original, motivo_rascunho.
+- `receitas`: livro_id, autor_id (vazio = "autor removido"), situação (rascunho/pronta), título, descrição, porções, tempo, foto, link_origem, idioma_original, motivo_rascunho, apagada_em (lixeira de 30 dias, P47).
 - `ingredientes`: receita_id, ordem, texto, nome_busca.
 - `passos`: receita_id, ordem, texto.
 - `tipos` e `receita_tipo`.

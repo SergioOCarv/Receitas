@@ -79,15 +79,16 @@ node scripts/gerar-icones.mjs                                        # PNGs do �
 
 ## Pendências e próximos passos
 
-Ver `docs/CHECKLIST.md`. Próximo: passo 28 (detalhar a Fase 4 no plano).
+Ver `docs/CHECKLIST.md`. Próximo: passo 29 (tabelas das receitas).
 
 ## Onde paramos
 
 **Retomada (2026-12-11):**
 
 - **Feito:** passos 1 a 27, **Fase 3 concluída** (122 testes passando). O Sergio testou na produção pelo celular: e-mail do "esqueci a senha" chegou, entrou, pôs a foto e mudou a senha. Conta de administrador na produção: `computador@ipsim.com.br`. Espaço acima do logo das telas de conta reduzido (`pt-[5vh]` no `LayoutConta.vue`): o botão "Criar minha conta" cabe em 360x760 (capturas `docs/capturas/22-convite-espaco.png` e `18-login-espaco.png`). README atualizado para o fim da Fase 3.
-- **Falta, em ordem:** passo 28 (detalhar a Fase 4 no plano, com as perguntas ao Sergio antes), depois os passos 29 em diante (`docs/CHECKLIST.md`).
-- **Primeiro, na próxima sessão:** ler a Fase 4 no plano e no design (`docs/superpowers/`) e lembrar que a foto das receitas (passo 32) deve repetir as proteções da foto do perfil (limite de quadros e pontos, teto de memória e disco do ImageMagick).
+- Passo 28 feito: "Detalhe técnico – Fase 4" no plano (passos 29 a 37, com o 34a novo: lixeira). Decisões: P47 = 1 (lixeira "Apagadas recentemente" por 30 dias, com tela de confirmação antes de apagar) e P48 = 2 (porções e tempo em texto livre, até 40 caracteres), registradas também no design (5.9).
+- **Falta, em ordem:** passos 29 a 37 (`docs/CHECKLIST.md`), um por pedido do Sergio.
+- **Primeiro, na próxima sessão:** ler o detalhe do passo pedido em "Detalhe técnico – Fase 4" do plano. A foto das receitas (passo 32) reaproveita as proteções da foto do perfil numa peça comum (`app/Support/LeitorDeImagem.php`). No passo 33, mostrar antes as opções de "receita sem foto" em imagem.
 - **Em aberto:** nada.
 
 Histórico:

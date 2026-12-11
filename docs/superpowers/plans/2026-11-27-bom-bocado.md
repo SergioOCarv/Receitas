@@ -98,13 +98,14 @@
 | 28 | Claude | Detalhar a Fase 4 | Ler o resumo | 5 min |
 | 29 | Claude | Tabelas de livros, membros, receitas, ingredientes, passos, tipos (com a lista fixa), favoritos | Nada | 0 |
 | 30 | Claude | Regras de permissão (seção 5.2 do design), com um teste para cada regra | Ler a tabela de permissões testadas | 5 min |
-| 31 | Claude | Tela da lista vazia, com o convite "Adicione sua primeira receita" e o botão "+" | Captura | 5 min |
+| 31 | Claude | Lista de receitas simples (a mais recente primeiro) e a lista vazia, com o convite "Adicione sua primeira receita" e o botão "+" | Captura | 5 min |
 | 32 | Claude | Formulário de criar receita à mão, com foto (câmera ou galeria, HEIC, até 15 MB, reduzida a 1600 px) | Captura | 5 min |
-| 33 | Claude | Tela da receita no layout aprovado (foto nos 25%, texto nos 15%, etiquetas coloridas, passos numerados) | Captura clara e escura | 5 min |
-| 34 | Claude | Editar e apagar (só quem criou) | Captura | 5 min |
+| 33 | Claude | Tela da receita no layout aprovado (foto nos 25%, texto nos 15%, etiquetas coloridas, passos numerados); antes, opções em imagem para a receita sem foto | Escolher a opção "sem foto"; captura clara e escura | 10 min |
+| 34 | Claude | Editar e apagar (só quem criou), com tela de confirmação antes de apagar (P47) | Captura | 5 min |
+| 34a | Claude | Lixeira "Apagadas recentemente": restaurar por 30 dias, depois some sozinha (P47) | Captura | 5 min |
 | 35 | Claude | Favoritar (estrela) | Captura | 5 min |
 | 36 | Claude | Tela sempre ligada enquanto a receita está aberta | Nada (conferido no celular no 37) | 0 |
-| 37 | 🙋 + Claude | Publico | No celular: criar 3 receitas, com foto tirada na hora | 15 min |
+| 37 | 🙋 + Claude | Publico | No celular: criar 3 receitas, com foto tirada na hora; apagar e restaurar uma | 15 min |
 
 ### Fase 5 – Lista, busca e filtros
 
@@ -406,7 +407,7 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 
 - [x] Eu deixo prontos, vazios e comentados, os campos `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS` no `sistema/.env` (testes) e no `.env.example`, com `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtps`, `MAIL_HOST=smtp.gmail.com` e `MAIL_PORT=465`. Confiro o `.gitignore`.
 - [x] O Sergio cria a conta Gmail do app, liga a verificação em duas etapas, gera a "senha de app" (myaccount.google.com → Segurança → Senhas de app) e preenche os três campos do `sistema/.env`. Eu confiro só os nomes preenchidos, nunca os valores.
-- [ ] Na produção, os mesmos valores são copiados do `sistema/.env` para `C:\Receitas-producao\segredos\.env` no passo 27, sem aparecer na tela.
+- [x] Na produção, os mesmos valores são copiados do `sistema/.env` para `C:\Receitas-producao\segredos\.env` no passo 27, sem aparecer na tela.
 
 ### Passo 20: envio de e-mail
 
@@ -498,8 +499,207 @@ Detalhado no passo 16 (2026-11-28). Decisões do Sergio nesse passo: **P44 = 1**
 
 ### Passo 27: 🙋 publicar e criar a conta do Sergio
 
-- [ ] Copiar `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS` do `sistema/.env` para `C:\Receitas-producao\segredos\.env`, sem mostrar os valores; conferir só que estão preenchidos.
-- [ ] Publicar (`echo producao | powershell -File producao/publicar.ps1`); conferir o login pelo Funnel (200).
-- [ ] Criar o administrador na produção: `docker compose -p receitas-producao exec -T -u www-data web php artisan bombocado:criar-admin <e-mail do Sergio> "Sergio"` (pelo Git Bash, com `MSYS_NO_PATHCONV=1`).
-- [ ] O Sergio, no celular: "Esqueci a senha" → recebe o e-mail (sem " - teste do docker" no assunto) → cria a senha → entra → põe a foto → troca a senha.
-- [ ] Atualizar o README (fim da Fase 3: roteiro e "Situação"), o `CLAUDE.md` e o checklist. Commit.
+- [x] Copiar `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS` do `sistema/.env` para `C:\Receitas-producao\segredos\.env`, sem mostrar os valores; conferir só que estão preenchidos.
+- [x] Publicar (`echo producao | powershell -File producao/publicar.ps1`); conferir o login pelo Funnel (200).
+- [x] Criar o administrador na produção: `docker compose -p receitas-producao exec -T -u www-data web php artisan bombocado:criar-admin <e-mail do Sergio> "Sergio"` (pelo Git Bash, com `MSYS_NO_PATHCONV=1`).
+- [x] O Sergio, no celular: "Esqueci a senha" → recebe o e-mail (sem " - teste do docker" no assunto) → cria a senha → entra → põe a foto → troca a senha.
+- [x] Atualizar o README (fim da Fase 3: roteiro e "Situação"), o `CLAUDE.md` e o checklist. Commit.
+
+---
+
+## Detalhe técnico – Fase 4
+
+Detalhado no passo 28 (2026-12-11). Decisões do Sergio nesse passo:
+- **P47 = 1:** a receita apagada vai para uma **lixeira por 30 dias** ("Apagadas recentemente"), de onde pode ser restaurada. Antes de apagar, **sempre uma tela de confirmação**. Entra como passo 34a.
+- **P48 = 2:** porções e tempo são **texto curto livre** (até 40 caracteres: "4 porções", "40 min", "1 noite na geladeira").
+
+Decisões minhas, aceitas no mesmo passo:
+- a lista aparece já nesta fase, ainda simples, para o passo 37 (busca, filtros e seletor de livro continuam na Fase 5);
+- só o título é obrigatório, e receita criada à mão nunca é rascunho;
+- a receita nova vai para o livro padrão (escolher outro livro só na Fase 6);
+- foto reduzida a no máximo 1600 px de largura, sem cortar, mais uma miniatura quadrada de 240 px, com as proteções da foto do perfil numa peça comum;
+- a receita sem foto ganha um fundo na cor do tipo principal, com opções mostradas no passo 33;
+- ingredientes e passos são escritos um por linha;
+- as regras de permissão são testadas direto na *policy*;
+- a tela fica sempre ligada sozinha.
+
+**Regras que valem para toda a fase:**
+- Visual da seção 9 do design e do protótipo `docs/prototipos/telas-bom-bocado.html` (lista e receita), claro e escuro.
+- **Quem é membro de um livro:** o dono (`livros.dono_id`) ou quem está em `livro_membros`. O dono não entra em `livro_membros`. `Livro::temMembro(User $u): bool` é a única porta para essa pergunta.
+- **Toda ação confere a permissão no servidor** pelas *policies* (`ReceitaPolicy`, `LivroPolicy`), com `$this->authorize()` ou `can:` na rota. Receita de livro em que a pessoa não é membro dá **404**, não 403: o app não confirma que ela existe.
+- Os tipos têm uma lista só no PHP: `app/Support/Tipos.php` (`TODOS`: slug → nome, na ordem dos filtros). A migração grava a tabela `tipos` a partir dela, e um teste confere que o `resources/js/lib/tipos.ts` tem os mesmos slugs, na mesma ordem.
+- Fotos das receitas no disco `public`, em `receitas/<id da receita>-<20 letras aleatórias>.jpg` e `...-mini.jpg`. O nome aleatório impede adivinhar o endereço de uma foto (as fotos dos livros compartilhados não ficam atrás do login, como as do perfil).
+- Antes de commitar: `scripts/dc.sh php artisan test` sozinho, código de saída 0.
+
+### Passo 29: tabelas
+
+**Arquivos:**
+- Criar: `app/Support/Tipos.php` (ver as regras da fase).
+- Criar: migração `criar_tabelas_das_receitas`:
+  - `livro_membros` (`livro_id` cascata, `user_id` cascata, `timestamps`, único `livro_id+user_id`). O `created_at` serve para achar o "membro mais antigo" do passo 48a;
+  - `tipos` (`id`, `slug` único, `nome`, `ordem`), preenchida na própria migração a partir de `Tipos::TODOS`, para a produção já nascer com a lista;
+  - `receitas`:
+    - `id`, `livro_id` → `livros` (`restrictOnDelete`: apagar um livro exige tirar as receitas antes, Fase 6);
+    - `autor_id` → `users` nulo (`nullOnDelete`; nulo = "autor removido", 48a);
+    - `situacao` (`pronta` | `rascunho`, padrão `pronta`), `titulo` (120), `descricao` (texto nulo), `porcoes` (40, nulo), `tempo` (40, nulo);
+    - `foto` e `foto_miniatura` (nulos), `link_origem` (2048, nulo), `idioma_original` (10, nulo), `motivo_rascunho` (nulo);
+    - `apagada_em` (nulo, a lixeira), `timestamps`; índice `livro_id+apagada_em+created_at`;
+  - `ingredientes` (`receita_id` cascata, `ordem`, `texto` (300), `nome_busca` (300));
+  - `passos` (`receita_id` cascata, `ordem`, `texto` (texto));
+  - `receita_tipo` (`receita_id` cascata, `tipo_id`, `ordem`, chave `receita_id+tipo_id`; o de `ordem` 0 é o **tipo principal**, que dá a cor);
+  - `favoritos` (`user_id` cascata, `receita_id` cascata, `created_at`, chave `user_id+receita_id`).
+- Criar: modelos `Receita` (`SoftDeletes` com `const DELETED_AT = 'apagada_em'`; `livro()`, `autor()`, `ingredientes()` e `passos()` ordenados, `tipos()` ordenado pela `ordem` do pivô, `tipoPrincipal()`, `favoritadaPor()`), `Ingrediente`, `Passo` e `Tipo`. Em `Livro`: `membros()` (belongsToMany pela `livro_membros`, com `withTimestamps`), `receitas()` e `temMembro()`. Em `User`: `livrosQueParticipa()` (dono ou membro), `favoritos()`.
+- Criar: `app/Support/TextoDeBusca.php` → `normalizar(string $texto): string` (minúsculas, sem acento: `Str::ascii`, espaços repetidos viram um). Usado no `nome_busca`, e a busca da Fase 5 usa a mesma função.
+- Criar: `ReceitaFactory` (com estados `comIngredientes()`, `rascunho()`, `semAutor()`) e `LivroFactory` (estado `compartilhado()`).
+- Teste: `tests/Feature/Receitas/TabelasTest.php`, `tests/Unit/TextoDeBuscaTest.php`, `tests/Feature/Receitas/TiposTest.php`.
+
+- [ ] Testes (escrever antes, ver falhar): a migração deixa os 18 tipos na ordem certa; os slugs do `tipos.ts` são os mesmos do `Tipos.php`; ingredientes e passos voltam na ordem gravada; o tipo principal é o de ordem 0; apagar a receita (`delete`) só preenche o `apagada_em`, e ela some das consultas normais; `forceDelete` leva junto ingredientes, passos, tipos e favoritos; `livro_membros` não aceita a mesma pessoa duas vezes; não dá para apagar um livro que tem receitas; `TextoDeBusca::normalizar('  Açúcar   MASCAVO ')` = `acucar mascavo`.
+- [ ] Migrações no banco de testes (`scripts/dc.sh php artisan migrate`) e conferência das tabelas no MariaDB.
+- [ ] Commit: `Receitas: tabelas e lista fixa de tipos (passo 29)`.
+
+### Passo 30: regras de permissão
+
+**Arquivos:**
+- Criar: `app/Policies/LivroPolicy.php`: `ver` e `adicionarReceita` (membro).
+- Criar: `app/Policies/ReceitaPolicy.php`:
+  - `ver` e `favoritar`: membro do livro da receita;
+  - `editar` e `apagar`: o autor; sem autor ("autor removido"), o dono do livro;
+  - `tirarDoLivro`: o dono do livro, só em livro compartilhado, e não na receita dele mesmo (a dele, ele move);
+  - `mover`: só o autor, e só para um livro em que ele é membro;
+  - `restaurar` e `apagarDeVez` (lixeira): quem pode `apagar`.
+- Criar: `docs/permissoes.md`, uma tabela legível (quem → o que pode → teste que prova), gerada à mão a partir dos testes. É o que o Sergio confere.
+- Teste: `tests/Feature/Receitas/PermissoesTest.php`, com um livro pessoal e um compartilhado montados no próprio teste (dono, membro, autor, estranho, autor removido). As telas dos livros compartilhados só vêm na Fase 6.
+
+- [ ] Testes, um para cada linha da tabela, inclusive os "não pode": estranho não vê; membro vê e favorita a receita dos outros, mas não edita nem apaga; dono do livro não edita a receita de um membro, mas tira do livro; ninguém "tira do livro" uma receita do livro pessoal; autor removido: o dono do livro edita e apaga; mover para livro em que não é membro é recusado; membro que saiu do livro deixa de ver.
+- [ ] Commit: `Receitas: regras de permissão com testes (passo 30)`.
+
+### Passo 31: lista de receitas (vazia e simples)
+
+**Arquivos:**
+- Criar: `app/Http/Controllers/ReceitaController.php` com `index` (GET `receitas`, nome `receitas.index`): receitas não apagadas dos livros em que a pessoa participa, a mais recente primeiro, 40 por página (`paginate`, link "Ver mais" no fim), com miniatura, título, tipos e se é favorita. Só os campos que a lista mostra vão para o navegador.
+- Modificar: `routes/web.php`: `/` e `dashboard` passam a redirecionar para `receitas` (quem tem o app instalado ou um link antigo não se perde). Os testes que usam `dashboard` são ajustados.
+- Criar: `pages/receitas/Lista.vue` (substitui o `Dashboard.vue`) e `components/receitas/LinhaReceita.vue` (foto de 68 px arredondada, título, etiquetas coloridas, estrela), `components/receitas/EtiquetaTipo.vue` e `components/receitas/BotaoNovaReceita.vue` (o "+" redondo no canto de baixo, leva a `receitas/nova`).
+- **Lista vazia:** desenho da rosquinha, "Adicione sua primeira receita" e uma frase curta apontando o "+". Na Fase 7 a frase ganha o "ou use o Compartilhar".
+- Teste: `tests/Feature/Receitas/ListaTest.php`.
+
+- [ ] Testes: sem login, vai para o login; a lista mostra as receitas dos livros da pessoa e não mostra as de livros alheios nem as apagadas; a mais recente vem primeiro; a página 2 existe com mais de 40; `/` e `dashboard` levam a `receitas`.
+- [ ] Capturas claras e escuras da lista vazia e da lista com 4 receitas de exemplo (`scripts/receitas-de-teste.php criar|apagar`, usando o usuário de teste).
+- [ ] Commit: `Lista de receitas e lista vazia (passo 31)`.
+
+### Passo 32: criar receita com foto
+
+**Arquivos:**
+- Criar: `app/Support/LeitorDeImagem.php`, a parte comum das fotos, tirada do `SalvarFotoPerfil`:
+  - confere o tipo real do arquivo (JPEG, PNG, WebP, HEIC);
+  - aplica os limites de quadros (20) e de pontos somados (64 milhões) e o teto de memória e disco do ImageMagick;
+  - abre a imagem sem metadados e sem animação, e devolve a imagem da Intervention;
+  - os erros são as mesmas mensagens em português.
+- Modificar: `SalvarFotoPerfil` passa a usar o `LeitorDeImagem`. Os testes da foto do perfil não mudam e continuam passando.
+- Criar: `app/Acoes/SalvarFotoReceita.php` → `executar(Receita $receita, UploadedFile $arquivo): void`. Grava a foto (no máximo 1600 px de largura, proporção mantida, sem aumentar imagem pequena, JPEG 82) e a miniatura (240×240 recortada), e apaga as anteriores.
+- Criar: `app/Acoes/SalvarReceita.php` → `executar(Receita $receita, array $dados): Receita`. Numa transação: grava os campos, troca ingredientes (cada linha não vazia vira um, com `nome_busca` normalizado), passos e tipos (na ordem escolhida). Serve para criar e para editar (passo 34).
+- Criar: `app/Http/Requests/ReceitaRequest.php`:
+  - `titulo` obrigatório, até 120;
+  - `descricao` até 1000; `porcoes` e `tempo` até 40 cada;
+  - `ingredientes` e `passos` como texto, com até 100 e 60 linhas, cada linha até 300 e 2000 caracteres;
+  - `tipos`: lista de slugs da `Tipos::TODOS`, até 5;
+  - `link_origem`: nulo ou `http`/`https`, até 2048;
+  - `foto`: nula ou arquivo até 15 MB.
+- Criar: GET `receitas/nova` e POST `receitas` (no livro padrão, conferido pela `LivroPolicy::adicionarReceita`; volta para a tela da receita com "Receita criada").
+- Criar: `pages/receitas/Formulario.vue`, o mesmo para criar e editar:
+  - título, foto com prévia (`accept="image/*"`: câmera ou galeria), porções, tempo, tipos em chips coloridos (o primeiro tocado é o principal, com uma marquinha), ingredientes e passos (caixas de texto, um por linha, com o exemplo no espaço vazio) e link de origem;
+  - botão "Salvar" fixo embaixo;
+  - a foto sobe junto com o formulário, com a barra de progresso do Inertia.
+- Teste: `tests/Feature/Receitas/CriarReceitaTest.php`, `tests/Unit/LeitorDeImagemTest.php`.
+
+- [ ] Testes: criar só com título funciona, e a receita fica `pronta`, com autor = a pessoa e no livro padrão; linhas vazias de ingredientes e passos são ignoradas; a ordem dos tipos é a escolhida; tipo fora da lista e link `javascript:` são recusados; foto grande sai com 1600 px de largura e a miniatura com 240×240; foto pequena não é aumentada; PDF, arquivo maior que 15 MB e imagem quebrada são recusados com mensagem em português; foto com mais quadros ou pontos que o limite é recusada (como no passo 25); os testes da foto do perfil continuam passando.
+- [ ] Teste à mão com uma foto HEIC de verdade (a do passo 25 serve) no Docker de testes.
+- [ ] Capturas do formulário vazio e preenchido (claro e escuro).
+- [ ] Commit: `Criar receita à mão, com foto (passo 32)`.
+
+### Passo 33: tela da receita
+
+**Arquivos:**
+- Criar: `show` no `ReceitaController` (GET `receitas/{receita}`, `ReceitaPolicy::ver`; receita apagada ou de livro alheio = 404). Vão para a tela:
+  - os campos da receita e o nome do livro;
+  - o nome do autor ou "autor removido";
+  - se é favorita;
+  - o que a pessoa pode fazer (`pode.editar`, `pode.apagar`), calculado pela policy no servidor.
+- Criar: `pages/receitas/Receita.vue` no layout aprovado:
+  - foto nos 25% de cima, sumindo para baixo; título em Unbounded a partir dos 15%;
+  - etiquetas dos tipos, porções e tempo; descrição;
+  - ingredientes com divisória fina; passos com o número num círculo da cor do tipo principal;
+  - link de origem ("Ver a receita original", abre em outra aba, `rel="noopener noreferrer"`);
+  - no topo: voltar à esquerda; estrela (passo 35) e compartilhar à direita. O compartilhar aparece desligado até a Fase 9.
+- **Receita sem foto:** antes de escrever o código, eu mostro 3 opções numa imagem (ex.: cor do tipo principal com a rosquinha clara; degradê da cor do tipo; cor neutra com o ícone do tipo). O Sergio escolhe, e a escolhida também serve de miniatura na lista.
+- Teste: `tests/Feature/Receitas/VerReceitaTest.php`.
+
+- [ ] Imagem das opções de "sem foto" em `docs/prototipos/` para o Sergio escolher.
+- [ ] Testes: membro vê; estranho e receita apagada dão 404; `pode.editar` só para quem pode; "autor removido" aparece quando não há autor; o link de origem só sai se for `http`/`https`.
+- [ ] Capturas claras e escuras: receita com foto, sem foto e com 20 ingredientes (rolagem).
+- [ ] Commit: `Tela da receita (passo 33)`.
+
+### Passo 34: editar e apagar
+
+**Arquivos:**
+- Criar: GET `receitas/{receita}/editar` e PUT `receitas/{receita}` (enviado como POST com `_method=put`, por causa da foto), com `ReceitaPolicy::editar`. Reaproveitam o `Formulario.vue`, o `ReceitaRequest` e o `SalvarReceita`; a foto pode ser trocada ou tirada ("Tirar a foto" apaga os dois arquivos).
+- Criar: GET `receitas/{receita}/apagar`, a **tela de confirmação** (P47):
+  - miniatura e título da receita;
+  - "Apagar esta receita?" e "Ela fica em Apagadas recentemente por 30 dias, e você pode restaurá-la nesse tempo.";
+  - botão vermelho "Apagar receita" e o "Cancelar", que volta à receita.
+- Criar: DELETE `receitas/{receita}` (`ReceitaPolicy::apagar`): manda para a lixeira (`delete`, preenche `apagada_em`) e volta à lista com "Receita apagada". O link "Desfazer" nesse aviso entra no passo 34a, junto com a rota de restaurar.
+- Na tela da receita, "Editar" e "Apagar" ficam num menu de três pontos e só aparecem para quem pode.
+- Teste: `tests/Feature/Receitas/EditarReceitaTest.php`, `ApagarReceitaTest.php`.
+
+- [ ] Testes: o autor edita, e os ingredientes antigos são trocados (não somados); quem não é o autor recebe 403 na edição, na tela de confirmação e no DELETE; trocar a foto apaga os arquivos antigos; "Tirar a foto" apaga os dois; apagar não apaga do banco nem a foto, só tira da lista; a receita apagada dá 404 na tela da receita.
+- [ ] Capturas: formulário de edição, tela de confirmação e a lista com o aviso "Receita apagada".
+- [ ] Commit: `Editar e apagar receita, com confirmação (passo 34)`.
+
+### Passo 34a: lixeira, "Apagadas recentemente" (P47)
+
+**Arquivos:**
+- Criar: GET `conta/apagadas` e `pages/conta/Apagadas.vue`:
+  - a lista das receitas que a pessoa apagou nos últimos 30 dias, com miniatura, título e "some em N dias";
+  - "Restaurar" em cada uma; "Apagar de vez" com a mesma tela de confirmação, que nesse caso diz "Não tem volta.";
+  - quando vazia, "Nada apagado nos últimos 30 dias".
+- Criar: POST `receitas/{id}/restaurar` e DELETE `receitas/{id}/de-vez` (com `withTrashed`, `ReceitaPolicy::restaurar` e `apagarDeVez`).
+  - Ao restaurar, a receita volta para o livro em que estava. Se a pessoa não for mais membro daquele livro, ela vai para o livro pessoal dela, com o aviso "Voltou para o seu livro pessoal".
+  - Apagar de vez leva a foto e a miniatura do disco.
+- O aviso "Receita apagada" da lista (passo 34) ganha o link "Desfazer", que restaura na hora.
+- Item "Apagadas recentemente" na tela de opções (`conta`), logo antes de "Sair".
+- `Receita` usa `Prunable`: `prunable()` = apagadas há mais de 30 dias; `pruning()` apaga as fotos. No `routes/console.php`: `Schedule::command('model:prune')->daily()`. O contêiner `agendador` da produção já roda o `schedule:work`.
+- Teste: `tests/Feature/Receitas/LixeiraTest.php`.
+
+- [ ] Testes: a lista mostra só o que a pessoa pode restaurar; o "Desfazer" restaura; restaurar devolve a receita à lista, no mesmo livro; quem saiu do livro recupera a receita no livro pessoal; "Apagar de vez" tira do banco e do disco; estranho recebe 404 ou 403; o `model:prune` apaga a de 31 dias (com as fotos) e deixa a de 29 dias (`$this->travel`).
+- [ ] Captura da tela "Apagadas recentemente" com 2 receitas.
+- [ ] Commit: `Lixeira de receitas por 30 dias (passo 34a)`.
+
+### Passo 35: favoritar
+
+**Arquivos:**
+- Criar: POST e DELETE `receitas/{receita}/favorito` (`ReceitaPolicy::favoritar`), sem sair da tela (Inertia `preserveScroll`, a estrela muda na hora e volta se o servidor recusar).
+- Modificar: a estrela na tela da receita (sobre a foto) e na linha da lista (só mostra, não é botão, para não dar toque errado ao rolar).
+- Teste: `tests/Feature/Receitas/FavoritoTest.php`.
+
+- [ ] Testes: favoritar e desfavoritar; favoritar duas vezes não duplica; os favoritos são de cada pessoa (outro membro não vê a estrela de quem favoritou); estranho recebe 404.
+- [ ] Capturas: a estrela acesa na receita e na lista.
+- [ ] Commit: `Favoritar receita (passo 35)`.
+
+### Passo 36: tela sempre ligada
+
+**Arquivos:**
+- Criar: `composables/useTelaLigada.ts`:
+  - pede o `navigator.wakeLock.request('screen')` quando a receita abre e solta quando sai da tela;
+  - pede de novo quando o app volta a ficar visível (`visibilitychange`), porque o Android solta a trava ao trocar de app;
+  - sem suporte ou com recusa, não faz nada e não mostra erro.
+- Modificar: `Receita.vue` usa o composable.
+- Teste: `resources/js` não tem testes de unidade hoje. A conferência é pelo Playwright: um script curto confere que `navigator.wakeLock` foi pedido (com um `wakeLock` falso injetado na página) e solto ao sair.
+
+- [ ] Conferência pelo Playwright (a trava é pedida ao abrir, de novo ao voltar a ficar visível, e solta ao sair).
+- [ ] Commit: `Tela sempre ligada na receita (passo 36)`.
+
+### Passo 37: 🙋 publicar e criar 3 receitas no celular
+
+- [ ] Publicar (`echo producao | powershell -File producao/publicar.ps1`, depois do `git push`). As migrações rodam na publicação; conferir que a tabela `tipos` da produção tem os 18 tipos.
+- [ ] Conferir que o agendador da produção está com o `model:prune` (`schedule:list` no contêiner `agendador`).
+- [ ] O Sergio, no celular: criar 3 receitas, com foto tirada na hora (uma sem foto, para ver o fundo); abrir uma e ver que a tela não apaga; favoritar; editar uma; apagar outra, restaurar pelas "Apagadas recentemente".
+- [ ] Atualizar o README (fim da Fase 4: roteiro, "Situação" e, se der, trocar o protótipo por capturas reais), o `CLAUDE.md` e o checklist. Commit.
