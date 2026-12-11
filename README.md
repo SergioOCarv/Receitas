@@ -4,7 +4,7 @@
 
 Um livro de receitas para o celular Android. Viu uma receita no Instagram, no YouTube ou num site? Toque em **Compartilhar → Bom Bocado** e pronto: o app lê o link, monta a receita com ingredientes e modo de preparo, escolhe os tipos (quente, gelado, assado, bebida…) e guarda no seu livro. Sem formulário e sem perguntas.
 
-> **Situação:** em construção. O esqueleto do app já está publicado e instalado num celular Android: abre em tela cheia, com o ícone do Bom Bocado, direto na tela de login. Ainda não dá para entrar: as contas, os convites e a tela de login com a cara do app chegam na próxima etapa. O andamento está no [roteiro](#roteiro) abaixo.
+> **Situação:** em construção. As contas já funcionam no app publicado: dá para entrar, convidar pessoas por e-mail, recuperar a senha pelo "esqueci a senha", trocar a senha e pôr uma foto no perfil. Tudo foi testado num celular Android. As receitas chegam na próxima etapa. O andamento está no [roteiro](#roteiro) abaixo.
 
 ![Telas do Bom Bocado nos temas claro e escuro](docs/prototipos/telas-bom-bocado.png)
 
@@ -91,7 +91,7 @@ Cada caixa é um contêiner Docker, menos o Funnel e a API da Anthropic, que sã
 
 ## Rodando o projeto
 
-O app está no começo: tem o login, o visual e a instalação como app, mas ainda não tem as telas de receitas. Você precisa de PHP 8.5 com Composer, Node 26 e um MariaDB 11.4 (ou outro banco aceito pelo Laravel).
+O app já tem as contas (login, convites, senha e foto), o visual e a instalação como app, mas ainda não tem as telas de receitas. Você precisa de PHP 8.5 com Composer, Node 26, um MariaDB 11.4 (ou outro banco aceito pelo Laravel) e o Imagick no PHP, que lê as fotos HEIC dos celulares.
 
 ```bash
 cd sistema
@@ -106,7 +106,7 @@ php artisan test                # roda os testes
 
 Os ícones são gerados a partir dos desenhos em `sistema/resources/icone/` com `node scripts/gerar-icones.mjs` (na raiz, depois de `npm install`; usa o Microsoft Edge instalado).
 
-Não há cadastro aberto: por enquanto, crie um usuário pelo `php artisan tinker`. O comando para criar o administrador chega na Fase 3.
+Não há cadastro aberto. Crie o administrador com `php artisan bombocado:criar-admin <e-mail> <nome>` e defina a senha pelo "Esqueci a senha" da tela de login. Para isso, o envio de e-mail precisa estar configurado (campos `MAIL_*` do `.env`) e a fila rodando (`php artisan queue:work`). Depois, o administrador convida as outras pessoas pela tela de Administração.
 
 Os testes da Fase 0 podem ser repetidos com Node 26 e uma chave da API da Anthropic. Os links do teste ficam numa pasta que não vai para o repositório, então é preciso criar o seu arquivo de links:
 
@@ -138,7 +138,7 @@ O trabalho está dividido em 12 fases e 77 passos pequenos, cada um feito e test
 | 0 | Testes de viabilidade: leitura de Instagram, YouTube e sites; custo da IA; publicação pela internet | Concluída |
 | 1 | Esqueleto do app, tema visual (claro e escuro), ícone e PWA | Concluída |
 | 2 | Primeira publicação: o app instalável no celular | Concluída |
-| 3 | Contas: login, convites, esqueci a senha, foto de perfil | Em andamento |
+| 3 | Contas: login, convites, esqueci a senha, foto de perfil | Concluída |
 | 4 | Receitas feitas à mão, com foto | |
 | 5 | Lista, busca e filtros | |
 | 6 | Livros compartilhados e exclusão de conta | |

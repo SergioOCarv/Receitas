@@ -45,7 +45,7 @@ Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 - [x] 24 Bolinha do usuário + opções
 - [x] 25 Foto do usuário
 - [x] 26 Mudar senha
-- [ ] 27 🙋 Publicar e testar no celular
+- [x] 27 🙋 Publicar e testar no celular
 
 ## Fase 4 – Receitas feitas à mão
 - [ ] 28 Detalhar a fase

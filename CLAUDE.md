@@ -79,16 +79,16 @@ node scripts/gerar-icones.mjs                                        # PNGs do �
 
 ## Pendências e próximos passos
 
-Ver `docs/CHECKLIST.md`. Próximo: fechar o passo 27 (teste do Sergio no celular, README e checklist).
+Ver `docs/CHECKLIST.md`. Próximo: passo 28 (detalhar a Fase 4 no plano).
 
 ## Onde paramos
 
-**Retomada (fim de 2026-12-06):**
+**Retomada (2026-12-11):**
 
-- **Feito:** passos 1 a 26 (122 testes passando, tudo no GitHub). Passo 26: tela `conta/senha`, limite `trocar-senha|id`, e `App\Acoes\EncerrarOutrasSessoes` apaga as sessões dos outros aparelhos (também na redefinição pelo "esqueci a senha"). Passo 27 **pela metade**: `MAIL_*` copiados para `C:\Receitas-producao\segredos\.env`; produção publicada em `8493d21` (login 200 pelo Funnel); conta de administrador criada na produção (`computador@ipsim.com.br`, nome Sergio, **sem senha ainda**).
-- **Falta, em ordem:** (1) o Sergio, no celular, faz "Esqueci a senha" na produção, recebe o e-mail (assunto sem " - teste do docker"), cria a senha, entra, põe a foto e testa "Mudar a senha"; se o e-mail não chegar, olhar o spam e o log da fila (`wsl.exe -- docker logs receitas-producao-fila-1`); (2) fechar o passo 27: README (fim da Fase 3: roteiro e "Situação"), este `CLAUDE.md`, `docs/CHECKLIST.md` (marcar o 27) e commit; (3) fases seguintes (`docs/CHECKLIST.md`), começando pelo detalhe da Fase 4 no plano.
-- **Primeiro, na próxima sessão:** perguntar ao Sergio se o teste do celular deu certo. O Docker de testes foi **deixado ligado** de propósito (o Sergio está com o ERP aberto nele; é o mesmo `Teste-de-apps-pre-producao`).
-- **Em aberto:** oferecido no passo 22 e sem resposta: reduzir o espaço acima do logo para o botão "Criar minha conta" caber inteiro em 360x760.
+- **Feito:** passos 1 a 27, **Fase 3 concluída** (122 testes passando). O Sergio testou na produção pelo celular: e-mail do "esqueci a senha" chegou, entrou, pôs a foto e mudou a senha. Conta de administrador na produção: `computador@ipsim.com.br`. Espaço acima do logo das telas de conta reduzido (`pt-[5vh]` no `LayoutConta.vue`): o botão "Criar minha conta" cabe em 360x760 (capturas `docs/capturas/22-convite-espaco.png` e `18-login-espaco.png`). README atualizado para o fim da Fase 3.
+- **Falta, em ordem:** passo 28 (detalhar a Fase 4 no plano, com as perguntas ao Sergio antes), depois os passos 29 em diante (`docs/CHECKLIST.md`).
+- **Primeiro, na próxima sessão:** ler a Fase 4 no plano e no design (`docs/superpowers/`) e lembrar que a foto das receitas (passo 32) deve repetir as proteções da foto do perfil (limite de quadros e pontos, teto de memória e disco do ImageMagick).
+- **Em aberto:** nada.
 
 Histórico:
 
