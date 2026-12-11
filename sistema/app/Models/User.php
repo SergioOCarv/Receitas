@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Notifications\RedefinirSenhaNotification;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -65,6 +67,21 @@ class User extends Authenticatable
     public function livroPadrao(): BelongsTo
     {
         return $this->belongsTo(Livro::class, 'livro_padrao_id');
+    }
+
+    /** Livros de que a pessoa participa: os dela e aqueles em que é membro. */
+    public function livrosQueParticipa(): Builder
+    {
+        // Agrupado, para um filtro encadeado depois (whereKey, where...) valer para as duas condições.
+        return Livro::query()->where(fn (Builder $livros) => $livros
+            ->where('dono_id', $this->id)
+            ->orWhereHas('membros', fn (Builder $membros) => $membros->whereKey($this->id)));
+    }
+
+    /** Receitas que a pessoa marcou com a estrela. */
+    public function favoritos(): BelongsToMany
+    {
+        return $this->belongsToMany(Receita::class, 'favoritos');
     }
 
     /** E-mail do "esqueci a senha", em português. */

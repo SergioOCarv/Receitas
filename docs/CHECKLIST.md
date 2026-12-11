@@ -49,7 +49,7 @@ Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 
 ## Fase 4 – Receitas feitas à mão
 - [x] 28 Detalhar a fase
-- [ ] 29 Tabelas
+- [x] 29 Tabelas
 - [ ] 30 Regras de permissão
 - [ ] 31 Lista vazia
 - [ ] 32 Criar receita com foto

@@ -553,9 +553,9 @@ Decisões minhas, aceitas no mesmo passo:
 - Criar: `ReceitaFactory` (com estados `comIngredientes()`, `rascunho()`, `semAutor()`) e `LivroFactory` (estado `compartilhado()`).
 - Teste: `tests/Feature/Receitas/TabelasTest.php`, `tests/Unit/TextoDeBuscaTest.php`, `tests/Feature/Receitas/TiposTest.php`.
 
-- [ ] Testes (escrever antes, ver falhar): a migração deixa os 18 tipos na ordem certa; os slugs do `tipos.ts` são os mesmos do `Tipos.php`; ingredientes e passos voltam na ordem gravada; o tipo principal é o de ordem 0; apagar a receita (`delete`) só preenche o `apagada_em`, e ela some das consultas normais; `forceDelete` leva junto ingredientes, passos, tipos e favoritos; `livro_membros` não aceita a mesma pessoa duas vezes; não dá para apagar um livro que tem receitas; `TextoDeBusca::normalizar('  Açúcar   MASCAVO ')` = `acucar mascavo`.
-- [ ] Migrações no banco de testes (`scripts/dc.sh php artisan migrate`) e conferência das tabelas no MariaDB.
-- [ ] Commit: `Receitas: tabelas e lista fixa de tipos (passo 29)`.
+- [x] Testes (escrever antes, ver falhar): a migração deixa os 18 tipos na ordem certa; os slugs do `tipos.ts` são os mesmos do `Tipos.php`; ingredientes e passos voltam na ordem gravada; o tipo principal é o de ordem 0; apagar a receita (`delete`) só preenche o `apagada_em`, e ela some das consultas normais; `forceDelete` leva junto ingredientes, passos, tipos e favoritos; `livro_membros` não aceita a mesma pessoa duas vezes; não dá para apagar um livro que tem receitas; `TextoDeBusca::normalizar('  Açúcar   MASCAVO ')` = `acucar mascavo`.
+- [x] Migrações no banco de testes (`scripts/dc.sh php artisan migrate`) e conferência das tabelas no MariaDB.
+- [x] Commit: `Receitas: tabelas e lista fixa de tipos (passo 29)`.
 
 ### Passo 30: regras de permissão
 
