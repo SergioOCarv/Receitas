@@ -570,8 +570,8 @@ Decisões minhas, aceitas no mesmo passo:
 - Criar: `docs/permissoes.md`, uma tabela legível (quem → o que pode → teste que prova), gerada à mão a partir dos testes. É o que o Sergio confere.
 - Teste: `tests/Feature/Receitas/PermissoesTest.php`, com um livro pessoal e um compartilhado montados no próprio teste (dono, membro, autor, estranho, autor removido). As telas dos livros compartilhados só vêm na Fase 6.
 
-- [ ] Testes, um para cada linha da tabela, inclusive os "não pode": estranho não vê; membro vê e favorita a receita dos outros, mas não edita nem apaga; dono do livro não edita a receita de um membro, mas tira do livro; ninguém "tira do livro" uma receita do livro pessoal; autor removido: o dono do livro edita e apaga; mover para livro em que não é membro é recusado; membro que saiu do livro deixa de ver.
-- [ ] Commit: `Receitas: regras de permissão com testes (passo 30)`.
+- [x] Testes, um para cada linha da tabela, inclusive os "não pode": estranho não vê; membro vê e favorita a receita dos outros, mas não edita nem apaga; dono do livro não edita a receita de um membro, mas tira do livro; ninguém "tira do livro" uma receita do livro pessoal; autor removido: o dono do livro edita e apaga; mover para livro em que não é membro é recusado; membro que saiu do livro deixa de ver.
+- [x] Commit: `Receitas: regras de permissão com testes (passo 30)`.
 
 ### Passo 31: lista de receitas (vazia e simples)
 
