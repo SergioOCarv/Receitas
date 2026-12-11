@@ -10,7 +10,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="flex min-h-svh flex-col items-center bg-bb-fundo px-6 pb-10 pt-[12vh] text-bb-texto">
+    <div class="flex min-h-svh flex-col items-center bg-bb-fundo px-6 pb-10 pt-[5vh] text-bb-texto">
         <div class="w-full max-w-[400px]">
             <div class="mb-8 flex flex-col items-center text-center">
                 <LogoBomBocado class="mb-4 h-[76px] w-[76px]" />
