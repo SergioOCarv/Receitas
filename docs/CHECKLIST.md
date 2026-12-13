@@ -7,7 +7,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 4 – Receitas feitas à mão
-- [ ] C-34 Editar e apagar
 - [ ] C-34a Lixeira (apagadas recentemente)
 - [ ] C-35 Favoritar
 - [ ] C-36 Tela sempre ligada
@@ -122,3 +121,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-31 Lista de receitas (vazia e simples) – 2026-12-11, `779b6ab`
 - [x] C-32 Criar receita com foto – 2026-12-11, `ffec26c`
 - [x] C-33 Tela da receita – 2026-12-13, `abd6f70`
+- [x] C-34 Editar e apagar – 2026-12-13, `4f6f86b`
