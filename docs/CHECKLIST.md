@@ -121,4 +121,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-30 Regras de permissão – 2026-12-11, `cc99a88`
 - [x] C-31 Lista de receitas (vazia e simples) – 2026-12-11, `779b6ab`
 - [x] C-32 Criar receita com foto – 2026-12-11, `ffec26c`
-- [x] C-33 Tela da receita – 2026-12-13, commit "Tela da receita (passo 33)"
+- [x] C-33 Tela da receita – 2026-12-13, `abd6f70`
