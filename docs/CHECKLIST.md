@@ -1,115 +1,124 @@
 # Checklist do projeto Bom Bocado (Receitas)
 
 O detalhe de cada passo está em `docs/superpowers/plans/2026-11-27-bom-bocado.md`.
-Para continuar: diga "faça o passo N". 🙋 = passo do Sergio.
 
-## Início
+Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-99` são os passos do plano (`C-33` = passo 33). `C-101` em diante são itens fora da numeração do plano. 🙋 = passo do Sergio. Para continuar: diga "faça o passo N".
 
-- [x] Pasta criada (`C:\Projetos AI\Pessoal\Receitas`)
-- [x] `CLAUDE.md` inicial
-- [x] Repositório no GitHub (público desde 2026-11-27)
-- [x] Entrevista e design aprovado (2026-11-27)
-- [x] Visual aprovado: opção C, nome Bom Bocado, ícone B (2026-11-27)
-- [x] Plano de implementação (2026-11-27)
+## A fazer
 
-## Fase 0 – Testar os riscos
-- [x] 1 🙋 Links de exemplo (3 Instagram, 3 YouTube, 3 sites)
-- [x] 2 Teste de leitura sem IA + relatório
-- [x] 3 🙋 Liberar o Funnel no Tailscale
-- [x] 4 Página de teste pelo Funnel (abrir no celular pelo 4G)
-- [x] 5 `.env` vazio
-- [x] 6 🙋 Conta e chave da API da Anthropic
-- [x] 7 Teste da IA + custo por receita
+### Fase 4 – Receitas feitas à mão
+- [ ] C-33 Tela da receita
+- [ ] C-34 Editar e apagar
+- [ ] C-34a Lixeira (apagadas recentemente)
+- [ ] C-35 Favoritar
+- [ ] C-36 Tela sempre ligada
+- [ ] C-37 🙋 Publicar e criar 3 receitas no celular
 
-## Fase 1 – Esqueleto
-- [x] 8 Laravel no Docker de testes
-- [x] 9 Capturas de tela de celular
-- [x] 10 Tema visual
-- [x] 11 Ícone e PWA básico
+### Fase 5 – Lista, busca e filtros
+- [ ] C-38 Detalhar a fase
+- [ ] C-39 Busca por nome e ingrediente
+- [ ] C-40 Filtros por tipo, favoritas e rascunhos
+- [ ] C-41 Seletor de livro
+- [ ] C-42 🙋 Publicar e testar
 
-## Fase 2 – Publicação inicial
-- [x] 12 Arquivos de produção
-- [x] 13 🙋 Segredos de produção
-- [x] 14 Primeira publicação + Funnel
-- [x] 15 🙋 Instalar no celular
+### Fase 6 – Livros compartilhados
+- [ ] C-43 Detalhar a fase
+- [ ] C-44 Criar, renomear e apagar livro
+- [ ] C-45 Membros
+- [ ] C-46 Tirar receita do livro
+- [ ] C-47 Mover receita e livro padrão
+- [ ] C-48 🙋 Publicar e testar com a família
+- [ ] C-48a Excluir a própria conta
 
-## Fase 3 – Contas e acesso
-- [x] 16 Detalhar a fase
-- [x] 17 Usuários e administrador
-- [x] 18 Tela de login
-- [x] 19 🙋 Conta Gmail do app + senha de app
-- [x] 20 Envio de e-mail
-- [x] 21 Convites
-- [x] 22 Aceitar convite
-- [x] 23 Esqueci a senha
-- [x] 24 Bolinha do usuário + opções
-- [x] 25 Foto do usuário
-- [x] 26 Mudar senha
-- [x] 27 🙋 Publicar e testar no celular
+### Fase 7 – Adicionar pelo Compartilhar
+- [ ] C-49 Detalhar a fase
+- [ ] C-50 App no menu Compartilhar
+- [ ] C-51 Leitura segura da página
+- [ ] C-52 Leitor de sites
+- [ ] C-53 Leitor do YouTube
+- [ ] C-54 Leitor do Instagram
+- [ ] C-55 Chamada ao Claude Haiku
+- [ ] C-56 Tudo junto na fila
+- [ ] C-57 Aviso e conclusão de rascunhos
+- [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais
 
-## Fase 4 – Receitas feitas à mão
-- [x] 28 Detalhar a fase
-- [x] 29 Tabelas
-- [x] 30 Regras de permissão
-- [x] 31 Lista de receitas (vazia e simples)
-- [x] 32 Criar receita com foto
-- [ ] 33 Tela da receita
-- [ ] 34 Editar e apagar
-- [ ] 34a Lixeira (apagadas recentemente)
-- [ ] 35 Favoritar
-- [ ] 36 Tela sempre ligada
-- [ ] 37 🙋 Publicar e criar 3 receitas no celular
+### Fase 8 – Limites de uso da IA
+- [ ] C-59 Detalhar a fase
+- [ ] C-60 Registro de uso
+- [ ] C-61 Cota diária e teto mensal
+- [ ] C-62 Tela de administração
+- [ ] C-63 Caixa de avisos pela `agentes@`
+- [ ] C-63a Indicar alguém
 
-## Fase 5 – Lista, busca e filtros
-- [ ] 38 Detalhar a fase
-- [ ] 39 Busca por nome e ingrediente
-- [ ] 40 Filtros por tipo, favoritas e rascunhos
-- [ ] 41 Seletor de livro
-- [ ] 42 🙋 Publicar e testar
+### Fase 9 – Compartilhar como imagem
+- [ ] C-64 Detalhar a fase e gerar a imagem 9:16
+- [ ] C-65 Compartilhamento do Android
+- [ ] C-66 🙋 Publicar e compartilhar no WhatsApp
 
-## Fase 6 – Livros compartilhados
-- [ ] 43 Detalhar a fase
-- [ ] 44 Criar, renomear e apagar livro
-- [ ] 45 Membros
-- [ ] 46 Tirar receita do livro
-- [ ] 47 Mover receita e livro padrão
-- [ ] 48 🙋 Publicar e testar com a família
-- [ ] 48a Excluir a própria conta
+### Fase 10 – Sem internet
+- [ ] C-67 Detalhar a fase e guardar as receitas abertas
+- [ ] C-68 Aviso "sem conexão"
+- [ ] C-69 🙋 Publicar e testar em modo avião
 
-## Fase 7 – Adicionar pelo Compartilhar
-- [ ] 49 Detalhar a fase
-- [ ] 50 App no menu Compartilhar
-- [ ] 51 Leitura segura da página
-- [ ] 52 Leitor de sites
-- [ ] 53 Leitor do YouTube
-- [ ] 54 Leitor do Instagram
-- [ ] 55 Chamada ao Claude Haiku
-- [ ] 56 Tudo junto na fila
-- [ ] 57 Aviso e conclusão de rascunhos
-- [ ] 58 🙋 Publicar e compartilhar 5 receitas reais
+### Fase 11 – Backup, segurança e lançamento
+- [ ] C-70 Detalhar a fase e montar o backup diário
+- [ ] C-71 Aviso de falha do backup
+- [ ] C-72 Ensaio de restauração
+- [ ] C-73 Revisão de segurança e README
+- [ ] C-73a FAQ (perguntas frequentes)
+- [ ] C-74 🙋 Convidar as primeiras pessoas
 
-## Fase 8 – Limites de uso da IA
-- [ ] 59 Detalhar a fase
-- [ ] 60 Registro de uso
-- [ ] 61 Cota diária e teto mensal
-- [ ] 62 Tela de administração
-- [ ] 63 Caixa de avisos pela `agentes@`
-- [ ] 63a Indicar alguém
+### Fora do plano
+- [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 
-## Fase 9 – Compartilhar como imagem
-- [ ] 64 Detalhar a fase e gerar a imagem 9:16
-- [ ] 65 Compartilhamento do Android
-- [ ] 66 🙋 Publicar e compartilhar no WhatsApp
+## Concluídas
 
-## Fase 10 – Sem internet
-- [ ] 67 Detalhar a fase e guardar as receitas abertas
-- [ ] 68 Aviso "sem conexão"
-- [ ] 69 🙋 Publicar e testar em modo avião
+### Início
+- [x] C-101 Pasta criada (`C:\Projetos AI\Pessoal\Receitas`) – 2026-11-27, `cb936db`
+- [x] C-102 `CLAUDE.md` inicial – 2026-11-27, `cb936db`
+- [x] C-103 Repositório no GitHub (público) – 2026-11-27, `cb936db`
+- [x] C-104 Entrevista e design aprovado – 2026-11-27, `5a12113`
+- [x] C-105 Visual aprovado: opção C, nome Bom Bocado, ícone B – 2026-11-27, `b13426f`
+- [x] C-106 Plano de implementação – 2026-11-27, `9af0988`
 
-## Fase 11 – Backup, segurança e lançamento
-- [ ] 70 Detalhar a fase e montar o backup diário
-- [ ] 71 Aviso de falha do backup
-- [ ] 72 Ensaio de restauração
-- [ ] 73 Revisão de segurança e README
-- [ ] 73a FAQ (perguntas frequentes)
-- [ ] 74 🙋 Convidar as primeiras pessoas
+### Fase 0 – Testar os riscos
+- [x] C-01 🙋 Links de exemplo (3 Instagram, 3 YouTube, 3 sites) – 2026-11-27, `e7be8f4`
+- [x] C-02 Teste de leitura sem IA + relatório – 2026-11-27, `2fe1c2b`
+- [x] C-03 🙋 Liberar o Funnel no Tailscale – 2026-11-27, `8aabaad`
+- [x] C-04 Página de teste pelo Funnel (abrir no celular pelo 4G) – 2026-11-27, `102ef7f`
+- [x] C-05 `.env` vazio – 2026-11-27, `b52d8b7`
+- [x] C-06 🙋 Conta e chave da API da Anthropic – 2026-11-27, `c1b4f9d`
+- [x] C-07 Teste da IA + custo por receita – 2026-11-27, `1e83668`
+
+### Fase 1 – Esqueleto
+- [x] C-08 Laravel no Docker de testes – 2026-11-27, `18dffee`
+- [x] C-09 Capturas de tela de celular – 2026-11-27, `6501dc6`
+- [x] C-10 Tema visual – 2026-11-27, `198fc1a`
+- [x] C-11 Ícone e PWA básico – 2026-11-27, `2017450`
+
+### Fase 2 – Publicação inicial
+- [x] C-12 Arquivos de produção – 2026-11-27, `eeacf2f`
+- [x] C-13 🙋 Segredos de produção – 2026-11-27, `f229a00`
+- [x] C-14 Primeira publicação + Funnel – 2026-11-27, `64b1f92`
+- [x] C-15 🙋 Instalar no celular – 2026-11-28, `cc333da`
+
+### Fase 3 – Contas e acesso
+- [x] C-16 Detalhar a fase – 2026-11-28, `97792c2`
+- [x] C-17 Usuários e administrador – 2026-11-28, `a46e6ff`
+- [x] C-18 Tela de login – 2026-11-29, `ef04419`
+- [x] C-19 🙋 Conta Gmail do app + senha de app – 2026-11-29, `b27f689`
+- [x] C-20 Envio de e-mail – 2026-11-29, `858f271`
+- [x] C-21 Convites – 2026-11-29, `009efe5`
+- [x] C-22 Aceitar convite – 2026-11-29, `d8638c2`
+- [x] C-23 Esqueci a senha – 2026-11-29, `903856d`
+- [x] C-24 Bolinha do usuário + opções – 2026-11-29, `2ee4bf7`
+- [x] C-25 Foto do usuário – 2026-11-29, `cf2fc4b`
+- [x] C-26 Mudar senha – 2026-12-06, `8493d21`
+- [x] C-27 🙋 Publicar e testar no celular – 2026-12-11, `95b79ba`
+
+### Fase 4 – Receitas feitas à mão
+- [x] C-28 Detalhar a fase – 2026-12-11, `c70186a`
+- [x] C-29 Tabelas – 2026-12-11, `a7c20de`
+- [x] C-30 Regras de permissão – 2026-12-11, `cc99a88`
+- [x] C-31 Lista de receitas (vazia e simples) – 2026-12-11, `779b6ab`
+- [x] C-32 Criar receita com foto – 2026-12-11, `ffec26c`
