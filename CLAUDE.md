@@ -125,7 +125,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-13
 - Item: C-37 🙋 Publicar e criar 3 receitas no celular
-- Situação: passos 1 a 36 feitos (239 testes, mais 6 do TypeScript); 29 a 36 ainda não publicados na produção.
-- Próximo passo: ler "Passo 37" no plano (git push, publicar, conferências e teste no celular).
+- Situação: passos 1 a 36 feitos e publicados na produção (`ab63e6a`, 239 testes, mais 6 do TypeScript); falta o teste no celular.
+- Próximo passo: o Sergio testa no celular (passo 37); depois, README, CLAUDE.md e checklist.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.
