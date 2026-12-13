@@ -6,6 +6,20 @@ export interface TipoDaReceita {
 }
 
 /** A receita inteira (ReceitaController::show). */
+/** A receita como o formulário de edição recebe: ingredientes e passos um por linha. */
+export interface ReceitaNoFormulario {
+    id: number;
+    titulo: string;
+    descricao: string | null;
+    porcoes: string | null;
+    tempo: string | null;
+    linkOrigem: string | null;
+    tipos: string[];
+    ingredientes: string;
+    passos: string;
+    foto: string | null;
+}
+
 export interface ReceitaCompleta {
     id: number;
     titulo: string;

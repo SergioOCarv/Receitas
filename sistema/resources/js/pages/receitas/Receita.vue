@@ -1,13 +1,14 @@
 <script setup lang="ts">
 // Tela da receita (passo 33, protótipo C): foto em cima sumindo para baixo, título por cima
 // do fim da foto, etiquetas, ingredientes e modo de preparo. Sem a barra "Bom Bocado".
-// Editar e apagar chegam no passo 34, a estrela no 35 e compartilhar na Fase 9.
+// Editar e apagar ficam nos três pontos (passo 34). A estrela chega no 35 e compartilhar na Fase 9.
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { corDoTipo } from '@/lib/tipos';
 import type { ReceitaCompleta } from '@/types/receitas';
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowLeft, Share2, Star } from 'lucide-vue-next';
+import { ArrowLeft, EllipsisVertical, Pencil, Share2, Star, Trash2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const props = defineProps<{
@@ -23,6 +24,7 @@ const rendimento = computed(() => [props.receita.porcoes, props.receita.tempo].f
 // bg-bb-fundo/85 não funciona com as cores em hexadecimal: a mistura é feita no CSS.
 const botaoDoTopo = 'grid h-11 w-11 flex-none place-items-center rounded-full';
 const fundoDoBotao = 'bg-[color-mix(in_srgb,var(--bb-fundo)_85%,transparent)]';
+const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-medium focus:bg-bb-campo';
 </script>
 
 <template>
@@ -46,6 +48,19 @@ const fundoDoBotao = 'bg-[color-mix(in_srgb,var(--bb-fundo)_85%,transparent)]';
                 <button type="button" :class="botaoDoTopo" class="bg-bb-laranja text-white opacity-55" aria-label="Compartilhar (em breve)" disabled>
                     <Share2 class="h-5 w-5" />
                 </button>
+                <DropdownMenu v-if="pode.editar || pode.apagar">
+                    <DropdownMenuTrigger :class="[botaoDoTopo, fundoDoBotao]" aria-label="Mais opções">
+                        <EllipsisVertical class="h-5 w-5" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="min-w-44 rounded-xl border-bb-divisoria bg-bb-fundo text-bb-texto">
+                        <DropdownMenuItem v-if="pode.editar" as-child :class="[itemDoMenu, 'focus:text-bb-texto']">
+                            <Link :href="route('receitas.edit', receita.id)"><Pencil /> Editar</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem v-if="pode.apagar" as-child :class="[itemDoMenu, 'text-red-600 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400']">
+                            <Link :href="route('receitas.confirmar-apagar', receita.id)"><Trash2 /> Apagar</Link>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </nav>
 
             <div class="relative px-[18px] pt-[max(17svh,128px)]">

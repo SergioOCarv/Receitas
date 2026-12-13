@@ -650,9 +650,9 @@ Decisões minhas, aceitas no mesmo passo:
 - Na tela da receita, "Editar" e "Apagar" ficam num menu de três pontos e só aparecem para quem pode.
 - Teste: `tests/Feature/Receitas/EditarReceitaTest.php`, `ApagarReceitaTest.php`.
 
-- [ ] Testes: o autor edita, e os ingredientes antigos são trocados (não somados); quem não é o autor recebe 403 na edição, na tela de confirmação e no DELETE; trocar a foto apaga os arquivos antigos; "Tirar a foto" apaga os dois; apagar não apaga do banco nem a foto, só tira da lista; a receita apagada dá 404 na tela da receita.
-- [ ] Capturas: formulário de edição, tela de confirmação e a lista com o aviso "Receita apagada".
-- [ ] Commit: `Editar e apagar receita, com confirmação (passo 34)`.
+- [x] Testes: o autor edita, e os ingredientes antigos são trocados (não somados); quem não é o autor recebe 403 na edição, na tela de confirmação e no DELETE; trocar a foto apaga os arquivos antigos; "Tirar a foto" apaga os dois; apagar não apaga do banco nem a foto, só tira da lista; a receita apagada dá 404 na tela da receita.
+- [x] Capturas: formulário de edição, tela de confirmação e a lista com o aviso "Receita apagada".
+- [x] Commit: `Editar e apagar receita, com confirmação (passo 34)`.
 
 ### Passo 34a: lixeira, "Apagadas recentemente" (P47)
 

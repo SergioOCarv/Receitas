@@ -3,25 +3,33 @@
 // Só o título é obrigatório. Ingredientes e passos: um por linha.
 import InputError from '@/components/InputError.vue';
 import { corDoTipo, TIPOS } from '@/lib/tipos';
+import type { ReceitaNoFormulario } from '@/types/receitas';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { Camera, ChevronLeft, LoaderCircle, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
-defineProps<{
-    receita: null;
+const props = defineProps<{
+    receita: ReceitaNoFormulario | null;
 }>();
 
 const form = useForm({
-    titulo: '',
+    titulo: props.receita?.titulo ?? '',
     foto: null as File | null,
-    porcoes: '',
-    tempo: '',
-    tipos: [] as string[],
-    descricao: '',
-    ingredientes: '',
-    passos: '',
-    link_origem: '',
+    tirar_foto: false,
+    porcoes: props.receita?.porcoes ?? '',
+    tempo: props.receita?.tempo ?? '',
+    tipos: [...(props.receita?.tipos ?? [])],
+    descricao: props.receita?.descricao ?? '',
+    ingredientes: props.receita?.ingredientes ?? '',
+    passos: props.receita?.passos ?? '',
+    link_origem: props.receita?.linkOrigem ?? '',
 });
+
+const titulo = props.receita ? 'Editar receita' : 'Nova receita';
+const voltarPara = props.receita ? route('receitas.show', props.receita.id) : route('receitas.index');
+
+// A foto que a receita já tem, até a pessoa mandar tirar.
+const fotoAtual = computed(() => (form.tirar_foto ? null : (props.receita?.foto ?? null)));
 
 // Prévia da foto escolhida, antes de enviar. HEIC o navegador nem sempre mostra:
 // aí aparece o nome do arquivo, e o servidor converte a foto do mesmo jeito.
@@ -63,23 +71,32 @@ function alternarTipo(slug: string) {
 
 const erroDosTipos = computed(() => Object.entries(form.errors).find(([campo]) => campo.startsWith('tipos'))?.[1]);
 
-const salvar = () => form.post(route('receitas.store'), { preserveScroll: (pagina) => Object.keys(pagina.props.errors).length > 0 });
+// Na edição vai como POST com _method=put: o PHP não lê arquivo num PUT de verdade.
+function salvar() {
+    const receita = props.receita;
+
+    form.transform((dados) => (receita ? { ...dados, _method: 'put' } : dados)).post(
+        receita ? route('receitas.update', receita.id) : route('receitas.store'),
+        { preserveScroll: (pagina) => Object.keys(pagina.props.errors).length > 0 },
+    );
+}
 
 const campo =
     'block w-full rounded-xl bg-bb-campo px-4 text-base text-bb-texto outline-none placeholder:text-bb-texto-suave focus:ring-2 focus:ring-bb-laranja';
 const rotulo = 'text-sm font-bold';
+const botaoDaFoto = 'flex h-11 items-center justify-center gap-2 rounded-xl bg-bb-campo text-[14px] font-bold';
 </script>
 
 <template>
-    <Head title="Nova receita" />
+    <Head :title="titulo" />
 
     <div class="min-h-svh bg-bb-fundo text-bb-texto">
         <div class="mx-auto w-full max-w-[520px] px-[18px] pb-32">
             <header class="flex items-center gap-1 py-3">
-                <Link :href="route('receitas.index')" class="-ml-2 grid h-11 w-11 place-items-center rounded-full" aria-label="Voltar">
+                <Link :href="voltarPara" class="-ml-2 grid h-11 w-11 place-items-center rounded-full" aria-label="Voltar">
                     <ChevronLeft class="h-6 w-6" />
                 </Link>
-                <h1 class="font-titulo text-[22px] tracking-tight">Nova receita</h1>
+                <h1 class="font-titulo text-[22px] tracking-tight">{{ titulo }}</h1>
             </header>
 
             <form id="formulario-receita" @submit.prevent="salvar" @input="limparErro" class="mt-2 flex flex-col gap-5">
@@ -106,6 +123,20 @@ const rotulo = 'text-sm font-bold';
                         >
                             <X class="h-5 w-5" />
                         </button>
+                    </div>
+                    <div v-else-if="fotoAtual" class="grid gap-2">
+                        <img :src="fotoAtual" alt="Foto atual" class="aspect-[4/3] w-full rounded-2xl object-cover" />
+                        <div class="grid grid-cols-2 gap-3">
+                            <label :class="botaoDaFoto" class="cursor-pointer focus-within:ring-2 focus-within:ring-bb-laranja">
+                                <Camera class="h-4 w-4" />
+                                Trocar a foto
+                                <input type="file" accept="image/*" class="sr-only" @change="escolherFoto" />
+                            </label>
+                            <button type="button" :class="botaoDaFoto" @click="form.tirar_foto = true">
+                                <X class="h-4 w-4" />
+                                Tirar a foto
+                            </button>
+                        </div>
                     </div>
                     <label
                         v-else

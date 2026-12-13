@@ -16,6 +16,15 @@ Route::middleware('auth')->group(function () {
     Route::get('receitas/nova', [ReceitaController::class, 'create'])->name('receitas.create');
     Route::post('receitas', [ReceitaController::class, 'store'])->name('receitas.store');
     Route::get('receitas/{receita}', [ReceitaController::class, 'show'])->whereNumber('receita')->name('receitas.show');
+
+    // A permissão vai na rota para ser conferida antes da validação: quem não participa do
+    // livro recebe 404 mesmo mandando dados inválidos.
+    Route::controller(ReceitaController::class)->prefix('receitas/{receita}')->whereNumber('receita')->group(function () {
+        Route::get('editar', 'edit')->can('editar', 'receita')->name('receitas.edit');
+        Route::put('/', 'update')->can('editar', 'receita')->name('receitas.update');
+        Route::get('apagar', 'confirmarApagar')->can('apagar', 'receita')->name('receitas.confirmar-apagar');
+        Route::delete('/', 'destroy')->can('apagar', 'receita')->name('receitas.destroy');
+    });
 });
 
 // Página de conferência do tema visual (passo 10). Só existe no ambiente local.

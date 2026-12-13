@@ -30,6 +30,7 @@ class ReceitaRequest extends FormRequest
             'tipos.*' => ['string', 'distinct', Rule::in(array_keys(Tipos::TODOS))],
             'link_origem' => ['nullable', 'string', 'max:2048', 'url:http,https'],
             'foto' => ['nullable', ...LeitorDeImagem::regras()],
+            'tirar_foto' => ['nullable', 'boolean'],
         ];
     }
 

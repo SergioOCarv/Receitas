@@ -56,6 +56,7 @@ node scripts/capturar.mjs --url http://localhost:8085/receitas/dashboard --login
 node scripts/capturar-convite.mjs              # fluxo do convite (antes: convites-de-teste.php link)
 node scripts/capturar-nova-receita.mjs         # fluxo de criar receita (antes: usuario-teste.php criar)
 node scripts/capturar-receita.mjs              # tela da receita (antes: usuario-teste.php e receitas-de-teste.php criar)
+node scripts/capturar-editar-apagar.mjs       # editar e apagar (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -75,12 +76,13 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Visual: cores em `sistema/resources/css/tema.css` (`--bb-*` e `--tipo-*`, claro e `.dark`), classes `bg-bb-*`, `text-bb-*`, `font-titulo` (Unbounded). O tema segue sempre o celular. Página de conferência `/amostra` (só local).
 - Tipos de receita: lista única em `App\Support\Tipos`, comparada com `resources/js/lib/tipos.ts` pelo `TiposTest`.
 - Foto (perfil e receita): conferências e limites num lugar só, `App\Support\LeitorDeImagem` (tamanho, quadros, pontos somados e teto do ImageMagick). Não contornar.
-- Receitas: `App\Acoes\SalvarReceita` e `SalvarFotoReceita` (`preparar` antes de gravar qualquer coisa); permissões em `ReceitaPolicy` e `LivroPolicy` (404 para quem não participa do livro, 403 para quem participa sem poder).
+- Receitas: `App\Acoes\SalvarReceita` e `SalvarFotoReceita` (`preparar` antes de gravar qualquer coisa); permissões em `ReceitaPolicy` e `LivroPolicy` (404 para quem não participa do livro, 403 para quem participa sem poder); nas rotas de editar e apagar a permissão vai na rota (`->can`), antes da validação.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
 
 ## Para a Fase 7 (resultado da Fase 0)
 
+- A decidir: salvar um rascunho pelo formulário de edição ainda o deixa como rascunho (o design diz só que ele é completado nesse formulário).
 - Instagram só se lê com navegador sem tela; Short do YouTube só com `yt-dlp` (`pesquisa/relatorio-leitura.md`).
 - Haiku 5.5 (`claude-haiku-5-5`) com saída estruturada extraiu 9/9 receitas, cerca de US$ 0,0009 cada (`pesquisa/relatorio-ia.md`); no app, usar o SDK oficial PHP.
 - Chave da API no `.env` da raiz e no de produção (nome `bom-bocado`): **vence em 01/07/2027** (aviso 30 dias antes previsto no C-63).
@@ -115,8 +117,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-13
-- Item: C-34 Editar e apagar
-- Situação: passos 1 a 33 feitos (202 testes); 29 a 33 ainda não publicados na produção.
-- Próximo passo: ler "Passo 34" no plano.
+- Item: C-34a Lixeira, "Apagadas recentemente"
+- Situação: passos 1 a 34 feitos (219 testes); 29 a 34 ainda não publicados na produção.
+- Próximo passo: ler "Passo 34a" no plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

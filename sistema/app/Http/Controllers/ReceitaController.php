@@ -106,6 +106,64 @@ class ReceitaController extends Controller
         ]);
     }
 
+    /** O formulário preenchido (passo 34). A permissão está na rota. */
+    public function edit(Receita $receita): Response
+    {
+        $receita->load('tipos:id,slug,nome', 'ingredientes', 'passos');
+
+        return Inertia::render('receitas/Formulario', [
+            'receita' => [
+                'id' => $receita->id,
+                'titulo' => $receita->titulo,
+                'descricao' => $receita->descricao,
+                'porcoes' => $receita->porcoes,
+                'tempo' => $receita->tempo,
+                'linkOrigem' => $receita->link_origem,
+                'tipos' => $receita->tipos->pluck('slug')->all(),
+                'ingredientes' => $receita->ingredientes->pluck('texto')->implode("\n"),
+                'passos' => $receita->passos->pluck('texto')->implode("\n"),
+                'foto' => $receita->foto ? Storage::disk('public')->url($receita->foto) : null,
+            ],
+        ]);
+    }
+
+    /** Uma foto nova troca a atual; sem foto nova, `tirar_foto` a apaga. */
+    public function update(ReceitaRequest $request, Receita $receita, SalvarReceita $salvar, SalvarFotoReceita $salvarFoto): RedirectResponse
+    {
+        $foto = $request->hasFile('foto') ? $salvarFoto->preparar($request->file('foto')) : null;
+
+        $salvar->executar($receita, $request->validated());
+
+        if ($foto) {
+            $salvarFoto->gravar($receita, $foto);
+        } elseif ($request->boolean('tirar_foto')) {
+            $salvarFoto->tirar($receita);
+        }
+
+        return to_route('receitas.show', $receita)->with('status', 'Alterações salvas.');
+    }
+
+    /** Tela "Apagar esta receita?" (P47). */
+    public function confirmarApagar(Receita $receita): Response
+    {
+        return Inertia::render('receitas/Apagar', [
+            'receita' => [
+                'id' => $receita->id,
+                'titulo' => $receita->titulo,
+                'miniatura' => $receita->foto_miniatura ? Storage::disk('public')->url($receita->foto_miniatura) : null,
+                'tipo' => $receita->tipoPrincipal()?->slug,
+            ],
+        ]);
+    }
+
+    /** Vai para a lixeira (`apagada_em`): ingredientes, passos e foto ficam. */
+    public function destroy(Receita $receita): RedirectResponse
+    {
+        $receita->delete();
+
+        return to_route('receitas.index')->with('status', 'Receita apagada');
+    }
+
     /** O livro padrão, se a pessoa ainda participa dele; senão, o livro pessoal. */
     private function livroDeDestino(User $usuario): Livro
     {
