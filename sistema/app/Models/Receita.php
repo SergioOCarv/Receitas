@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TextoDeBusca;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,17 @@ class Receita extends Model
         'tempo',
         'link_origem',
     ];
+
+    /** O `titulo_busca` acompanha o título, por qualquer caminho que a receita seja gravada. */
+    protected static function booted(): void
+    {
+        static::saving(function (Receita $receita) {
+            if ($receita->isDirty('titulo')) {
+                // O texto simples pode ser mais comprido que o título ("ß" vira "ss").
+                $receita->titulo_busca = mb_substr(TextoDeBusca::normalizar($receita->titulo), 0, 120);
+            }
+        });
+    }
 
     public function livro(): BelongsTo
     {

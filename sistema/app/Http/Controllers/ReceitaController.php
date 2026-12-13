@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Acoes\SalvarFotoReceita;
 use App\Acoes\SalvarReceita;
+use App\Consultas\ListaDeReceitas;
 use App\Http\Requests\ReceitaRequest;
 use App\Models\Livro;
 use App\Models\Receita;
@@ -24,21 +25,18 @@ class ReceitaController extends Controller
      * Lista das receitas dos livros de que a pessoa participa, a mais recente primeiro
      * (passo 31). "Ver mais" pede a página seguinte, que o Inertia junta ao fim da lista.
      */
-    public function index(Request $request): Response
+    public function index(Request $request, ListaDeReceitas $lista): Response
     {
-        $usuario = $request->user();
+        // A busca vai no endereço (passo 39): voltar da receita mantém o que estava na tela.
+        $filtros = $request->validate(['busca' => ['nullable', 'string', 'max:100']]);
+        $busca = $filtros['busca'] ?? '';
 
-        $pagina = Receita::query()
-            ->whereIn('livro_id', $usuario->livrosQueParticipa()->select('livros.id'))
-            ->with('tipos:id,slug,nome')
-            ->withExists(['favoritadaPor as favorita' => fn ($quem) => $quem->whereKey($usuario->id)])
-            ->latest()
-            ->latest('id')
-            ->paginate(self::POR_PAGINA);
+        $pagina = $lista->para($request->user(), ['busca' => $busca])->paginate(self::POR_PAGINA);
 
         return Inertia::render('receitas/Lista', [
             'receitas' => Inertia::merge(fn () => $pagina->getCollection()->map($this->itemDaLista(...))->all()),
             'proxima' => $pagina->hasMorePages() ? $pagina->currentPage() + 1 : null,
+            'filtros' => ['busca' => $busca],
             'status' => $request->session()->get('status'),
             // Logo depois de apagar, o aviso oferece "Desfazer".
             'desfazer' => $request->session()->get('desfazer'),

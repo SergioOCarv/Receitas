@@ -41,6 +41,7 @@ if ($acao !== 'criar') {
 
 // título, tipos (o primeiro é o principal), cores do degradê da "foto" (null = sem foto), favorita, rascunho
 $exemplos = [
+    ['Pudim de maçã', ['sobremesa', 'doce'], null, false, false],
     ['Frango assado com batatas', ['assado', 'prato-principal', 'salgado'], ['#c8873a', '#f3d19c'], true, false],
     ['Chocolate quente cremoso', ['quente', 'bebida', 'doce'], ['#5a2d12', '#c07a4a'], false, false],
     ['Sorvete de manga', ['gelado', 'sobremesa'], null, false, false],
@@ -62,9 +63,11 @@ foreach ($exemplos as [$titulo, $tipos, $cores, $favorita, $rascunho]) {
     $receita->definirTipos($tipos);
 
     // O sorvete fica com 20 ingredientes, para ver a rolagem da tela da receita.
-    $ingredientes = $titulo === 'Sorvete de manga'
-        ? array_map(fn (int $n) => "{$n} colheres (sopa) do ingrediente número {$n}", range(1, 20))
-        : ['2 xícaras de farinha', '1 colher de sal', '3 ovos'];
+    $ingredientes = match ($titulo) {
+        'Sorvete de manga' => array_map(fn (int $n) => "{$n} colheres (sopa) do ingrediente número {$n}", range(1, 20)),
+        'Pudim de maçã' => ['1 xícara de açúcar', '2 maçãs', '3 ovos'], // com acento, para a busca
+        default => ['2 xícaras de farinha', '1 colher de sal', '3 ovos'],
+    };
     foreach ($ingredientes as $ordem => $texto) {
         $receita->ingredientes()->create(['ordem' => $ordem, 'texto' => $texto, 'nome_busca' => TextoDeBusca::normalizar($texto)]);
     }
