@@ -50,12 +50,12 @@ class CriarReceitaTest extends TestCase
 
     public function test_criar_so_com_o_titulo(): void
     {
-        $this->enviar(['titulo' => 'Bolo de fubá'])
+        $resposta = $this->enviar(['titulo' => 'Bolo de fubá'])
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('receitas.index'))
             ->assertSessionHas('status', 'Receita criada.');
 
         $receita = $this->ultima();
+        $resposta->assertRedirect(route('receitas.show', $receita));
         $this->assertSame('Bolo de fubá', $receita->titulo);
         $this->assertSame(Receita::PRONTA, $receita->situacao);
         $this->assertTrue($receita->autor->is($this->ana));
@@ -261,12 +261,13 @@ class CriarReceitaTest extends TestCase
         $this->assertSame(0, Receita::count());
     }
 
-    public function test_a_lista_mostra_o_aviso_e_a_miniatura(): void
+    public function test_a_receita_mostra_o_aviso_e_a_lista_a_miniatura(): void
     {
         $this->enviar(['titulo' => 'Ok', 'foto' => UploadedFile::fake()->image('foto.jpg', 500, 500)]);
 
+        $this->get(route('receitas.show', $this->ultima()))->assertInertia(fn (Assert $pagina) => $pagina
+            ->where('status', 'Receita criada.'));
         $this->get(route('receitas.index'))->assertInertia(fn (Assert $pagina) => $pagina
-            ->where('status', 'Receita criada.')
             ->where('receitas.0.miniatura', Storage::disk('public')->url($this->ultima()->foto_miniatura)));
     }
 }

@@ -55,6 +55,7 @@ node scripts/capturar.mjs --url ... --saida ... --inteira            # página i
 node scripts/capturar.mjs --url http://localhost:8085/receitas/dashboard --login teste@bombocado.local:senha-de-teste-123 --saida ...
 node scripts/capturar-convite.mjs              # fluxo do convite (antes: convites-de-teste.php link)
 node scripts/capturar-nova-receita.mjs         # fluxo de criar receita (antes: usuario-teste.php criar)
+node scripts/capturar-receita.mjs              # tela da receita (antes: usuario-teste.php e receitas-de-teste.php criar)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -94,10 +95,11 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Mudar ou redefinir a senha desconecta os outros aparelhos.
 - Apagar receita: tela de confirmação e lixeira "Apagadas recentemente" por 30 dias (P47). Porções e tempo em texto livre, até 40 caracteres (P48).
 - O plano detalha a parte técnica de cada fase num passo próprio, logo antes de começar.
-- No passo 33, mostrar antes as opções de "receita sem foto" em imagem.
+- Receita sem foto (opção A, `docs/prototipos/sem-foto.png`): rosquinha branca sobre a cor do tipo principal; sem tipo, o azul do ícone (`CapaSemFoto.vue`, usada na lista e na tela da receita).
 
 ## Problemas conhecidos
 
+- As cores `--bb-*` são hexadecimais: `bg-bb-fundo/85` (opacidade do Tailwind) não gera nada. Usar `bg-[color-mix(in_srgb,var(--bb-fundo)_85%,transparent)]`.
 - Sem `npm run build`, as telas dão erro 500 (falta o manifest do Vite).
 - O `sistema/phpunit.xml` fixa `APP_URL=http://localhost` e `ASSET_URL` vazio: com o `/receitas` do `.env`, todas as rotas dos testes dão 404.
 - `ASSET_URL=/receitas` no `sistema/.env` de testes: sem isso as fontes não carregam. Na produção fica vazio, e o `npm run build` tem de rodar com o `.env` de produção.
@@ -113,8 +115,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-13
-- Item: C-33 Tela da receita
-- Situação: passos 1 a 32 feitos (194 testes); 29 a 32 ainda não publicados na produção.
-- Próximo passo: ler "Passo 33" no plano e mostrar as 3 opções de "receita sem foto" em imagem.
+- Item: C-34 Editar e apagar
+- Situação: passos 1 a 33 feitos (202 testes); 29 a 33 ainda não publicados na produção.
+- Próximo passo: ler "Passo 34" no plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

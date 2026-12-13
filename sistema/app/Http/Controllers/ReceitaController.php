@@ -69,8 +69,41 @@ class ReceitaController extends Controller
             $salvarFoto->gravar($receita, $foto);
         }
 
-        // A tela da receita chega no passo 33; até lá, volta para a lista.
-        return to_route('receitas.index')->with('status', 'Receita criada.');
+        return to_route('receitas.show', $receita)->with('status', 'Receita criada.');
+    }
+
+    /** A tela da receita (passo 33). Apagada ou de livro alheio: 404. */
+    public function show(Request $request, Receita $receita): Response
+    {
+        Gate::authorize('ver', $receita);
+
+        // O livro vem inteiro: as permissões abaixo usam o dono dele.
+        $receita->load('tipos:id,slug,nome', 'ingredientes', 'passos', 'livro', 'autor:id,name');
+
+        return Inertia::render('receitas/Receita', [
+            'receita' => [
+                'id' => $receita->id,
+                'titulo' => $receita->titulo,
+                'descricao' => $receita->descricao,
+                'porcoes' => $receita->porcoes,
+                'tempo' => $receita->tempo,
+                'foto' => $receita->foto ? Storage::disk('public')->url($receita->foto) : null,
+                // Só link da web vira link na tela, mesmo que outra coisa tenha chegado ao banco.
+                'linkOrigem' => preg_match('#^https?://#i', (string) $receita->link_origem) ? $receita->link_origem : null,
+                'livro' => $receita->livro->nome,
+                'autor' => $receita->autor?->name,
+                'favorita' => $receita->favoritadaPor()->whereKey($request->user()->id)->exists(),
+                'rascunho' => $receita->situacao === Receita::RASCUNHO,
+                'tipos' => $this->tiposDe($receita),
+                'ingredientes' => $receita->ingredientes->pluck('texto')->all(),
+                'passos' => $receita->passos->pluck('texto')->all(),
+            ],
+            'pode' => [
+                'editar' => Gate::allows('editar', $receita),
+                'apagar' => Gate::allows('apagar', $receita),
+            ],
+            'status' => $request->session()->get('status'),
+        ]);
     }
 
     /** O livro padrão, se a pessoa ainda participa dele; senão, o livro pessoal. */
@@ -90,7 +123,13 @@ class ReceitaController extends Controller
             'rascunho' => $receita->situacao === Receita::RASCUNHO,
             'favorita' => (bool) $receita->favorita,
             'miniatura' => $receita->foto_miniatura ? Storage::disk('public')->url($receita->foto_miniatura) : null,
-            'tipos' => $receita->tipos->map(fn (Tipo $tipo) => ['slug' => $tipo->slug, 'nome' => $tipo->nome])->all(),
+            'tipos' => $this->tiposDe($receita),
         ];
+    }
+
+    /** Os tipos na ordem escolhida; o primeiro é o principal. */
+    private function tiposDe(Receita $receita): array
+    {
+        return $receita->tipos->map(fn (Tipo $tipo) => ['slug' => $tipo->slug, 'nome' => $tipo->nome])->all();
     }
 }

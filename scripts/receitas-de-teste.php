@@ -61,17 +61,33 @@ foreach ($exemplos as [$titulo, $tipos, $cores, $favorita, $rascunho]) {
     ])->save();
     $receita->definirTipos($tipos);
 
-    foreach (['2 xícaras de farinha', '1 colher de sal'] as $ordem => $texto) {
+    // O sorvete fica com 20 ingredientes, para ver a rolagem da tela da receita.
+    $ingredientes = $titulo === 'Sorvete de manga'
+        ? array_map(fn (int $n) => "{$n} colheres (sopa) do ingrediente número {$n}", range(1, 20))
+        : ['2 xícaras de farinha', '1 colher de sal', '3 ovos'];
+    foreach ($ingredientes as $ordem => $texto) {
         $receita->ingredientes()->create(['ordem' => $ordem, 'texto' => $texto, 'nome_busca' => TextoDeBusca::normalizar($texto)]);
+    }
+    foreach (['Misture os ingredientes secos numa tigela.', 'Junte os líquidos e mexa só até incorporar.', 'Leve ao forno até dourar.'] as $ordem => $texto) {
+        $receita->passos()->create(['ordem' => $ordem, 'texto' => $texto]);
     }
 
     if ($cores) {
+        // A primeira usa a foto de amostra, se existir; as outras, o degradê.
+        $amostra = __DIR__ . '/../docs/capturas/amostra-foto.jpg';
         $imagem = new Imagick;
-        $imagem->newPseudoImage(240, 240, "gradient:{$cores[0]}-{$cores[1]}");
+        if ($titulo === 'Frango assado com batatas' && is_file($amostra)) {
+            $imagem->readImage($amostra);
+        } else {
+            $imagem->newPseudoImage(1200, 900, "gradient:{$cores[0]}-{$cores[1]}");
+        }
         $imagem->setImageFormat('jpeg');
+        $foto = "receitas/{$receita->id}-exemplo.jpg";
+        $disco->put($foto, $imagem->getImageBlob());
+        $imagem->cropThumbnailImage(240, 240);
         $mini = "receitas/{$receita->id}-exemplo-mini.jpg";
         $disco->put($mini, $imagem->getImageBlob());
-        $receita->forceFill(['foto_miniatura' => $mini])->save();
+        $receita->forceFill(['foto' => $foto, 'foto_miniatura' => $mini])->save();
     }
 
     if ($favorita) {

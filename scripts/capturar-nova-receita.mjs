@@ -1,6 +1,6 @@
 // Cria uma receita pelo formulário, num celular simulado, com a foto HEIC de amostra,
-// e salva três telas lado a lado: o formulário preenchido, o erro sem título e a lista
-// logo depois de salvar (passo 32).
+// e salva três telas lado a lado: o formulário preenchido, o erro sem título e a receita
+// logo depois de salvar (passos 32 e 33).
 //
 // Antes: scripts/dc.sh php ../scripts/usuario-teste.php criar
 // Uso:   node scripts/capturar-nova-receita.mjs [--saida docs/capturas/32-nova-receita.png]
@@ -38,7 +38,8 @@ try {
 
   await pagina.fill('#titulo', 'Bolo de cenoura com cobertura');
   await pagina.setInputFiles('input[type="file"]', heic);
-  await pagina.locator('img[alt="Prévia da foto"]').waitFor();
+  // O Edge não abre HEIC: nesse caso a prévia some e o formulário mostra o nome do arquivo.
+  await pagina.getByText('amostra.heic').or(pagina.locator('img[alt="Prévia da foto"]')).first().waitFor();
   await pagina.fill('#porcoes', '8 fatias');
   await pagina.fill('#tempo', '50 min');
   for (const tipo of ['Doce', 'Assado', 'Sobremesa']) {
@@ -49,10 +50,9 @@ try {
   await pagina.evaluate(() => window.scrollTo(0, 0));
   const preenchido = await fotografar();
 
-  await Promise.all([pagina.waitForURL((u) => u.pathname.endsWith('/receitas')), pagina.click('button[type="submit"]')]);
+  await Promise.all([pagina.waitForURL((u) => /\/receitas\/\d+$/.test(u.pathname)), pagina.click('button[type="submit"]')]);
   await pagina.getByText('Receita criada.').waitFor();
-  await pagina.locator('img[src*="-mini.jpg"]').first().waitFor();
-  const lista = await fotografar();
+  const depois = await fotografar();
   console.log('Receita criada pelo formulário, com a foto HEIC.');
 
   await pagina.close();
@@ -65,7 +65,7 @@ try {
     <img src="data:image/png;base64,${png.toString('base64')}" style="width:360px;display:block;border:1px solid #ccc;border-radius:12px"></div>`;
   await montagem.setContent(`<body style="margin:0;background:#e5e5e5">
     <div id="montagem" style="background:#e5e5e5;padding:16px 16px 24px;display:flex;gap:16px;width:max-content">
-    ${bloco('1. Formulário preenchido', preenchido)}${bloco('2. Sem título', semTitulo)}${bloco('3. Depois de salvar', lista)}</div></body>`);
+    ${bloco('1. Formulário preenchido', preenchido)}${bloco('2. Sem título', semTitulo)}${bloco('3. Depois de salvar', depois)}</div></body>`);
   await montagem.waitForLoadState('load');
   mkdirSync(dirname(saida), { recursive: true });
   writeFileSync(saida, await montagem.locator('#montagem').screenshot());

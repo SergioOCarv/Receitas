@@ -28,7 +28,6 @@ function verMais() {
     });
 }
 
-const destinoDa = (id: number) => (route().has('receitas.show') ? route('receitas.show', id) : undefined);
 </script>
 
 <template>
@@ -44,7 +43,7 @@ const destinoDa = (id: number) => (route().has('receitas.show') ? route('receita
         </div>
 
         <div v-else class="px-[18px] pb-28 pt-2">
-            <LinhaReceita v-for="receita in receitas" :key="receita.id" :receita="receita" :href="destinoDa(receita.id)" />
+            <LinhaReceita v-for="receita in receitas" :key="receita.id" :receita="receita" :href="route('receitas.show', receita.id)" />
 
             <button
                 v-if="proxima"

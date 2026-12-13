@@ -633,10 +633,10 @@ Decisões minhas, aceitas no mesmo passo:
 - **Receita sem foto:** antes de escrever o código, eu mostro 3 opções numa imagem (ex.: cor do tipo principal com a rosquinha clara; degradê da cor do tipo; cor neutra com o ícone do tipo). O Sergio escolhe, e a escolhida também serve de miniatura na lista.
 - Teste: `tests/Feature/Receitas/VerReceitaTest.php`.
 
-- [ ] Imagem das opções de "sem foto" em `docs/prototipos/` para o Sergio escolher.
-- [ ] Testes: membro vê; estranho e receita apagada dão 404; `pode.editar` só para quem pode; "autor removido" aparece quando não há autor; o link de origem só sai se for `http`/`https`.
-- [ ] Capturas claras e escuras: receita com foto, sem foto e com 20 ingredientes (rolagem).
-- [ ] Commit: `Tela da receita (passo 33)`.
+- [x] Imagem das opções de "sem foto" em `docs/prototipos/` para o Sergio escolher (escolhida a A, em `sem-foto.png`: rosquinha branca sobre a cor do tipo principal; sem tipo, azul do ícone).
+- [x] Testes: membro vê; estranho e receita apagada dão 404; `pode.editar` só para quem pode; "autor removido" aparece quando não há autor; o link de origem só sai se for `http`/`https`.
+- [x] Capturas claras e escuras: receita com foto, sem foto e com 20 ingredientes (rolagem).
+- [x] Commit: `Tela da receita (passo 33)`.
 
 ### Passo 34: editar e apagar
 
