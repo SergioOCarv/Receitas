@@ -6,6 +6,7 @@ import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import IconeMedida from '@/components/receitas/IconeMedida.vue';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useTelaLigada } from '@/composables/useTelaLigada';
 import { separarMedidas } from '@/lib/medidas';
 import { corDoTipo } from '@/lib/tipos';
 import type { ReceitaCompleta } from '@/types/receitas';
@@ -18,6 +19,8 @@ const props = defineProps<{
     pode: { editar: boolean; apagar: boolean };
     status?: string | null;
 }>();
+
+useTelaLigada();
 
 // A estrela muda na hora. Ao terminar o envio ela volta ao que o servidor diz: se ele
 // recusar (ou a rede cair), desfaz sozinha.

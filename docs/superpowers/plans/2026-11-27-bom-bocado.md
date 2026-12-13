@@ -694,8 +694,8 @@ Decisões minhas, aceitas no mesmo passo:
 - Modificar: `Receita.vue` usa o composable.
 - Teste: `resources/js` não tem testes de unidade hoje. A conferência é pelo Playwright: um script curto confere que `navigator.wakeLock` foi pedido (com um `wakeLock` falso injetado na página) e solto ao sair.
 
-- [ ] Conferência pelo Playwright (a trava é pedida ao abrir, de novo ao voltar a ficar visível, e solta ao sair).
-- [ ] Commit: `Tela sempre ligada na receita (passo 36)`.
+- [x] Conferência pelo Playwright (a trava é pedida ao abrir, de novo ao voltar a ficar visível, e solta ao sair).
+- [x] Commit: `Tela sempre ligada na receita (passo 36)`.
 
 ### Passo 37: 🙋 publicar e criar 3 receitas no celular
 
