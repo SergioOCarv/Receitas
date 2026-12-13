@@ -61,6 +61,7 @@ node scripts/capturar-editar-apagar.mjs       # editar e apagar (antes: o mesmo 
 node scripts/capturar-lixeira.mjs              # desfazer, restaurar e apagar de vez (antes: o mesmo do capturar-receita)
 node scripts/capturar-favorito.mjs             # estrela na receita e na lista (antes: o mesmo do capturar-receita)
 node scripts/conferir-tela-ligada.mjs          # trava da tela na receita (antes: o mesmo do capturar-receita)
+node scripts/capturar-busca.mjs                # busca sem acento e sem resultado (antes: o mesmo do capturar-receita)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
@@ -126,8 +127,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-13
-- Item: C-39 Busca por nome e ingrediente
-- Situação: Fase 5 detalhada no plano (`533f83d`, P49 = 1 e P50 = 1); falta o Sergio confirmar o botão da câmera no celular.
-- Próximo passo: ler "Passo 39" no plano.
+- Item: C-40 Filtros por tipo, favoritas e rascunhos
+- Situação: busca pronta e testada no Docker (`2a253e9`), ainda não publicada (vai no passo 42); falta o Sergio confirmar o botão da câmera no celular.
+- Próximo passo: ler "Passo 40" no plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

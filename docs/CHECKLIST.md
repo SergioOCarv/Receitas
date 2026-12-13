@@ -7,7 +7,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 5 – Lista, busca e filtros
-- [ ] C-39 Busca por nome e ingrediente
 - [ ] C-40 Filtros por tipo, favoritas e rascunhos
 - [ ] C-41 Seletor de livro
 - [ ] C-42 🙋 Publicar e testar
@@ -60,6 +59,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
+- [ ] C-114 Ingrediente perto de 300 caracteres com "½", "ß" e afins: o `nome_busca` fica maior que a coluna e o MariaDB recusa a gravação (cortar em 300, como no `titulo_busca`)
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 
@@ -128,3 +128,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fase 5 – Lista, busca e filtros
 - [x] C-38 Detalhar a fase – 2026-12-13, `533f83d` (P49 = 1, P50 = 1)
+- [x] C-39 Busca por nome e ingrediente – 2026-12-13, `2a253e9`
