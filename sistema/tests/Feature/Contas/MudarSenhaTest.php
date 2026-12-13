@@ -80,6 +80,8 @@ class MudarSenhaTest extends TestCase
 
     public function test_a_sexta_tentativa_errada_no_minuto_bloqueia_mesmo_com_a_senha_certa(): void
     {
+        $this->freezeTime(); // sem isso, o aviso vira "59 segundos" quando o relógio anda
+
         RateLimiter::clear('trocar-senha|1');
         $usuario = $this->usuario();
 
