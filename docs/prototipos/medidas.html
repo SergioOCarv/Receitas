@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Medidas em ícone: opções</title>
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/dm-sans/400.css">
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/dm-sans/700.css">
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/unbounded/700.css">
+<style>
+  body { margin: 0; background: #e5e5e5; font-family: 'DM Sans', system-ui, sans-serif; }
+  #quadro { display: inline-block; padding: 16px; }
+  .linha { display: flex; gap: 16px; margin-bottom: 20px; align-items: flex-start; }
+  .coluna { width: 340px; }
+  .nome { font: 700 15px 'DM Sans', sans-serif; text-align: center; margin-bottom: 8px; color: #121212; }
+  .tela { background: #fff; color: #121212; border: 1px solid #ccc; border-radius: 14px; padding: 4px 18px 14px; }
+  .escuro .tela { background: #17171b; color: #f1f1f3; border-color: #17171b; }
+  h2 { font: 700 15px 'Unbounded', sans-serif; margin: 16px 0 4px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { font-size: 15px; padding: 7px 0; border-bottom: 1px solid #eee; line-height: 1.45; }
+  .escuro li { border-color: #2a2a30; }
+  .emoji { font-size: 18px; vertical-align: -1px; }
+  .ico { width: 21px; height: 21px; vertical-align: -5px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <!-- B: desenho em linha, na cor da receita -->
+  <symbol id="xicara-linha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H16.5"/><path d="M8 3v3M12.5 3v3"/>
+  </symbol>
+  <symbol id="colher-linha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(45 12 12)"><ellipse cx="12" cy="6.5" rx="4.5" ry="5.5"/><path d="M12 12v11"/></g>
+  </symbol>
+  <!-- C: desenho colorido -->
+  <symbol id="xicara-cor" viewBox="0 0 24 24">
+    <path d="M8 2.5c-1.2 1.4 1.2 2.2 0 3.8M12.5 2.5c-1.2 1.4 1.2 2.2 0 3.8" fill="none" stroke="#9aa3ad" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M17 10.5h1.6a3 3 0 0 1 0 6H16" fill="none" stroke="#2f8fe0" stroke-width="2.2"/>
+    <path d="M3 8.5h15V14a6.5 6.5 0 0 1-6.5 6.5h-2A6.5 6.5 0 0 1 3 14z" fill="#4fb3ff"/>
+    <path d="M2 22h17" stroke="#2f8fe0" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="colher-cor" viewBox="0 0 24 24">
+    <g transform="rotate(45 12 12)">
+      <rect x="10.4" y="10" width="3.2" height="13.5" rx="1.6" fill="#e8591b"/>
+      <ellipse cx="12" cy="6.5" rx="5.6" ry="6.5" fill="#ff8a3d"/>
+      <ellipse cx="10.4" cy="4.8" rx="1.7" ry="2.6" fill="#ffc48f"/>
+    </g>
+  </symbol>
+</svg>
+
+<div id="quadro"></div>
+
+<script>
+const ingredientes = [
+  '2 {x} (chá) de farinha de trigo',
+  '1 {x} (chá) de açúcar',
+  '1/2 {x} de óleo',
+  '2 {c} (sopa) de manteiga',
+  '1 {c} (chá) de sal',
+  '1 {c} de fermento em pó',
+  '3 ovos',
+  '3 {c} (sopa) de chocolate em pó para a cobertura',
+];
+const usar = (simbolo) => `<svg class="ico" role="img" aria-label="${simbolo.startsWith('x') ? 'xícara' : 'colher'}"><use href="#${simbolo}"/></svg>`;
+const plural = (texto, um, varios) => (/^(1 |1\/)/.test(texto) ? um : varios);
+const opcoes = [
+  ['Hoje', (t) => t.replace('{x}', plural(t, 'xícara', 'xícaras')).replace('{c}', plural(t, 'colher', 'colheres'))],
+  ['Opção A: emojis', (t) => t.replace('{x}', '<span class="emoji">☕</span>').replace('{c}', '<span class="emoji">🥄</span>')],
+  ['Opção B: ícones em linha', (t) => t.replace('{x}', `<span style="color:#c8873a">${usar('xicara-linha')}</span>`).replace('{c}', `<span style="color:#c8873a">${usar('colher-linha')}</span>`)],
+  ['Opção C: ícones coloridos', (t) => t.replace('{x}', usar('xicara-cor')).replace('{c}', usar('colher-cor'))],
+];
+const linha = (classe, rotulo) => `<div class="linha ${classe}">${opcoes.map(([nome, troca]) => `
+  <div class="coluna"><div class="nome">${nome} (${rotulo})</div><div class="tela"><h2>Ingredientes</h2>
+  <ul>${ingredientes.map((t) => `<li>${troca(t)}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
+document.getElementById('quadro').innerHTML = linha('', 'claro') + linha('escuro', 'escuro');
+</script>
+</body>
+</html>

@@ -122,3 +122,5 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-32 Criar receita com foto – 2026-12-11, `ffec26c`
 - [x] C-33 Tela da receita – 2026-12-13, `abd6f70`
 - [x] C-34 Editar e apagar – 2026-12-13, `4f6f86b`
+- [x] C-108 Botões "Salvar rascunho" e "Salvar como receita" – 2026-12-13, `cf1964a`
+- [x] C-109 Xícara e colher em ícones nos ingredientes – 2026-12-13

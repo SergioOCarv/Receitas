@@ -47,6 +47,7 @@ scripts/dc.sh php artisan migrate              # migrações no banco receitas (
 scripts/dc.sh php artisan queue:work --stop-when-empty   # envia os e-mails da fila no Docker de testes
 scripts/dc.sh php ../scripts/criar-banco.php   # cria o banco receitas, se não existir
 cd sistema && npm install && npm run build     # front-end, no Windows (Node 26)
+cd sistema && npm test                         # testes do TypeScript (node --test, tests/js/)
 
 # Capturas de tela de celular (360x760, Edge já instalado; npm install na raiz uma vez)
 node scripts/capturar.mjs --url http://localhost:8085/receitas/login --saida docs/capturas/x.png
@@ -97,6 +98,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Mudar ou redefinir a senha desconecta os outros aparelhos.
 - Apagar receita: tela de confirmação e lixeira "Apagadas recentemente" por 30 dias (P47). Porções e tempo em texto livre, até 40 caracteres (P48).
 - O plano detalha a parte técnica de cada fase num passo próprio, logo antes de começar.
+- "Xícara" e "colher" viram ícones coloridos só na lista de ingredientes (`lib/medidas.ts` e `IconeMedida.vue`); o texto salvo não muda.
 - Receita sem foto (opção A, `docs/prototipos/sem-foto.png`): rosquinha branca sobre a cor do tipo principal; sem tipo, o azul do ícone (`CapaSemFoto.vue`, usada na lista e na tela da receita).
 
 ## Problemas conhecidos
@@ -118,7 +120,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-13
 - Item: C-34a Lixeira, "Apagadas recentemente"
-- Situação: passos 1 a 34 feitos (221 testes); 29 a 34 ainda não publicados na produção.
+- Situação: passos 1 a 34 feitos (221 testes, mais 6 do TypeScript); 29 a 34 ainda não publicados na produção.
 - Próximo passo: ler "Passo 34a" no plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

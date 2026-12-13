@@ -107,13 +107,14 @@ A IA escolhe um ou mais, e o usuário pode trocar ao editar.
 - **Foto no topo**, ocupando cerca de 25% da altura da tela, com degradê para transparente na parte de baixo.
 - **O texto da receita sobe sobre a foto a partir de cerca de 15% da tela**: título, tipos, porções e tempo, ingredientes e modo de preparo.
 - Ações: favoritar, **compartilhar como imagem**, editar e apagar (só para o autor), tirar do livro (só para o dono do livro), mover de livro e abrir o link original.
+- Nos **ingredientes**, as palavras "xícara" e "colher" aparecem como ícones coloridos quando vêm depois de uma quantidade; "(chá)" e "(sopa)" continuam escritos. Só muda a exibição, não o texto salvo (`docs/prototipos/medidas.png`, opção C; pedido do Sergio, 2026-12-13).
 - **Tela sempre ligada** enquanto a receita estiver aberta (Wake Lock API).
 - Receita sem foto: ilustração ou cor neutra no lugar **(decisão minha)**.
 
 ### 5.9 Editar e criar à mão
 O mesmo formulário serve para criar e editar: título, foto (câmera ou galeria), porções, tempo, tipos, ingredientes (um por linha), passos (um por linha) e link de origem. Para completar um rascunho, abre-se esse mesmo formulário.
 - Porções e tempo são texto curto livre, até 40 caracteres ("4 porções", "40 min", "1 noite na geladeira") (P48, 2026-12-11).
-- Só o título é obrigatório. O formulário tem dois botões, **Salvar rascunho** e **Salvar como receita**, na receita nova e na edição (pedido do Sergio, 2026-12-13).
+- Só o título é obrigatório. O formulário tem dois botões, **Salvar rascunho** e **Salvar como receita**, na receita nova e na edição. "Salvar como receita" promove o rascunho: ele perde o selo e sai do filtro de rascunhos (pedido do Sergio, 2026-12-13).
 - **Apagar** mostra antes uma tela de confirmação. A receita apagada vai para **"Apagadas recentemente"** (nas opções do usuário), onde pode ser restaurada por 30 dias. Depois disso, o app a apaga de vez, com a foto (P47, 2026-12-11).
 
 ### 5.10 Compartilhar como imagem

@@ -4,7 +4,9 @@
 // Editar e apagar ficam nos três pontos (passo 34). A estrela chega no 35 e compartilhar na Fase 9.
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
+import IconeMedida from '@/components/receitas/IconeMedida.vue';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { separarMedidas } from '@/lib/medidas';
 import { corDoTipo } from '@/lib/tipos';
 import type { ReceitaCompleta } from '@/types/receitas';
 import { Head, Link } from '@inertiajs/vue3';
@@ -17,6 +19,7 @@ const props = defineProps<{
     status?: string | null;
 }>();
 
+const ingredientes = computed(() => props.receita.ingredientes.map(separarMedidas));
 const principal = computed(() => props.receita.tipos[0]?.slug);
 const corDoPasso = computed(() => (principal.value ? corDoTipo(principal.value) : 'var(--bb-azul)'));
 const rendimento = computed(() => [props.receita.porcoes, props.receita.tempo].filter(Boolean).join(' · '));
@@ -86,12 +89,9 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                 <template v-if="receita.ingredientes.length">
                     <h2 class="mb-1 mt-5 font-titulo text-[15px]">Ingredientes</h2>
                     <ul>
-                        <li
-                            v-for="(ingrediente, i) in receita.ingredientes"
-                            :key="i"
-                            class="break-words border-b border-bb-divisoria py-[7px] text-[15px]"
-                        >
-                            {{ ingrediente }}
+                        <li v-for="(partes, i) in ingredientes" :key="i" class="break-words border-b border-bb-divisoria py-[7px] text-[15px]">
+                            <!-- Tudo numa linha só: quebras aqui virariam espaços no texto. -->
+                            <template v-for="(parte, j) in partes" :key="j"><template v-if="typeof parte === 'string'">{{ parte }}</template><IconeMedida v-else v-bind="parte" /></template>
                         </li>
                     </ul>
                 </template>
