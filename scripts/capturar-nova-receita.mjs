@@ -37,7 +37,7 @@ try {
   const semTitulo = await fotografar();
 
   await pagina.fill('#titulo', 'Bolo de cenoura com cobertura');
-  await pagina.setInputFiles('input[type="file"]', heic);
+  await pagina.getByLabel('Galeria').setInputFiles(heic);
   // O Edge não abre HEIC: nesse caso a prévia some e o formulário mostra o nome do arquivo.
   await pagina.getByText('amostra.heic').or(pagina.locator('img[alt="Prévia da foto"]')).first().waitFor();
   await pagina.fill('#porcoes', '8 fatias');

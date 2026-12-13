@@ -1,6 +1,6 @@
 // Capturas de editar e apagar (passo 34), claro e escuro: o menu de três pontos, o formulário
 // de edição, a tela de confirmação e a lista com o aviso "Receita apagada". De passagem, testa
-// no navegador tirar a foto, trocar a foto e salvar. No claro apaga uma receita com foto; no
+// no navegador remover a foto, pôr outra e salvar. No claro apaga uma receita com foto; no
 // escuro, uma sem foto.
 //
 // Antes: scripts/dc.sh php ../scripts/usuario-teste.php criar
@@ -43,15 +43,15 @@ async function capturas(tema, titulo, mexerNaFoto) {
   const formulario = await fotografar();
 
   if (mexerNaFoto) {
-    // Tirar e salvar; depois pôr outra e salvar.
-    await pagina.getByRole('button', { name: 'Tirar a foto' }).click();
+    // Remover e salvar; depois pôr outra e salvar.
+    await pagina.getByRole('button', { name: 'Remover foto' }).click();
     await ir(() => pagina.getByRole('button', { name: 'Salvar como receita' }).click(), daReceita);
     await pagina.getByText('Alterações salvas.').waitFor();
-    if (await pagina.locator('article img').count()) throw new Error('A foto continuou depois de "Tirar a foto".');
+    if (await pagina.locator('article img').count()) throw new Error('A foto continuou depois de "Remover foto".');
 
     await pagina.getByLabel('Mais opções').click();
     await ir(() => pagina.getByRole('menuitem', { name: 'Editar' }).click(), /\/editar$/);
-    await pagina.locator('input[type="file"]').setInputFiles(resolve('docs/capturas/amostra-foto.jpg'));
+    await pagina.getByLabel('Galeria').setInputFiles(resolve('docs/capturas/amostra-foto.jpg'));
   }
   await ir(() => pagina.getByRole('button', { name: 'Salvar como receita' }).click(), daReceita);
   await pagina.getByText('Alterações salvas.').waitFor();

@@ -46,7 +46,7 @@ const escolherFoto = (evento: Event) => {
     formFoto.post(route('conta.foto'), { preserveScroll: true, onFinish: () => formFoto.reset() });
 };
 
-const tirarFoto = () => {
+const removerFoto = () => {
     formFoto.clearErrors();
     formFoto.delete(route('conta.foto.tirar'), { preserveScroll: true });
 };
@@ -95,10 +95,10 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
                         v-if="usuario.foto"
                         type="button"
                         :disabled="formFoto.processing"
-                        @click="tirarFoto"
+                        @click="removerFoto"
                         class="h-11 rounded-xl px-3 text-sm font-bold text-bb-texto-suave underline underline-offset-4 disabled:opacity-60"
                     >
-                        Tirar foto
+                        Remover foto
                     </button>
                 </div>
                 <InputError :message="formFoto.errors.foto" />

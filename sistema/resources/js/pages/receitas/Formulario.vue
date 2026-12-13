@@ -2,10 +2,11 @@
 // Formulário de receita (design 5.9): criar à mão (passo 32) e, no passo 34, editar.
 // Só o título é obrigatório. Ingredientes e passos: um por linha.
 import InputError from '@/components/InputError.vue';
+import EscolhaDeFoto from '@/components/receitas/EscolhaDeFoto.vue';
 import { corDoTipo, TIPOS } from '@/lib/tipos';
 import type { ReceitaNoFormulario } from '@/types/receitas';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Camera, ChevronLeft, LoaderCircle, X } from 'lucide-vue-next';
+import { ChevronLeft, LoaderCircle, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
 const props = defineProps<{
@@ -29,7 +30,7 @@ const form = useForm({
 const titulo = props.receita ? 'Editar receita' : 'Nova receita';
 const voltarPara = props.receita ? route('receitas.show', props.receita.id) : route('receitas.index');
 
-// A foto que a receita já tem, até a pessoa mandar tirar.
+// A foto que a receita já tem, até a pessoa mandar remover.
 const fotoAtual = computed(() => (form.tirar_foto ? null : (props.receita?.foto ?? null)));
 
 // Prévia da foto escolhida, antes de enviar. HEIC o navegador nem sempre mostra:
@@ -51,7 +52,7 @@ function limparErro(evento: Event) {
     if (id) form.clearErrors(id as never);
 }
 
-function tirarFoto() {
+function descartarFoto() {
     form.foto = null;
     semPrevia.value = false;
     trocarPrevia(null);
@@ -117,7 +118,6 @@ const botaoDaFoto = 'flex h-11 items-center justify-center gap-2 rounded-xl bg-b
                     <InputError :message="form.errors.titulo" />
                 </div>
 
-                <!-- Foto: no celular, o seletor oferece a câmera ou a galeria. -->
                 <div class="grid gap-2">
                     <span :class="rotulo">Foto</span>
                     <div v-if="previa" class="relative">
@@ -129,34 +129,20 @@ const botaoDaFoto = 'flex h-11 items-center justify-center gap-2 rounded-xl bg-b
                         <button
                             type="button"
                             class="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white"
-                            aria-label="Tirar a foto"
-                            @click="tirarFoto"
+                            aria-label="Remover foto"
+                            @click="descartarFoto"
                         >
                             <X class="h-5 w-5" />
                         </button>
                     </div>
-                    <div v-else-if="fotoAtual" class="grid gap-2">
-                        <img :src="fotoAtual" alt="Foto atual" class="aspect-[4/3] w-full rounded-2xl object-cover" />
-                        <div class="grid grid-cols-2 gap-3">
-                            <label :class="botaoDaFoto" class="cursor-pointer focus-within:ring-2 focus-within:ring-bb-laranja">
-                                <Camera class="h-4 w-4" />
-                                Trocar a foto
-                                <input type="file" accept="image/*" class="sr-only" @change="escolherFoto" />
-                            </label>
-                            <button type="button" :class="botaoDaFoto" @click="form.tirar_foto = true">
-                                <X class="h-4 w-4" />
-                                Tirar a foto
-                            </button>
-                        </div>
-                    </div>
-                    <label
-                        v-else
-                        class="flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-bb-divisoria bg-bb-campo text-[15px] font-bold text-bb-texto-suave focus-within:ring-2 focus-within:ring-bb-laranja"
-                    >
-                        <Camera class="h-8 w-8" />
-                        Tirar ou escolher uma foto
-                        <input type="file" accept="image/*" class="sr-only" @change="escolherFoto" />
-                    </label>
+                    <template v-else>
+                        <img v-if="fotoAtual" :src="fotoAtual" alt="Foto atual" class="aspect-[4/3] w-full rounded-2xl object-cover" />
+                        <EscolhaDeFoto @escolher="escolherFoto" />
+                        <button v-if="fotoAtual" type="button" :class="botaoDaFoto" @click="form.tirar_foto = true">
+                            <X class="h-4 w-4" />
+                            Remover foto
+                        </button>
+                    </template>
                     <InputError :message="form.errors.foto" />
                 </div>
 
