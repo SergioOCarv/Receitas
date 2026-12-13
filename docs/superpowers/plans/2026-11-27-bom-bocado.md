@@ -703,3 +703,77 @@ Decisões minhas, aceitas no mesmo passo:
 - [x] Conferir que o agendador da produção está com o `model:prune` (`schedule:list` no contêiner `agendador`).
 - [x] O Sergio, no celular: criar 3 receitas, com foto tirada na hora (uma sem foto, para ver o fundo); abrir uma e ver que a tela não apaga; favoritar; editar uma; apagar outra, restaurar pelas "Apagadas recentemente".
 - [x] Atualizar o README (fim da Fase 4: roteiro, "Situação" e, se der, trocar o protótipo por capturas reais), o `CLAUDE.md` e o checklist. Commit.
+
+---
+
+## Detalhe técnico – Fase 5
+
+Detalhado no passo 38 (2026-12-13). Decisões do Sergio nesse passo:
+- **P49 = 1:** como os chips se combinam: um tipo por vez, e "Favoritas" e "Rascunhos" somam com ele ("Favoritas" + "Doce" = as doces favoritas). "Todas" limpa tudo.
+- **P50 = 1:** quais tipos aparecem nos chips: só os que têm alguma receita no livro escolhido, na ordem da lista fixa.
+
+Decisões minhas:
+- a busca procura **cada palavra** digitada no título ou nos ingredientes, e a receita precisa ter todas ("frango limao" acha o frango com limão no ingrediente);
+- o título ganha uma coluna `titulo_busca`, no formato do `nome_busca` dos ingredientes. Assim a busca sem acento funciona igual no MariaDB e no SQLite dos testes, sem depender da *collation*;
+- busca, filtros e livro ficam no endereço (`?busca=…&tipo=doce&favoritas=1&livro=3`): voltar da receita para a lista mantém o que estava filtrado, e "Ver mais" continua no mesmo filtro;
+- a busca roda sozinha enquanto a pessoa digita (espera 300 ms depois da última letra), sem botão;
+- o chip "Rascunhos" só aparece quando há rascunho; o seletor de livro só aparece para quem participa de mais de um livro (até a Fase 6, só quem foi posto num livro de teste);
+- filtro com livro alheio ou tipo fora da lista é ignorado, sem erro e sem mostrar nada de fora.
+
+**Regras que valem para toda a fase:**
+- Visual da lista do protótipo C (`docs/prototipos/telas-bom-bocado.html`): campo de busca arredondado, chips roláveis na horizontal, com o ponto da cor do tipo; o chip ativo fica cheio da cor. Claro e escuro.
+- A consulta da lista continua num lugar só: uma classe `App\Consultas\ListaDeReceitas` recebe o usuário e os filtros e devolve a consulta pronta. O `index` só monta a página.
+- As receitas visíveis continuam sendo só as dos livros em que a pessoa participa. Todo filtro é aplicado **dentro** desse conjunto, nunca no lugar dele.
+- O `%` e o `_` digitados são escapados no `LIKE` (buscar "50%" não vira "qualquer coisa").
+- Mudar filtro ou busca faz uma visita comum do Inertia (`router.get` com `preserveState` e `replace`), que traz a lista inteira. Só o "Ver mais" usa recarga parcial, que emenda (ver "Problemas conhecidos" no `CLAUDE.md`).
+- Antes de commitar: `scripts/dc.sh php artisan test` sozinho, código de saída 0.
+
+### Passo 39: busca por nome e ingrediente
+
+**Arquivos:**
+- Criar: migração `titulo_busca_nas_receitas`: coluna `titulo_busca` (120, padrão `''`), preenchida na própria migração para as receitas que já existem (`TextoDeBusca::normalizar`).
+- Modificar: `Receita` preenche o `titulo_busca` no evento `saving`, para servir a qualquer caminho de gravação (formulário agora, Compartilhar na Fase 7).
+- Criar: `app/Consultas/ListaDeReceitas.php` → `para(User $usuario, array $filtros): Builder`, com a consulta de hoje (livros da pessoa, tipos, favorita, a mais recente primeiro) e a busca: o texto normalizado é quebrado em palavras (no máximo 6), e cada palavra precisa estar no `titulo_busca` ou no `nome_busca` de algum ingrediente (`whereHas`).
+- Modificar: `ReceitaController::index` valida `busca` (texto até 100) e usa a consulta; devolve também `filtros` (o que está aplicado), para a tela se montar a partir do endereço.
+- Criar: `components/receitas/CampoDeBusca.vue`: lupa, "Buscar por nome ou ingrediente", botão "×" para limpar, teclado do celular com a tecla "Buscar" (`enterkeyhint="search"`).
+- Modificar: `Lista.vue`: o campo no topo; sem resultado, "Nenhuma receita encontrada" e o botão "Limpar busca" (diferente da lista vazia de quem ainda não tem receita).
+- Modificar: `scripts/receitas-de-teste.php criar` ganha receitas com acento no título e no ingrediente (para a captura).
+- Teste: `tests/Feature/Receitas/BuscaTest.php`.
+
+- [ ] Testes (escrever antes, ver falhar): "acucar" acha "Açúcar" no ingrediente; "BOLO" acha "bolo" no título; "pao de queijo" acha "Pão de Queijo"; duas palavras exigem as duas ("frango limao" não acha o frango sem limão); a busca não mostra receita de livro alheio nem apagada; "50%" não acha tudo; busca vazia ou só com espaços mostra a lista inteira; mais de 100 caracteres é recusado; o `titulo_busca` é preenchido ao criar e ao editar; a migração preenche as receitas antigas.
+- [ ] Captura clara e escura: uma busca sem acento achando uma receita com acento, e a tela "Nenhuma receita encontrada".
+- [ ] Commit: `Busca por nome e ingrediente, sem acento (passo 39)`.
+
+### Passo 40: filtros em chips
+
+**Arquivos:**
+- Modificar: `ListaDeReceitas` aceita `tipo` (slug da `Tipos::TODOS`), `favoritas` (só as que a pessoa favoritou) e `rascunhos` (só `situacao = rascunho`), combinados como decidido no P49 e somados à busca.
+- Modificar: `ReceitaController::index` devolve `chips`: os tipos que aparecem (P50) e se há rascunho, calculados nos livros visíveis, com uma consulta só (sem uma por tipo).
+- Criar: `components/receitas/ChipsDeFiltro.vue`: "Todas", "★ Favoritas", "Rascunhos" (tracejado, como a etiqueta da lista) e os tipos com o ponto colorido. Rola na horizontal sem barra; o chip ativo fica cheio da cor do tipo (Favoritas e Rascunhos, da cor do texto). Ao abrir a lista já filtrada, o chip ativo aparece na tela (rola até ele).
+- Modificar: `Lista.vue`: os chips logo abaixo da busca; sem resultado com filtro, "Nenhuma receita neste filtro" e "Ver todas".
+- Teste: `tests/Feature/Receitas/FiltrosTest.php`.
+
+- [ ] Testes: o filtro de tipo mostra só as receitas com aquele tipo (principal ou não); favoritas mostra só as da pessoa (não as de outro membro); rascunhos mostra só rascunhos; tipo e favoritas somam (P49); filtro + busca somam; slug desconhecido é ignorado; os `chips` trazem só os tipos usados (P50) e o "tem rascunho" certo; "Ver mais" (página 2) continua filtrado.
+- [ ] Captura clara e escura: lista filtrada por um tipo, com o chip cheio da cor, e o filtro de favoritas.
+- [ ] Commit: `Filtros por tipo, favoritas e rascunhos (passo 40)`.
+
+### Passo 41: seletor de livro
+
+**Arquivos:**
+- **Antes do código**, eu mostro 2 ou 3 opções numa imagem de onde e como fica o seletor (ex.: "Todos os livros ▾" acima dos chips abrindo uma folha de baixo; o nome do livro no lugar do "Bom Bocado" do topo; um chip a mais no começo dos chips). O Sergio escolhe.
+- Modificar: `ListaDeReceitas` aceita `livro` (id): só vale se a pessoa participa do livro; senão, é ignorado (mostra todos).
+- Modificar: `ReceitaController::index` devolve `livros`: os livros da pessoa (o pessoal primeiro, com o nome "Meu livro"; depois os compartilhados em ordem alfabética), só o id e o nome.
+- Criar: `components/receitas/SeletorDeLivro.vue`, na opção escolhida. Some quando a pessoa tem um livro só.
+- Os chips (P50) e o "tem rascunho" passam a ser calculados no livro escolhido.
+- Teste: `tests/Feature/Receitas/SeletorDeLivroTest.php`, com um livro compartilhado montado pela `LivroFactory::compartilhado()`.
+
+- [ ] Imagem das opções do seletor em `docs/prototipos/` para o Sergio escolher.
+- [ ] Testes: escolher o livro pessoal mostra só as dele; escolher o compartilhado mostra as de todos os membros nele; livro alheio é ignorado e não revela nada; os `livros` vêm na ordem certa e sem livro alheio; com um livro só, a lista de livros tem um item (a tela esconde o seletor); livro + tipo + busca somam.
+- [ ] Captura clara e escura com o seletor aberto e com um livro compartilhado escolhido.
+- [ ] Commit: `Seletor de livro na lista (passo 41)`.
+
+### Passo 42: 🙋 publicar e buscar no celular
+
+- [ ] Publicar (`echo producao | powershell -File producao/publicar.ps1`, depois do `git push`). A migração do `titulo_busca` preenche as receitas que já estão na produção; conferir que nenhuma ficou com o `titulo_busca` vazio.
+- [ ] O Sergio, no celular: buscar uma receita por um ingrediente, sem acento; filtrar por tipo; filtrar as favoritas; abrir uma receita e voltar (o filtro continua).
+- [ ] Atualizar o README (fim da Fase 5: roteiro e "Situação"), o `CLAUDE.md` e o checklist. Commit.

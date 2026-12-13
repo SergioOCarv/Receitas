@@ -100,6 +100,8 @@ A IA escolhe um ou mais, e o usuário pode trocar ao editar.
 - Tela inicial: lista de receitas com foto em miniatura, título e tipos. A mais recente vem primeiro **(decisão minha)**.
 - **Busca** num campo só, que procura no título e nos ingredientes, sem diferenciar acentos nem maiúsculas.
 - **Filtros** em "chips" roláveis: tipos, favoritos e rascunhos. Um seletor escolhe o livro: todos, pessoal ou cada compartilhado.
+  - Um tipo por vez; "Favoritas" e "Rascunhos" somam com ele ("Favoritas" + "Doce" = as doces favoritas); "Todas" limpa tudo (P49, 2026-12-13).
+  - Só aparecem os tipos que têm receita no livro escolhido, na ordem da lista fixa (P50, 2026-12-13).
 - **Favoritos:** uma estrela na receita. Cada usuário tem os próprios favoritos.
 - Botão "+" para criar uma receita à mão.
 
