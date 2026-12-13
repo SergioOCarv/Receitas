@@ -6,9 +6,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ## A fazer
 
-### Fase 4 – Receitas feitas à mão
-- [ ] C-37 🙋 Publicar e criar 3 receitas no celular (publicado em 2026-12-13; tela sempre ligada conferida no celular)
-
 ### Fase 5 – Lista, busca e filtros
 - [ ] C-38 Detalhar a fase
 - [ ] C-39 Busca por nome e ingrediente
@@ -125,6 +122,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-34a Lixeira (apagadas recentemente) – 2026-12-13, `5f05127`
 - [x] C-35 Favoritar – 2026-12-13, `5e97635`
 - [x] C-36 Tela sempre ligada – 2026-12-13, `b7df7ee`
+- [x] C-37 🙋 Publicar e criar 3 receitas no celular – 2026-12-13, conferido no celular (tela ligada, favoritar, editar, apagar, restaurar)
 - [x] C-110 Foto da receita: "Tirar foto" (câmera) e "Galeria" – 2026-12-13, `c5642c1`
 - [x] C-111 Ícones antes das porções e do tempo – 2026-12-13, `765f55d`
 - [x] C-112 "Tirar foto" vira "Remover foto" – 2026-12-13, `c5642c1`

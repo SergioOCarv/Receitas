@@ -4,7 +4,7 @@
 
 Um livro de receitas para o celular Android. Viu uma receita no Instagram, no YouTube ou num site? Toque em **Compartilhar → Bom Bocado** e pronto: o app lê o link, monta a receita com ingredientes e modo de preparo, escolhe os tipos (quente, gelado, assado, bebida…) e guarda no seu livro. Sem formulário e sem perguntas.
 
-> **Situação:** em construção. As contas já funcionam no app publicado: dá para entrar, convidar pessoas por e-mail, recuperar a senha pelo "esqueci a senha", trocar a senha e pôr uma foto no perfil. Tudo foi testado num celular Android. As receitas chegam na próxima etapa. O andamento está no [roteiro](#roteiro) abaixo.
+> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias) e favoritar. A tela fica ligada enquanto a receita está aberta. Testado num celular Android. A busca, os filtros e a entrada de receitas pelo Compartilhar ainda não existem. O andamento está no [roteiro](#roteiro) abaixo.
 
 ![Telas do Bom Bocado nos temas claro e escuro](docs/prototipos/telas-bom-bocado.png)
 
@@ -16,6 +16,7 @@ Um livro de receitas para o celular Android. Viu uma receita no Instagram, no Yo
 - **Organiza sozinho.** Uma IA (Claude Haiku, da Anthropic) transforma o texto do post, a descrição do vídeo ou a página numa receita padronizada, em português, mesmo quando a original está em outro idioma.
 - **Busca por nome ou ingrediente.** "frango", "leite condensado", "acucar" (sem acento também vale).
 - **Filtra por tipo**, cada um com sua cor: quente, frio, gelado, assado, frito, bebida, doce, salgado, sobremesa e outros.
+- **Guarda as favoritas** e deixa restaurar uma receita apagada por 30 dias.
 - **Livros compartilhados.** Cada pessoa tem seu livro pessoal e pode criar livros com a família ou amigos.
 - **Compartilha a receita como imagem** no formato de story, pronta para o WhatsApp ou o Instagram.
 - **Abre receitas já vistas sem internet** e mantém a tela ligada enquanto você cozinha.
@@ -91,7 +92,7 @@ Cada caixa é um contêiner Docker, menos o Funnel e a API da Anthropic, que sã
 
 ## Rodando o projeto
 
-O app já tem as contas (login, convites, senha e foto), o visual e a instalação como app, mas ainda não tem as telas de receitas. Você precisa de PHP 8.5 com Composer, Node 26, um MariaDB 11.4 (ou outro banco aceito pelo Laravel) e o Imagick no PHP, que lê as fotos HEIC dos celulares.
+O app já tem as contas e as receitas escritas à mão; a busca e a leitura de links ainda vão chegar. Você precisa de PHP 8.5 com Composer, Node 26, um MariaDB 11.4 (ou outro banco aceito pelo Laravel) e o Imagick no PHP, que lê as fotos HEIC dos celulares.
 
 ```bash
 cd sistema
@@ -139,7 +140,7 @@ O trabalho está dividido em 12 fases e 77 passos pequenos, cada um feito e test
 | 1 | Esqueleto do app, tema visual (claro e escuro), ícone e PWA | Concluída |
 | 2 | Primeira publicação: o app instalável no celular | Concluída |
 | 3 | Contas: login, convites, esqueci a senha, foto de perfil | Concluída |
-| 4 | Receitas feitas à mão, com foto | |
+| 4 | Receitas feitas à mão, com foto | Concluída |
 | 5 | Lista, busca e filtros | |
 | 6 | Livros compartilhados e exclusão de conta | |
 | 7 | Adicionar receitas pelo Compartilhar do Android | |

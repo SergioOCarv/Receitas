@@ -701,5 +701,5 @@ Decisões minhas, aceitas no mesmo passo:
 
 - [x] Publicar (`echo producao | powershell -File producao/publicar.ps1`, depois do `git push`). As migrações rodam na publicação; conferir que a tabela `tipos` da produção tem os 18 tipos.
 - [x] Conferir que o agendador da produção está com o `model:prune` (`schedule:list` no contêiner `agendador`).
-- [ ] O Sergio, no celular: criar 3 receitas, com foto tirada na hora (uma sem foto, para ver o fundo); abrir uma e ver que a tela não apaga; favoritar; editar uma; apagar outra, restaurar pelas "Apagadas recentemente".
-- [ ] Atualizar o README (fim da Fase 4: roteiro, "Situação" e, se der, trocar o protótipo por capturas reais), o `CLAUDE.md` e o checklist. Commit.
+- [x] O Sergio, no celular: criar 3 receitas, com foto tirada na hora (uma sem foto, para ver o fundo); abrir uma e ver que a tela não apaga; favoritar; editar uma; apagar outra, restaurar pelas "Apagadas recentemente".
+- [x] Atualizar o README (fim da Fase 4: roteiro, "Situação" e, se der, trocar o protótipo por capturas reais), o `CLAUDE.md` e o checklist. Commit.
