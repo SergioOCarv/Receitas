@@ -126,8 +126,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-13
-- Item: C-38 Detalhar a fase 5 (lista, busca e filtros)
-- Situação: Fase 4 concluída e publicada (`3e67b96`, 239 testes, mais 6 do TypeScript); falta o Sergio confirmar o botão da câmera no celular.
-- Próximo passo: ler "Passo 38" no plano.
+- Item: C-39 Busca por nome e ingrediente
+- Situação: Fase 5 detalhada no plano (`533f83d`, P49 = 1 e P50 = 1); falta o Sergio confirmar o botão da câmera no celular.
+- Próximo passo: ler "Passo 39" no plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

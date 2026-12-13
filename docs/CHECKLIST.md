@@ -7,7 +7,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 5 – Lista, busca e filtros
-- [ ] C-38 Detalhar a fase
 - [ ] C-39 Busca por nome e ingrediente
 - [ ] C-40 Filtros por tipo, favoritas e rascunhos
 - [ ] C-41 Seletor de livro
@@ -126,3 +125,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-110 Foto da receita: "Tirar foto" (câmera) e "Galeria" – 2026-12-13, `c5642c1`
 - [x] C-111 Ícones antes das porções e do tempo – 2026-12-13, `765f55d`
 - [x] C-112 "Tirar foto" vira "Remover foto" – 2026-12-13, `c5642c1`
+
+### Fase 5 – Lista, busca e filtros
+- [x] C-38 Detalhar a fase – 2026-12-13, `533f83d` (P49 = 1, P50 = 1)
