@@ -61,6 +61,7 @@ node scripts/capturar-editar-apagar.mjs       # editar e apagar (antes: o mesmo 
 node scripts/capturar-lixeira.mjs              # desfazer, restaurar e apagar de vez (antes: o mesmo do capturar-receita)
 node scripts/capturar-favorito.mjs             # estrela na receita e na lista (antes: o mesmo do capturar-receita)
 node scripts/conferir-tela-ligada.mjs          # trava da tela na receita (antes: o mesmo do capturar-receita)
+node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -103,6 +104,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Apagar receita: tela de confirmação e lixeira "Apagadas recentemente" por 30 dias (P47). Porções e tempo em texto livre, até 40 caracteres (P48).
 - O plano detalha a parte técnica de cada fase num passo próprio, logo antes de começar.
 - "Xícara" e "colher" viram ícones coloridos só na lista de ingredientes (`lib/medidas.ts` e `IconeMedida.vue`); o texto salvo não muda.
+- Foto da receita: botões "Tirar foto" (`capture`, abre a câmera) e "Galeria" (`EscolhaDeFoto.vue`); apagar a foto se chama sempre "Remover foto". Porções e tempo têm ícones nas cores do app (`IconeRendimento.vue`, opção 1 de `docs/prototipos/porcoes-tempo.png`).
 - Receita sem foto (opção A, `docs/prototipos/sem-foto.png`): rosquinha branca sobre a cor do tipo principal; sem tipo, o azul do ícone (`CapaSemFoto.vue`, usada na lista e na tela da receita).
 
 ## Problemas conhecidos
@@ -125,7 +127,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-13
 - Item: C-37 🙋 Publicar e criar 3 receitas no celular
-- Situação: passos 1 a 36 feitos e publicados na produção (`ab63e6a`, 239 testes, mais 6 do TypeScript); falta o teste no celular.
-- Próximo passo: o Sergio testa no celular (passo 37); depois, README, CLAUDE.md e checklist.
+- Situação: passos 1 a 36 publicados; C-110 a C-112 (ajustes do teste no celular) feitos e ainda não publicados.
+- Próximo passo: publicar, o Sergio testar a câmera e o restante do passo 37; depois, README e checklist.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

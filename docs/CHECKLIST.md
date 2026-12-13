@@ -8,9 +8,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fase 4 – Receitas feitas à mão
 - [ ] C-37 🙋 Publicar e criar 3 receitas no celular (publicado em 2026-12-13; tela sempre ligada conferida no celular)
-- [ ] C-110 Foto da receita: botão que abre a câmera na hora, além da galeria
-- [ ] C-111 Ícones antes das porções e do tempo na tela da receita (opções em `docs/prototipos/porcoes-tempo.png`)
-- [ ] C-112 "Tirar foto" vira "Remover foto"
 
 ### Fase 5 – Lista, busca e filtros
 - [ ] C-38 Detalhar a fase
@@ -128,3 +125,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-34a Lixeira (apagadas recentemente) – 2026-12-13, `5f05127`
 - [x] C-35 Favoritar – 2026-12-13, `5e97635`
 - [x] C-36 Tela sempre ligada – 2026-12-13, `b7df7ee`
+- [x] C-110 Foto da receita: "Tirar foto" (câmera) e "Galeria" – 2026-12-13, `c5642c1`
+- [x] C-111 Ícones antes das porções e do tempo – 2026-12-13, `765f55d`
+- [x] C-112 "Tirar foto" vira "Remover foto" – 2026-12-13, `c5642c1`
