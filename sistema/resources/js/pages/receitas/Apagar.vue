@@ -1,15 +1,18 @@
 <script setup lang="ts">
-// Confirmação antes de apagar a receita (passo 34, P47). Sem a barra "Bom Bocado".
+// Confirmação antes de apagar a receita (passo 34, P47) e antes de apagar de vez, a partir
+// da lixeira (34a). Sem a barra "Bom Bocado".
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
 
 const props = defineProps<{
     receita: { id: number; titulo: string; miniatura: string | null; tipo: string | null };
+    deVez?: boolean;
 }>();
 
 const form = useForm({});
-const apagar = () => form.delete(route('receitas.destroy', props.receita.id));
+const apagar = () => form.delete(route(props.deVez ? 'receitas.de-vez' : 'receitas.destroy', props.receita.id));
+const cancelar = props.deVez ? route('conta.apagadas') : route('receitas.show', props.receita.id);
 </script>
 
 <template>
@@ -24,7 +27,7 @@ const apagar = () => form.delete(route('receitas.destroy', props.receita.id));
 
                 <h1 class="mt-8 font-titulo text-[22px] tracking-tight">Apagar esta receita?</h1>
                 <p class="mt-2 max-w-[300px] text-[15px] leading-snug text-bb-texto-suave">
-                    Ela fica em Apagadas recentemente por 30 dias, e você pode restaurá-la nesse tempo.
+                    {{ deVez ? 'Não tem volta.' : 'Ela fica em Apagadas recentemente por 30 dias, e você pode restaurá-la nesse tempo.' }}
                 </p>
             </div>
 
@@ -36,9 +39,9 @@ const apagar = () => form.delete(route('receitas.destroy', props.receita.id));
                     @click="apagar"
                 >
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    Apagar receita
+                    {{ deVez ? 'Apagar de vez' : 'Apagar receita' }}
                 </button>
-                <Link :href="route('receitas.show', receita.id)" class="flex h-12 w-full items-center justify-center rounded-xl bg-bb-campo text-base font-bold">
+                <Link :href="cancelar" class="flex h-12 w-full items-center justify-center rounded-xl bg-bb-campo text-base font-bold">
                     Cancelar
                 </Link>
             </div>

@@ -72,12 +72,16 @@ class ReceitaPolicy
      * Lixeira (passo 34a): quem podia apagar. Não exige participar do livro ainda:
      * o autor que saiu recupera a receita no livro pessoal dele.
      */
-    public function restaurar(User $usuario, Receita $receita): bool
+    public function restaurar(User $usuario, Receita $receita): Response
     {
-        return $receita->trashed() && $this->responde($usuario, $receita);
+        if ($receita->trashed() && $this->responde($usuario, $receita)) {
+            return Response::allow();
+        }
+
+        return $receita->livro->temMembro($usuario) ? Response::denyWithStatus(403) : Response::denyAsNotFound();
     }
 
-    public function apagarDeVez(User $usuario, Receita $receita): bool
+    public function apagarDeVez(User $usuario, Receita $receita): Response
     {
         return $this->restaurar($usuario, $receita);
     }

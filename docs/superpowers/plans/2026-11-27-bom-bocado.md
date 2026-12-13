@@ -669,9 +669,9 @@ Decisões minhas, aceitas no mesmo passo:
 - `Receita` usa `Prunable`: `prunable()` = apagadas há mais de 30 dias; `pruning()` apaga as fotos. No `routes/console.php`: `Schedule::command('model:prune')->daily()`. O contêiner `agendador` da produção já roda o `schedule:work`.
 - Teste: `tests/Feature/Receitas/LixeiraTest.php`.
 
-- [ ] Testes: a lista mostra só o que a pessoa pode restaurar; o "Desfazer" restaura; restaurar devolve a receita à lista, no mesmo livro; quem saiu do livro recupera a receita no livro pessoal; "Apagar de vez" tira do banco e do disco; estranho recebe 404 ou 403; o `model:prune` apaga a de 31 dias (com as fotos) e deixa a de 29 dias (`$this->travel`).
-- [ ] Captura da tela "Apagadas recentemente" com 2 receitas.
-- [ ] Commit: `Lixeira de receitas por 30 dias (passo 34a)`.
+- [x] Testes: a lista mostra só o que a pessoa pode restaurar; o "Desfazer" restaura; restaurar devolve a receita à lista, no mesmo livro; quem saiu do livro recupera a receita no livro pessoal; "Apagar de vez" tira do banco e do disco; estranho recebe 404 ou 403; o `model:prune` apaga a de 31 dias (com as fotos) e deixa a de 29 dias (`$this->travel`).
+- [x] Captura da tela "Apagadas recentemente" com 2 receitas.
+- [x] Commit: `Lixeira de receitas por 30 dias (passo 34a)`.
 
 ### Passo 35: favoritar
 

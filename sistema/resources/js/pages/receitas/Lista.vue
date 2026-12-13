@@ -13,6 +13,7 @@ const props = defineProps<{
     receitas: ItemDaLista[];
     proxima: number | null;
     status?: string | null;
+    desfazer?: number | null;
 }>();
 
 const carregando = ref(false);
@@ -28,13 +29,22 @@ function verMais() {
     });
 }
 
+// Restaura a receita que acabou de ser apagada.
+function desfazerApagar(id: number) {
+    router.post(route('receitas.restaurar', id));
+}
 </script>
 
 <template>
     <Head title="Suas receitas" />
 
     <AppLayout>
-        <p v-if="status" role="status" class="mx-[18px] mt-2 rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">{{ status }}</p>
+        <div v-if="status" role="status" class="mx-[18px] mt-2 flex items-center gap-3 rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">
+            <span class="flex-1">{{ status }}</span>
+            <button v-if="desfazer" type="button" class="-my-3 -mr-2 h-11 px-2 font-bold underline underline-offset-4" @click="desfazerApagar(desfazer)">
+                Desfazer
+            </button>
+        </div>
 
         <div v-if="receitas.length === 0" class="flex flex-col items-center px-8 pt-[18vh] text-center">
             <LogoBomBocado class="mb-5 h-[72px] w-[72px] opacity-90" />

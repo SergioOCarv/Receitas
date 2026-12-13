@@ -58,6 +58,7 @@ node scripts/capturar-convite.mjs              # fluxo do convite (antes: convit
 node scripts/capturar-nova-receita.mjs         # fluxo de criar receita (antes: usuario-teste.php criar)
 node scripts/capturar-receita.mjs              # tela da receita (antes: usuario-teste.php e receitas-de-teste.php criar)
 node scripts/capturar-editar-apagar.mjs       # editar e apagar (antes: o mesmo do capturar-receita)
+node scripts/capturar-lixeira.mjs              # desfazer, restaurar e apagar de vez (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -78,6 +79,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Tipos de receita: lista única em `App\Support\Tipos`, comparada com `resources/js/lib/tipos.ts` pelo `TiposTest`.
 - Foto (perfil e receita): conferências e limites num lugar só, `App\Support\LeitorDeImagem` (tamanho, quadros, pontos somados e teto do ImageMagick). Não contornar.
 - Receitas: `App\Acoes\SalvarReceita` e `SalvarFotoReceita` (`preparar` antes de gravar qualquer coisa); permissões em `ReceitaPolicy` e `LivroPolicy` (404 para quem não participa do livro, 403 para quem participa sem poder); nas rotas de editar e apagar a permissão vai na rota (`->can`), antes da validação.
+- Lixeira: `LixeiraController`; a limpeza é o `model:prune` diário (`Receita::prunable`, fotos saem no `pruning`), agendado em `routes/console.php`; "Apagar de vez" usa o mesmo `prune()`.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
 
@@ -103,6 +105,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Problemas conhecidos
 
+- Inertia 2.0.3: `reset` numa visita a transforma em recarga parcial, e as props de aviso (`status`) não vêm. A lista (`Inertia::merge`) só é emendada em recarga parcial, então um `router.post` comum já a traz inteira.
 - As cores `--bb-*` são hexadecimais: `bg-bb-fundo/85` (opacidade do Tailwind) não gera nada. Usar `bg-[color-mix(in_srgb,var(--bb-fundo)_85%,transparent)]`.
 - Sem `npm run build`, as telas dão erro 500 (falta o manifest do Vite).
 - O `sistema/phpunit.xml` fixa `APP_URL=http://localhost` e `ASSET_URL` vazio: com o `/receitas` do `.env`, todas as rotas dos testes dão 404.
@@ -119,8 +122,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-13
-- Item: C-34a Lixeira, "Apagadas recentemente"
-- Situação: passos 1 a 34 feitos (221 testes, mais 6 do TypeScript); 29 a 34 ainda não publicados na produção.
-- Próximo passo: ler "Passo 34a" no plano.
+- Item: C-35 Favoritar
+- Situação: passos 1 a 34a feitos (234 testes, mais 6 do TypeScript); 29 a 34a ainda não publicados na produção.
+- Próximo passo: ler "Passo 35" no plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

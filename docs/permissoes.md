@@ -21,8 +21,8 @@ Nos exemplos, a **Ana** é dona do "Livro da família", a **Bia** é membro dele
 
 | Ação | Quem pode | Quem não pode | Teste |
 |---|---|---|---|
-| Restaurar | Quem responde pela receita, mesmo que tenha saído do livro (nesse caso ela volta para o livro pessoal dele) | Os outros | `quem_apagou_restaura...`, `autor_que_saiu_do_livro_ainda_restaura...` |
-| Apagar de vez | Quem responde pela receita | Os outros | `quem_apagou_restaura...` |
+| Restaurar | Quem responde pela receita, mesmo que tenha saído do livro (nesse caso ela volta para o livro pessoal dele) | Os outros (403 para quem participa do livro, 404 para quem não participa; `LixeiraTest`) | `quem_apagou_restaura...`, `autor_que_saiu_do_livro_ainda_restaura...` |
+| Apagar de vez | Quem responde pela receita | Os outros (como em "Restaurar") | `quem_apagou_restaura...` |
 | Ver ou editar uma receita da lixeira | Ninguém: antes, é preciso restaurar | | `receita_na_lixeira...`, `receita_fora_da_lixeira...` |
 
 ## Livros

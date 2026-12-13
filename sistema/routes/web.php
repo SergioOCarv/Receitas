@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LixeiraController;
 use App\Http\Controllers\ReceitaController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -24,6 +25,13 @@ Route::middleware('auth')->group(function () {
         Route::put('/', 'update')->can('editar', 'receita')->name('receitas.update');
         Route::get('apagar', 'confirmarApagar')->can('apagar', 'receita')->name('receitas.confirmar-apagar');
         Route::delete('/', 'destroy')->can('apagar', 'receita')->name('receitas.destroy');
+    });
+
+    // Lixeira: as rotas enxergam a receita apagada (withTrashed).
+    Route::controller(LixeiraController::class)->prefix('receitas/{receita}')->whereNumber('receita')->group(function () {
+        Route::post('restaurar', 'restaurar')->withTrashed()->can('restaurar', 'receita')->name('receitas.restaurar');
+        Route::get('de-vez', 'confirmarDeVez')->withTrashed()->can('apagarDeVez', 'receita')->name('receitas.confirmar-de-vez');
+        Route::delete('de-vez', 'apagarDeVez')->withTrashed()->can('apagarDeVez', 'receita')->name('receitas.de-vez');
     });
 });
 

@@ -2,7 +2,12 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Tira de vez as receitas com mais de 30 dias na lixeira (P47). Na produção, o contêiner
+// `agendador` roda o `schedule:work`.
+Schedule::command('model:prune')->daily();

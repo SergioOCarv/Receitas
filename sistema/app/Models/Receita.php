@@ -2,21 +2,27 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Receita de um livro. Apagar (delete) só manda para a lixeira, preenchendo `apagada_em`
  * (P47); o forceDelete tira de vez, e o banco leva junto ingredientes, passos, tipos e favoritos.
+ * Depois de 30 dias na lixeira, o `model:prune` diário a tira de vez, com as fotos.
  */
 class Receita extends Model
 {
     /** @use HasFactory<\Database\Factories\ReceitaFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, Prunable, SoftDeletes;
+
+    public const DIAS_NA_LIXEIRA = 30;
 
     public const PRONTA = 'pronta';
 
@@ -62,6 +68,26 @@ class Receita extends Model
     public function favoritadaPor(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'favoritos');
+    }
+
+    /** Quantos dias faltam para sumir da lixeira (o último dia conta como 1). */
+    public function diasNaLixeira(): int
+    {
+        $fim = $this->apagada_em->addDays(self::DIAS_NA_LIXEIRA);
+
+        return max(1, (int) ceil(now()->diffInDays($fim)));
+    }
+
+    /** O que o `model:prune` apaga. O Laravel inclui as da lixeira e usa forceDelete. */
+    public function prunable(): Builder
+    {
+        return static::onlyTrashed()->where('apagada_em', '<=', now()->subDays(self::DIAS_NA_LIXEIRA));
+    }
+
+    /** Antes de sair do banco (limpeza diária e "Apagar de vez"): as fotos saem do disco. */
+    protected function pruning(): void
+    {
+        Storage::disk('public')->delete(array_filter([$this->foto, $this->foto_miniatura]));
     }
 
     /** O primeiro tipo escolhido: dá a cor da receita. */

@@ -4,7 +4,7 @@ import BolinhaUsuario from '@/components/BolinhaUsuario.vue';
 import InputError from '@/components/InputError.vue';
 import type { SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { Camera, ChevronLeft,ChevronRight, KeyRound, LoaderCircle, LogOut, ShieldCheck } from 'lucide-vue-next';
+import { Camera, ChevronLeft,ChevronRight, KeyRound, LoaderCircle, LogOut, ShieldCheck, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 defineProps<{
@@ -131,6 +131,11 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
                 <Link :href="route('conta.senha')" :class="item">
                     <KeyRound class="h-5 w-5" />
                     <span class="flex-1">Mudar a senha</span>
+                    <ChevronRight class="h-5 w-5 text-bb-texto-suave" />
+                </Link>
+                <Link :href="route('conta.apagadas')" :class="item">
+                    <Trash2 class="h-5 w-5" />
+                    <span class="flex-1">Apagadas recentemente</span>
                     <ChevronRight class="h-5 w-5 text-bb-texto-suave" />
                 </Link>
                 <button type="button" :disabled="saindo" @click="sair" :class="[item, 'disabled:opacity-60']">

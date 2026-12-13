@@ -40,6 +40,8 @@ class ReceitaController extends Controller
             'receitas' => Inertia::merge(fn () => $pagina->getCollection()->map($this->itemDaLista(...))->all()),
             'proxima' => $pagina->hasMorePages() ? $pagina->currentPage() + 1 : null,
             'status' => $request->session()->get('status'),
+            // Logo depois de apagar, o aviso oferece "Desfazer".
+            'desfazer' => $request->session()->get('desfazer'),
         ]);
     }
 
@@ -166,7 +168,7 @@ class ReceitaController extends Controller
     {
         $receita->delete();
 
-        return to_route('receitas.index')->with('status', 'Receita apagada');
+        return to_route('receitas.index')->with(['status' => 'Receita apagada', 'desfazer' => $receita->id]);
     }
 
     /** "Salvar rascunho" ou "Salvar como receita". O motivo do rascunho some quando ele vira receita. */
