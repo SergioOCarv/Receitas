@@ -5,6 +5,7 @@
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import IconeMedida from '@/components/receitas/IconeMedida.vue';
+import IconeRendimento from '@/components/receitas/IconeRendimento.vue';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useTelaLigada } from '@/composables/useTelaLigada';
 import { separarMedidas } from '@/lib/medidas';
@@ -51,7 +52,10 @@ function alternarFavorita() {
 const ingredientes = computed(() => props.receita.ingredientes.map(separarMedidas));
 const principal = computed(() => props.receita.tipos[0]?.slug);
 const corDoPasso = computed(() => (principal.value ? corDoTipo(principal.value) : 'var(--bb-azul)'));
-const rendimento = computed(() => [props.receita.porcoes, props.receita.tempo].filter(Boolean).join(' · '));
+// Porções e tempo, cada um com o seu ícone; o que estiver vazio não aparece.
+const rendimento = computed(() =>
+    (['porcoes', 'tempo'] as const).flatMap((nome) => (props.receita[nome] ? [{ nome, texto: props.receita[nome] }] : [])),
+);
 
 // bg-bb-fundo/85 não funciona com as cores em hexadecimal: a mistura é feita no CSS.
 const botaoDoTopo = 'grid h-11 w-11 flex-none place-items-center rounded-full';
@@ -115,7 +119,13 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                         Rascunho
                     </span>
                     <EtiquetaTipo v-for="tipo in receita.tipos" :key="tipo.slug" :slug="tipo.slug" :nome="tipo.nome" />
-                    <span v-if="rendimento" class="text-[12.5px] font-bold text-bb-texto-suave">{{ rendimento }}</span>
+                </div>
+
+                <div v-if="rendimento.length" class="mt-2.5 flex flex-wrap gap-x-[18px] gap-y-1.5 text-[14px] font-bold text-bb-texto-suave">
+                    <span v-for="item in rendimento" :key="item.nome" class="flex min-w-0 items-center gap-1.5">
+                        <IconeRendimento :nome="item.nome" />
+                        <span class="min-w-0 break-words">{{ item.texto }}</span>
+                    </span>
                 </div>
 
                 <p class="mt-2 text-[13px] text-bb-texto-suave">{{ receita.livro }} · {{ receita.autor ?? 'autor removido' }}</p>
