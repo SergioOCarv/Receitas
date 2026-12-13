@@ -82,7 +82,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Para a Fase 7 (resultado da Fase 0)
 
-- A decidir: salvar um rascunho pelo formulário de edição ainda o deixa como rascunho (o design diz só que ele é completado nesse formulário).
+- O formulário de receita já tem "Salvar rascunho" e "Salvar como receita"; o segundo tira do rascunho e apaga o `motivo_rascunho`.
 - Instagram só se lê com navegador sem tela; Short do YouTube só com `yt-dlp` (`pesquisa/relatorio-leitura.md`).
 - Haiku 5.5 (`claude-haiku-5-5`) com saída estruturada extraiu 9/9 receitas, cerca de US$ 0,0009 cada (`pesquisa/relatorio-ia.md`); no app, usar o SDK oficial PHP.
 - Chave da API no `.env` da raiz e no de produção (nome `bom-bocado`): **vence em 01/07/2027** (aviso 30 dias antes previsto no C-63).
@@ -118,7 +118,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-13
 - Item: C-34a Lixeira, "Apagadas recentemente"
-- Situação: passos 1 a 34 feitos (219 testes); 29 a 34 ainda não publicados na produção.
+- Situação: passos 1 a 34 feitos (221 testes); 29 a 34 ainda não publicados na produção.
 - Próximo passo: ler "Passo 34a" no plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

@@ -119,6 +119,18 @@ class EditarReceitaTest extends TestCase
         $this->assertSame(Receita::PRONTA, $receita->situacao);
     }
 
+    public function test_salvar_como_receita_tira_do_rascunho_e_salvar_rascunho_volta(): void
+    {
+        $this->receita->forceFill(['situacao' => Receita::RASCUNHO, 'motivo_rascunho' => 'Não consegui ler o link.'])->save();
+
+        $this->salvar($this->ana, ['titulo' => 'Bolo', 'rascunho' => false])->assertSessionHas('status', 'Alterações salvas.');
+        $this->assertSame(Receita::PRONTA, $this->receita->refresh()->situacao);
+        $this->assertNull($this->receita->motivo_rascunho);
+
+        $this->salvar($this->ana, ['titulo' => 'Bolo', 'rascunho' => true])->assertSessionHas('status', 'Rascunho salvo.');
+        $this->assertSame(Receita::RASCUNHO, $this->receita->refresh()->situacao);
+    }
+
     public function test_quem_nao_e_o_autor_recebe_403(): void
     {
         $this->actingAs($this->beto)->get(route('receitas.edit', $this->receita))->assertForbidden();

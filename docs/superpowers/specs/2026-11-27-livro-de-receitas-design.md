@@ -113,7 +113,7 @@ A IA escolhe um ou mais, e o usuário pode trocar ao editar.
 ### 5.9 Editar e criar à mão
 O mesmo formulário serve para criar e editar: título, foto (câmera ou galeria), porções, tempo, tipos, ingredientes (um por linha), passos (um por linha) e link de origem. Para completar um rascunho, abre-se esse mesmo formulário.
 - Porções e tempo são texto curto livre, até 40 caracteres ("4 porções", "40 min", "1 noite na geladeira") (P48, 2026-12-11).
-- Só o título é obrigatório. Receita criada à mão nunca é rascunho **(decisão minha, 2026-12-11)**.
+- Só o título é obrigatório. O formulário tem dois botões, **Salvar rascunho** e **Salvar como receita**, na receita nova e na edição (pedido do Sergio, 2026-12-13).
 - **Apagar** mostra antes uma tela de confirmação. A receita apagada vai para **"Apagadas recentemente"** (nas opções do usuário), onde pode ser restaurada por 30 dias. Depois disso, o app a apaga de vez, com a foto (P47, 2026-12-11).
 
 ### 5.10 Compartilhar como imagem

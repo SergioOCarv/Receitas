@@ -31,6 +31,7 @@ class ReceitaRequest extends FormRequest
             'link_origem' => ['nullable', 'string', 'max:2048', 'url:http,https'],
             'foto' => ['nullable', ...LeitorDeImagem::regras()],
             'tirar_foto' => ['nullable', 'boolean'],
+            'rascunho' => ['nullable', 'boolean'],
         ];
     }
 

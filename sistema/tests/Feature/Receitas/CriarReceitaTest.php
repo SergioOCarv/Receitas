@@ -107,6 +107,17 @@ class CriarReceitaTest extends TestCase
         $this->assertSame('https://www.exemplo.com/bolo', $receita->link_origem);
     }
 
+    public function test_salvar_rascunho_ou_como_receita(): void
+    {
+        $this->enviar(['titulo' => 'Pela metade', 'rascunho' => true])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Rascunho salvo.');
+        $this->assertSame(Receita::RASCUNHO, $this->ultima()->situacao);
+
+        $this->enviar(['titulo' => 'Inteira', 'rascunho' => false])->assertSessionHas('status', 'Receita criada.');
+        $this->assertSame(Receita::PRONTA, $this->ultima()->situacao);
+    }
+
     public function test_campos_obrigatorios_e_tamanhos(): void
     {
         $this->enviar(['titulo' => ''])->assertSessionHasErrors(['titulo' => 'Informe o título.']);

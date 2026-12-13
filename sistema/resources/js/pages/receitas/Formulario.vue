@@ -16,6 +16,7 @@ const form = useForm({
     titulo: props.receita?.titulo ?? '',
     foto: null as File | null,
     tirar_foto: false,
+    rascunho: false,
     porcoes: props.receita?.porcoes ?? '',
     tempo: props.receita?.tempo ?? '',
     tipos: [...(props.receita?.tipos ?? [])],
@@ -69,10 +70,19 @@ function alternarTipo(slug: string) {
     form.clearErrors(...(Object.keys(form.errors).filter((campo) => campo.startsWith('tipos')) as never[]));
 }
 
+const formulario = ref<HTMLFormElement | null>(null);
+
+// O botão de rascunho não é de envio (senão o Enter o acionaria): confere o título aqui.
+function salvarRascunho() {
+    if (formulario.value?.reportValidity()) salvar(true);
+}
+
 const erroDosTipos = computed(() => Object.entries(form.errors).find(([campo]) => campo.startsWith('tipos'))?.[1]);
 
 // Na edição vai como POST com _method=put: o PHP não lê arquivo num PUT de verdade.
-function salvar() {
+// Enviar pelo teclado vale como "Salvar como receita".
+function salvar(comoRascunho = false) {
+    form.rascunho = comoRascunho;
     const receita = props.receita;
 
     form.transform((dados) => (receita ? { ...dados, _method: 'put' } : dados)).post(
@@ -84,6 +94,7 @@ function salvar() {
 const campo =
     'block w-full rounded-xl bg-bb-campo px-4 text-base text-bb-texto outline-none placeholder:text-bb-texto-suave focus:ring-2 focus:ring-bb-laranja';
 const rotulo = 'text-sm font-bold';
+const botaoDeSalvar = 'flex h-10 items-center justify-center gap-1.5 rounded-xl text-[14px] font-bold disabled:opacity-60';
 const botaoDaFoto = 'flex h-11 items-center justify-center gap-2 rounded-xl bg-bb-campo text-[14px] font-bold';
 </script>
 
@@ -99,7 +110,7 @@ const botaoDaFoto = 'flex h-11 items-center justify-center gap-2 rounded-xl bg-b
                 <h1 class="font-titulo text-[22px] tracking-tight">{{ titulo }}</h1>
             </header>
 
-            <form id="formulario-receita" @submit.prevent="salvar" @input="limparErro" class="mt-2 flex flex-col gap-5">
+            <form id="formulario-receita" ref="formulario" @submit.prevent="salvar(false)" @input="limparErro" class="mt-2 flex flex-col gap-5">
                 <div class="grid gap-2">
                     <label for="titulo" :class="rotulo">Título</label>
                     <input id="titulo" v-model="form.titulo" required maxlength="120" placeholder="Ex.: Bolo de cenoura" :class="[campo, 'h-12']" />
@@ -236,15 +247,16 @@ const botaoDaFoto = 'flex h-11 items-center justify-center gap-2 rounded-xl bg-b
                 <div v-if="form.progress" class="mb-2 h-1.5 overflow-hidden rounded-full bg-bb-campo">
                     <div class="h-full bg-bb-laranja transition-all" :style="{ width: `${form.progress.percentage ?? 0}%` }" />
                 </div>
-                <button
-                    type="submit"
-                    form="formulario-receita"
-                    class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-bb-botao text-base font-bold text-bb-botao-texto disabled:opacity-60"
-                    :disabled="form.processing"
-                >
-                    <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    Salvar
-                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" :class="botaoDeSalvar" class="bg-bb-campo" :disabled="form.processing" @click="salvarRascunho">
+                        <LoaderCircle v-if="form.processing && form.rascunho" class="h-4 w-4 animate-spin" />
+                        Salvar rascunho
+                    </button>
+                    <button type="submit" form="formulario-receita" :class="botaoDeSalvar" class="bg-bb-botao text-bb-botao-texto" :disabled="form.processing">
+                        <LoaderCircle v-if="form.processing && !form.rascunho" class="h-4 w-4 animate-spin" />
+                        Salvar como receita
+                    </button>
+                </div>
             </div>
         </div>
     </div>

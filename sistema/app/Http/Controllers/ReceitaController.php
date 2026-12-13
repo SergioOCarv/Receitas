@@ -62,14 +62,15 @@ class ReceitaController extends Controller
         $foto = $request->hasFile('foto') ? $salvarFoto->preparar($request->file('foto')) : null;
 
         $receita = new Receita;
-        $receita->forceFill(['livro_id' => $livro->id, 'autor_id' => $usuario->id, 'situacao' => Receita::PRONTA]);
+        $receita->forceFill(['livro_id' => $livro->id, 'autor_id' => $usuario->id]);
+        $this->definirSituacao($receita, $request->boolean('rascunho'));
         $salvar->executar($receita, $request->validated());
 
         if ($foto) {
             $salvarFoto->gravar($receita, $foto);
         }
 
-        return to_route('receitas.show', $receita)->with('status', 'Receita criada.');
+        return to_route('receitas.show', $receita)->with('status', $request->boolean('rascunho') ? 'Rascunho salvo.' : 'Receita criada.');
     }
 
     /** A tela da receita (passo 33). Apagada ou de livro alheio: 404. */
@@ -132,6 +133,10 @@ class ReceitaController extends Controller
     {
         $foto = $request->hasFile('foto') ? $salvarFoto->preparar($request->file('foto')) : null;
 
+        // Sem o campo, a situação fica como está.
+        if ($request->has('rascunho')) {
+            $this->definirSituacao($receita, $request->boolean('rascunho'));
+        }
         $salvar->executar($receita, $request->validated());
 
         if ($foto) {
@@ -140,7 +145,7 @@ class ReceitaController extends Controller
             $salvarFoto->tirar($receita);
         }
 
-        return to_route('receitas.show', $receita)->with('status', 'Alterações salvas.');
+        return to_route('receitas.show', $receita)->with('status', $request->boolean('rascunho') ? 'Rascunho salvo.' : 'Alterações salvas.');
     }
 
     /** Tela "Apagar esta receita?" (P47). */
@@ -162,6 +167,14 @@ class ReceitaController extends Controller
         $receita->delete();
 
         return to_route('receitas.index')->with('status', 'Receita apagada');
+    }
+
+    /** "Salvar rascunho" ou "Salvar como receita". O motivo do rascunho some quando ele vira receita. */
+    private function definirSituacao(Receita $receita, bool $rascunho): void
+    {
+        $receita->forceFill($rascunho
+            ? ['situacao' => Receita::RASCUNHO]
+            : ['situacao' => Receita::PRONTA, 'motivo_rascunho' => null]);
     }
 
     /** O livro padrão, se a pessoa ainda participa dele; senão, o livro pessoal. */

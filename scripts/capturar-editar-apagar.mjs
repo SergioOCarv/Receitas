@@ -45,7 +45,7 @@ async function capturas(tema, titulo, mexerNaFoto) {
   if (mexerNaFoto) {
     // Tirar e salvar; depois pôr outra e salvar.
     await pagina.getByRole('button', { name: 'Tirar a foto' }).click();
-    await ir(() => pagina.getByRole('button', { name: 'Salvar' }).click(), daReceita);
+    await ir(() => pagina.getByRole('button', { name: 'Salvar como receita' }).click(), daReceita);
     await pagina.getByText('Alterações salvas.').waitFor();
     if (await pagina.locator('article img').count()) throw new Error('A foto continuou depois de "Tirar a foto".');
 
@@ -53,7 +53,7 @@ async function capturas(tema, titulo, mexerNaFoto) {
     await ir(() => pagina.getByRole('menuitem', { name: 'Editar' }).click(), /\/editar$/);
     await pagina.locator('input[type="file"]').setInputFiles(resolve('docs/capturas/amostra-foto.jpg'));
   }
-  await ir(() => pagina.getByRole('button', { name: 'Salvar' }).click(), daReceita);
+  await ir(() => pagina.getByRole('button', { name: 'Salvar como receita' }).click(), daReceita);
   await pagina.getByText('Alterações salvas.').waitFor();
   if (mexerNaFoto) await pagina.locator('article img').waitFor();
 
