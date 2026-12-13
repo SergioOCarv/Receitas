@@ -55,6 +55,13 @@ try {
     await pagina.waitForLoadState('networkidle');
     conferir(await campo.inputValue() === 'acucar' && await linhas.count() === 1, `${nome}: o "voltar" do celular mantém a busca`);
 
+    await linhas.first().click();
+    await pagina.waitForURL(/\/receitas\/\d+$/);
+    await pagina.getByLabel('Voltar para as receitas').click();
+    await campo.waitFor();
+    await pagina.waitForLoadState('networkidle');
+    conferir(await campo.inputValue() === 'acucar' && await linhas.count() === 1, `${nome}: a seta de voltar da receita mantém a busca`);
+
     await campo.fill('');
     await pagina.waitForURL((u) => !u.searchParams.has('busca'));
     await pagina.waitForLoadState('networkidle');

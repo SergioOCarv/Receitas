@@ -46,3 +46,10 @@ export interface ItemDaLista {
     miniatura: string | null;
     tipos: TipoDaReceita[];
 }
+
+/** O que os chips da lista marcam (passo 40). `tipo` vazio é nenhum. */
+export interface FiltrosDeChip {
+    tipo: string;
+    favoritas: boolean;
+    rascunhos: boolean;
+}

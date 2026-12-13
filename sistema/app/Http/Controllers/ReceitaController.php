@@ -10,6 +10,7 @@ use App\Models\Livro;
 use App\Models\Receita;
 use App\Models\Tipo;
 use App\Models\User;
+use App\Support\Tipos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,20 +28,36 @@ class ReceitaController extends Controller
      */
     public function index(Request $request, ListaDeReceitas $lista): Response
     {
-        // A busca vai no endereço (passo 39): voltar da receita mantém o que estava na tela.
-        $filtros = $request->validate(['busca' => ['nullable', 'string', 'max:100']]);
-        $busca = $filtros['busca'] ?? '';
-
-        $pagina = $lista->para($request->user(), ['busca' => $busca])->paginate(self::POR_PAGINA);
+        $filtros = $this->filtrosDaLista($request);
+        $pagina = $lista->para($request->user(), $filtros)->paginate(self::POR_PAGINA);
 
         return Inertia::render('receitas/Lista', [
             'receitas' => Inertia::merge(fn () => $pagina->getCollection()->map($this->itemDaLista(...))->all()),
             'proxima' => $pagina->hasMorePages() ? $pagina->currentPage() + 1 : null,
-            'filtros' => ['busca' => $busca],
+            'filtros' => $filtros,
+            'chips' => $lista->chips($request->user()),
             'status' => $request->session()->get('status'),
             // Logo depois de apagar, o aviso oferece "Desfazer".
             'desfazer' => $request->session()->get('desfazer'),
         ]);
+    }
+
+    /**
+     * Busca e filtros vêm no endereço (passos 39 e 40). Filtro que não existe é ignorado.
+     *
+     * @return array{busca: string, tipo: string, favoritas: bool, rascunhos: bool}
+     */
+    private function filtrosDaLista(Request $request): array
+    {
+        $validados = $request->validate(['busca' => ['nullable', 'string', 'max:100']]);
+        $tipo = $request->query('tipo');
+
+        return [
+            'busca' => $validados['busca'] ?? '',
+            'tipo' => is_string($tipo) && isset(Tipos::TODOS[$tipo]) ? $tipo : '',
+            'favoritas' => $request->boolean('favoritas'),
+            'rascunhos' => $request->boolean('rascunhos'),
+        ];
     }
 
     /** Formulário de receita nova (passo 32). O mesmo formulário edita (passo 34). */

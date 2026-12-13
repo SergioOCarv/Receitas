@@ -6,6 +6,7 @@ import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import IconeMedida from '@/components/receitas/IconeMedida.vue';
 import IconeRendimento from '@/components/receitas/IconeRendimento.vue';
+import { enderecoDaLista } from '@/lib/enderecoDaLista';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useTelaLigada } from '@/composables/useTelaLigada';
 import { separarMedidas } from '@/lib/medidas';
@@ -75,7 +76,7 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
 
             <!-- z-10: sem ele o bloco do texto, que começa no topo, cobre os botões. -->
             <nav class="absolute inset-x-3 top-3 z-10 flex gap-2">
-                <Link :href="route('receitas.index')" :class="[botaoDoTopo, fundoDoBotao]" aria-label="Voltar para as receitas">
+                <Link :href="enderecoDaLista ?? route('receitas.index')" :class="[botaoDoTopo, fundoDoBotao]" aria-label="Voltar para as receitas">
                     <ArrowLeft class="h-5 w-5" />
                 </Link>
                 <button

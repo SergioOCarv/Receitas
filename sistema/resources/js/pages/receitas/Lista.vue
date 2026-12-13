@@ -1,19 +1,23 @@
 <script setup lang="ts">
 // Tela inicial: as receitas dos livros da pessoa, a mais recente primeiro (passo 31), com
-// busca por nome e ingrediente (passo 39). Filtros e seletor de livro vêm nos passos 40 e 41.
+// busca por nome e ingrediente (passo 39) e filtros em chips (passo 40). O seletor de livro vem
+// no passo 41.
 import LogoBomBocado from '@/components/LogoBomBocado.vue';
 import BotaoNovaReceita from '@/components/receitas/BotaoNovaReceita.vue';
 import CampoDeBusca from '@/components/receitas/CampoDeBusca.vue';
+import ChipsDeFiltro from '@/components/receitas/ChipsDeFiltro.vue';
 import LinhaReceita from '@/components/receitas/LinhaReceita.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type { ItemDaLista } from '@/types/receitas';
-import { Head, router } from '@inertiajs/vue3';
+import { enderecoDaLista } from '@/lib/enderecoDaLista';
+import type { FiltrosDeChip, ItemDaLista, TipoDaReceita } from '@/types/receitas';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 const props = defineProps<{
     receitas: ItemDaLista[];
     proxima: number | null;
-    filtros: { busca: string };
+    filtros: FiltrosDeChip & { busca: string };
+    chips: { tipos: TipoDaReceita[]; rascunhos: boolean };
     status?: string | null;
     desfazer?: number | null;
 }>();
@@ -31,18 +35,32 @@ function verMais() {
     });
 }
 
-// A busca roda sozinha, 300 ms depois da última letra, e vai no endereço: voltar da receita
-// traz a lista como estava.
+// A busca roda sozinha, 300 ms depois da última letra. Busca e filtros vão no endereço:
+// voltar da receita traz a lista como estava.
 const busca = ref(props.filtros.busca);
+const chips = ref<FiltrosDeChip>(soOsChips(props.filtros));
 let enviada = props.filtros.busca;
 let espera: ReturnType<typeof setTimeout> | undefined;
 
+function soOsChips({ tipo, favoritas, rascunhos }: FiltrosDeChip): FiltrosDeChip {
+    return { tipo, favoritas, rascunhos };
+}
+
+// Uma visita comum (não parcial), que traz a lista inteira; só o "Ver mais" emenda.
+function filtrar() {
+    clearTimeout(espera);
+    enviada = busca.value.trim();
+    const { tipo, favoritas, rascunhos } = chips.value;
+    router.get(
+        route('receitas.index'),
+        { ...(enviada && { busca: enviada }), ...(tipo && { tipo }), ...(favoritas && { favoritas: 1 }), ...(rascunhos && { rascunhos: 1 }) },
+        { preserveState: true, replace: true },
+    );
+}
+
 function buscar() {
     clearTimeout(espera);
-    const texto = busca.value.trim();
-    if (texto === enviada) return;
-    enviada = texto;
-    router.get(route('receitas.index'), texto ? { busca: texto } : {}, { preserveState: true, replace: true });
+    if (busca.value.trim() !== enviada) filtrar();
 }
 
 function esperarEBuscar(texto: string) {
@@ -51,12 +69,30 @@ function esperarEBuscar(texto: string) {
     espera = setTimeout(buscar, 300);
 }
 
-// Quando a lista chega filtrada de outro jeito (o "Desfazer" volta sem busca), o campo acompanha.
+// O chip acende no toque, sem esperar o servidor: o toque seguinte soma com este.
+function mudarChips(novos: FiltrosDeChip) {
+    chips.value = novos;
+    filtrar();
+}
+
+// Quando a lista chega filtrada de outro jeito (o "Desfazer" volta sem filtro), a tela acompanha.
 watch(
-    () => props.filtros.busca,
-    (aplicada) => {
-        if (aplicada !== enviada) busca.value = enviada = aplicada;
+    () => props.filtros,
+    (aplicados) => {
+        chips.value = soOsChips(aplicados);
+        if (aplicados.busca !== enviada) busca.value = enviada = aplicados.busca;
     },
+);
+
+const pagina = usePage();
+watch(
+    () => pagina.url,
+    () => {
+        const endereco = new URL(pagina.url, window.location.origin);
+        endereco.searchParams.delete('page');
+        enderecoDaLista.value = endereco.pathname + endereco.search;
+    },
+    { immediate: true },
 );
 
 // Quem toca numa receita antes dos 300 ms não pode ser puxado de volta para a lista.
@@ -71,8 +107,15 @@ function limparBusca() {
     buscar();
 }
 
+function verTodas() {
+    busca.value = '';
+    mudarChips({ tipo: '', favoritas: false, rascunhos: false });
+}
+
+const temChip = computed(() => !!(props.filtros.tipo || props.filtros.favoritas || props.filtros.rascunhos));
+
 // Quem ainda não tem receita nenhuma vê o convite para criar, sem o campo de busca.
-const semNenhumaReceita = computed(() => props.receitas.length === 0 && props.filtros.busca === '');
+const semNenhumaReceita = computed(() => props.receitas.length === 0 && props.filtros.busca === '' && !temChip.value);
 
 // Restaura a receita que acabou de ser apagada.
 function desfazerApagar(id: number) {
@@ -94,11 +137,17 @@ function desfazerApagar(id: number) {
         <div v-if="!semNenhumaReceita" class="px-[18px] pt-2.5">
             <CampoDeBusca :model-value="busca" @update:model-value="esperarEBuscar" @buscar="buscar" />
         </div>
+        <ChipsDeFiltro v-if="!semNenhumaReceita" :tipos="props.chips.tipos" :tem-rascunho="props.chips.rascunhos" :filtros="chips" @mudar="mudarChips" />
 
         <div v-if="semNenhumaReceita" class="flex flex-col items-center px-8 pt-[18vh] text-center">
             <LogoBomBocado class="mb-5 h-[72px] w-[72px] opacity-90" />
             <h2 class="font-titulo text-lg">Adicione sua primeira receita</h2>
             <p class="mt-2 text-[15px] text-bb-texto-suave">Toque no + aqui embaixo para escrever uma receita.</p>
+        </div>
+
+        <div v-else-if="receitas.length === 0 && temChip" class="flex flex-col items-center px-8 pt-[14vh] text-center">
+            <h2 class="font-titulo text-lg">Nenhuma receita neste filtro</h2>
+            <button type="button" class="mt-5 h-12 rounded-xl bg-bb-campo px-6 text-[15px] font-bold" @click="verTodas">Ver todas</button>
         </div>
 
         <div v-else-if="receitas.length === 0" class="flex flex-col items-center px-8 pt-[14vh] text-center">
