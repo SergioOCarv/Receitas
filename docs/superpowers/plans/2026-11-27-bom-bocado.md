@@ -680,9 +680,9 @@ Decisões minhas, aceitas no mesmo passo:
 - Modificar: a estrela na tela da receita (sobre a foto) e na linha da lista (só mostra, não é botão, para não dar toque errado ao rolar).
 - Teste: `tests/Feature/Receitas/FavoritoTest.php`.
 
-- [ ] Testes: favoritar e desfavoritar; favoritar duas vezes não duplica; os favoritos são de cada pessoa (outro membro não vê a estrela de quem favoritou); estranho recebe 404.
-- [ ] Capturas: a estrela acesa na receita e na lista.
-- [ ] Commit: `Favoritar receita (passo 35)`.
+- [x] Testes: favoritar e desfavoritar; favoritar duas vezes não duplica; os favoritos são de cada pessoa (outro membro não vê a estrela de quem favoritou); estranho recebe 404.
+- [x] Capturas: a estrela acesa na receita e na lista.
+- [x] Commit: `Favoritar receita (passo 35)`.
 
 ### Passo 36: tela sempre ligada
 

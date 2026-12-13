@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FavoritoController;
 use App\Http\Controllers\LixeiraController;
 use App\Http\Controllers\ReceitaController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,11 @@ Route::middleware('auth')->group(function () {
         Route::put('/', 'update')->can('editar', 'receita')->name('receitas.update');
         Route::get('apagar', 'confirmarApagar')->can('apagar', 'receita')->name('receitas.confirmar-apagar');
         Route::delete('/', 'destroy')->can('apagar', 'receita')->name('receitas.destroy');
+    });
+
+    Route::controller(FavoritoController::class)->prefix('receitas/{receita}/favorito')->whereNumber('receita')->group(function () {
+        Route::post('/', 'store')->can('favoritar', 'receita')->name('receitas.favoritar');
+        Route::delete('/', 'destroy')->can('favoritar', 'receita')->name('receitas.desfavoritar');
     });
 
     // Lixeira: as rotas enxergam a receita apagada (withTrashed).

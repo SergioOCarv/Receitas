@@ -59,6 +59,7 @@ node scripts/capturar-nova-receita.mjs         # fluxo de criar receita (antes: 
 node scripts/capturar-receita.mjs              # tela da receita (antes: usuario-teste.php e receitas-de-teste.php criar)
 node scripts/capturar-editar-apagar.mjs       # editar e apagar (antes: o mesmo do capturar-receita)
 node scripts/capturar-lixeira.mjs              # desfazer, restaurar e apagar de vez (antes: o mesmo do capturar-receita)
+node scripts/capturar-favorito.mjs             # estrela na receita e na lista (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -122,8 +123,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-13
-- Item: C-35 Favoritar
-- Situação: passos 1 a 34a feitos (234 testes, mais 6 do TypeScript); 29 a 34a ainda não publicados na produção.
-- Próximo passo: ler "Passo 35" no plano.
+- Item: C-36 Tela sempre ligada
+- Situação: passos 1 a 35 feitos (239 testes, mais 6 do TypeScript); 29 a 35 ainda não publicados na produção.
+- Próximo passo: ler "Passo 36" no plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

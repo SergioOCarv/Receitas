@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Tela da receita (passo 33, protótipo C): foto em cima sumindo para baixo, título por cima
 // do fim da foto, etiquetas, ingredientes e modo de preparo. Sem a barra "Bom Bocado".
-// Editar e apagar ficam nos três pontos (passo 34). A estrela chega no 35 e compartilhar na Fase 9.
+// Editar e apagar ficam nos três pontos (passo 34) e a estrela favorita (35). Compartilhar: Fase 9.
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import IconeMedida from '@/components/receitas/IconeMedida.vue';
@@ -9,15 +9,41 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { separarMedidas } from '@/lib/medidas';
 import { corDoTipo } from '@/lib/tipos';
 import type { ReceitaCompleta } from '@/types/receitas';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ArrowLeft, EllipsisVertical, Pencil, Share2, Star, Trash2 } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
     receita: ReceitaCompleta;
     pode: { editar: boolean; apagar: boolean };
     status?: string | null;
 }>();
+
+// A estrela muda na hora. Ao terminar o envio ela volta ao que o servidor diz: se ele
+// recusar (ou a rede cair), desfaz sozinha.
+const favorita = ref(props.receita.favorita);
+const enviando = ref(false);
+watch(
+    () => props.receita.favorita,
+    (valor) => (favorita.value = valor),
+);
+
+function alternarFavorita() {
+    if (enviando.value) return;
+    favorita.value = !favorita.value;
+
+    router.visit(route(favorita.value ? 'receitas.favoritar' : 'receitas.desfavoritar', props.receita.id), {
+        method: favorita.value ? 'post' : 'delete',
+        replace: true,
+        preserveScroll: true,
+        preserveState: true,
+        onStart: () => (enviando.value = true),
+        onFinish: () => {
+            enviando.value = false;
+            favorita.value = props.receita.favorita;
+        },
+    });
+}
 
 const ingredientes = computed(() => props.receita.ingredientes.map(separarMedidas));
 const principal = computed(() => props.receita.tipos[0]?.slug);
@@ -45,8 +71,15 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                 <Link :href="route('receitas.index')" :class="[botaoDoTopo, fundoDoBotao]" aria-label="Voltar para as receitas">
                     <ArrowLeft class="h-5 w-5" />
                 </Link>
-                <button type="button" :class="[botaoDoTopo, fundoDoBotao]" class="ml-auto" :aria-label="receita.favorita ? 'Favorita' : 'Favoritar'" disabled>
-                    <Star class="h-5 w-5" :class="receita.favorita ? 'fill-bb-laranja text-bb-laranja' : ''" />
+                <button
+                    type="button"
+                    :class="[botaoDoTopo, fundoDoBotao]"
+                    class="ml-auto"
+                    :aria-label="favorita ? 'Tirar das favoritas' : 'Favoritar'"
+                    :aria-pressed="favorita"
+                    @click="alternarFavorita"
+                >
+                    <Star class="h-5 w-5" :class="favorita ? 'fill-bb-laranja text-bb-laranja' : ''" />
                 </button>
                 <button type="button" :class="botaoDoTopo" class="bg-bb-laranja text-white opacity-55" aria-label="Compartilhar (em breve)" disabled>
                     <Share2 class="h-5 w-5" />
