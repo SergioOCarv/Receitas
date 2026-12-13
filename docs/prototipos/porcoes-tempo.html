@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ícones de porções e tempo</title>
+<style>
+  body { margin: 0; background: #d9d9de; font-family: system-ui, sans-serif; }
+  #montagem { display: flex; gap: 16px; padding: 16px; width: max-content; background: #d9d9de; }
+  .coluna { width: 330px; display: flex; flex-direction: column; gap: 10px; }
+  h2 { margin: 0; font-size: 15px; color: #121212; text-align: center; }
+  .tela { border-radius: 16px; padding: 18px; }
+  .claro { --fundo: #fff; --texto: #121212; --suave: #6b6b70; --div: #eee; --escuro: #1f2a37; --vermelho: #dc3545; --laranja: #ff6b2c; --azul: #2f8fe0; background: var(--fundo); color: var(--texto); }
+  .escuro { --fundo: #17171b; --texto: #f1f1f3; --suave: #a9a9b2; --div: #2a2a30; --escuro: #e4e7ec; --vermelho: #ff5c6c; --laranja: #ff7a3d; --azul: #4fb3ff; background: var(--fundo); color: var(--texto); }
+  h1 { margin: 0 0 10px; font-size: 24px; }
+  .etiqueta { display: inline-block; background: #2bb673; color: #fff; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+  .rendimento { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--suave); }
+  .rendimento span { display: flex; align-items: center; gap: 6px; }
+  .rendimento svg { width: 22px; height: 22px; flex: none; }
+  .livro { margin: 8px 0 0; font-size: 13px; color: var(--suave); }
+  h3 { margin: 16px 0 4px; font-size: 14px; }
+  .linha { border-bottom: 1px solid var(--div); padding: 7px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <!-- Prato com tampa sobre a mão. --tampa e --mao vêm de quem usa. -->
+  <symbol id="porcoes" viewBox="0 0 24 24">
+    <g style="fill: var(--tampa)">
+      <circle cx="12" cy="3.6" r="1.6"/>
+      <path d="M3.5 13a8.5 8.5 0 0 1 17 0z"/>
+      <rect x="1.8" y="13.6" width="20.4" height="2" rx="1"/>
+    </g>
+    <path d="M6.4 9.8A6.4 6.4 0 0 1 9.6 7" fill="none" style="stroke: var(--brilho)" stroke-width="1.4" stroke-linecap="round"/>
+    <path style="fill: var(--mao)" d="M2 18.2l2.3-1 3.2 3.6-2.3 1.9zM5.3 17.2c2-1.2 4-.9 5.800.1h3.300c1.200 0 1.400 1.700.2 1.900l-2.500.3 4.200.1 3.500-2.100c1.300-.7 2.400.8 1.300 1.800l-4 3.200c-.7.500-1.400.7-2.300.6l-6.200-.6z"/>
+  </symbol>
+  <!-- Relógio com a seta em volta. --aro e --ponteiro vêm de quem usa. -->
+  <symbol id="tempo" viewBox="0 0 24 24">
+    <path d="M21.2 10.2A9.4 9.4 0 1 1 17 4.200" fill="none" style="stroke: var(--aro)" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M19.800 2.4l.4 6.300-6.200-.8z" style="fill: var(--aro)"/>
+    <path d="M9.200 7.400l3 5.800 4.300-1.800" fill="none" style="stroke: var(--ponteiro)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<div id="montagem"></div>
+
+<script>
+  const opcoes = [
+    ['Opção 1 · cores do app', '--tampa:var(--laranja);--mao:var(--azul);--brilho:#ffc48f', '--aro:var(--azul);--ponteiro:var(--laranja)'],
+    ['Opção 2 · como nos prints', '--tampa:var(--escuro);--mao:var(--escuro);--brilho:var(--fundo)', '--aro:var(--escuro);--ponteiro:var(--vermelho)'],
+    ['Opção 3 · discreto', '--tampa:var(--suave);--mao:var(--suave);--brilho:var(--fundo)', '--aro:var(--suave);--ponteiro:var(--suave)'],
+  ];
+  const tela = (tema, p, t) => `<div class="tela ${tema}">
+    <h1>Sorvete de manga</h1>
+    <span class="etiqueta">Frio</span>
+    <div class="rendimento">
+      <span><svg style="${p}" role="img" aria-label="Porções"><use href="#porcoes"/></svg>6 porções</span>
+      <span><svg style="${t}" role="img" aria-label="Tempo"><use href="#tempo"/></svg>40 min</span>
+    </div>
+    <p class="livro">Meu livro · Sergio</p>
+    <h3>Ingredientes</h3><div class="linha">3 mangas maduras</div><div class="linha">1 lata de leite condensado</div>
+  </div>`;
+  document.getElementById('montagem').innerHTML = opcoes
+    .map(([nome, p, t]) => `<div class="coluna"><h2>${nome}</h2>${tela('claro', p, t)}${tela('escuro', p, t)}</div>`)
+    .join('');
+</script>
+</body>
+</html>

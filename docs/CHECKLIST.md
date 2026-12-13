@@ -7,7 +7,10 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 4 – Receitas feitas à mão
-- [ ] C-37 🙋 Publicar e criar 3 receitas no celular
+- [ ] C-37 🙋 Publicar e criar 3 receitas no celular (publicado em 2026-12-13; tela sempre ligada conferida no celular)
+- [ ] C-110 Foto da receita: botão que abre a câmera na hora, além da galeria
+- [ ] C-111 Ícones antes das porções e do tempo na tela da receita (opções em `docs/prototipos/porcoes-tempo.png`)
+- [ ] C-112 "Tirar foto" vira "Remover foto"
 
 ### Fase 5 – Lista, busca e filtros
 - [ ] C-38 Detalhar a fase
@@ -64,6 +67,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
+- [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 
 ## Concluídas
