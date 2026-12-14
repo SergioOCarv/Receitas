@@ -63,6 +63,7 @@ node scripts/capturar-favorito.mjs             # estrela na receita e na lista (
 node scripts/conferir-tela-ligada.mjs          # trava da tela na receita (antes: o mesmo do capturar-receita)
 node scripts/capturar-busca.mjs                # busca sem acento e sem resultado (antes: o mesmo do capturar-receita)
 node scripts/capturar-filtros.mjs              # chips de filtro (antes: o mesmo do capturar-receita)
+node scripts/capturar-livros.mjs               # seletor de livro (antes: usuario-teste.php criar e receitas-de-teste.php criar livros)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
@@ -85,6 +86,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Foto (perfil e receita): conferências e limites num lugar só, `App\Support\LeitorDeImagem` (tamanho, quadros, pontos somados e teto do ImageMagick). Não contornar.
 - Receitas: `App\Acoes\SalvarReceita` e `SalvarFotoReceita` (`preparar` antes de gravar qualquer coisa); permissões em `ReceitaPolicy` e `LivroPolicy` (404 para quem não participa do livro, 403 para quem participa sem poder); nas rotas de editar e apagar a permissão vai na rota (`->can`), antes da validação.
 - Lista: a consulta fica em `App\Consultas\ListaDeReceitas`; busca e filtros vão no endereço, e a seta da receita volta a ele por `lib/enderecoDaLista.ts`.
+- Seletor de livro: linha própria acima dos chips, com folha de baixo (opção A, `docs/prototipos/seletor-de-livro.png`); some para quem tem um livro só.
 - Lixeira: `LixeiraController`; a limpeza é o `model:prune` diário (`Receita::prunable`, fotos saem no `pruning`), agendado em `routes/console.php`; "Apagar de vez" usa o mesmo `prune()`.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
@@ -129,8 +131,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-13
-- Item: C-41 Seletor de livro
-- Situação: busca e filtros prontos e testados no Docker, ainda não publicados (vão no passo 42); falta o Sergio confirmar o botão da câmera no celular.
-- Próximo passo: ler "Passo 41" no plano e mostrar ao Sergio as opções do seletor antes do código.
+- Item: C-42 🙋 Publicar e testar
+- Situação: busca, filtros e seletor de livro prontos e testados no Docker, sem push nem publicação; falta o Sergio confirmar o botão da câmera no celular.
+- Próximo passo: ler "Passo 42" no plano (push, publicar, conferir o `titulo_busca` na produção, teste no celular, README).
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.
