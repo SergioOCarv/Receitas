@@ -1,6 +1,7 @@
 <?php
 // Cria ou apaga receitas de exemplo no livro do usuário de teste, para as capturas (só no banco de TESTES).
 // Uso: scripts/dc.sh php ../scripts/receitas-de-teste.php criar|apagar
+//      "criar livros" acrescenta o livro compartilhado "Família", para o seletor de livro.
 // Antes: scripts/dc.sh php ../scripts/usuario-teste.php criar
 // As "fotos" são degradês gerados aqui, só para ver o tamanho e o corte das miniaturas.
 
@@ -8,6 +9,7 @@ require __DIR__ . '/../sistema/vendor/autoload.php';
 $app = require __DIR__ . '/../sistema/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
+use App\Models\Livro;
 use App\Models\Receita;
 use App\Models\User;
 use App\Support\TextoDeBusca;
@@ -30,6 +32,12 @@ $acao = $argv[1] ?? '';
 Receita::withTrashed()->where('livro_id', $livro->id)->get()->each(function (Receita $receita) use ($disco) {
     $disco->delete(array_filter([$receita->foto, $receita->foto_miniatura]));
     $receita->forceDelete();
+});
+
+// O livro compartilhado de exemplo também sai sempre.
+Livro::where('nome', 'Família (exemplo)')->get()->each(function (Livro $familia) {
+    Receita::withTrashed()->where('livro_id', $familia->id)->get()->each->forceDelete();
+    $familia->delete();
 });
 
 if ($acao === 'apagar') {
@@ -96,6 +104,22 @@ foreach ($exemplos as [$titulo, $tipos, $cores, $favorita, $rascunho]) {
     if ($favorita) {
         $usuario->favoritos()->attach($receita);
     }
+}
+
+if (($argv[2] ?? '') === 'livros') {
+    // O dono é outra pessoa; o usuário de teste entra como membro.
+    $dono = User::where('email', 'dono-familia@bombocado.local')->first()
+        ?? app(App\Acoes\CriarConta::class)->executar('Dona da Família', 'dono-familia@bombocado.local', null);
+    $familia = new Livro(['nome' => 'Família (exemplo)', 'e_pessoal' => false]);
+    $familia->forceFill(['dono_id' => $dono->id])->save();
+    $familia->membros()->attach($usuario);
+
+    foreach ([['Lasanha da vó', 'cozido'], ['Farofa de domingo', 'acompanhamento']] as [$titulo, $tipo]) {
+        $receita = new Receita(['titulo' => $titulo]);
+        $receita->forceFill(['livro_id' => $familia->id, 'autor_id' => $dono->id])->save();
+        $receita->definirTipos([$tipo]);
+    }
+    echo "Livro compartilhado \"Família (exemplo)\" criado.\n";
 }
 
 echo count($exemplos) . " receitas de exemplo criadas no livro de teste@bombocado.local.\n";

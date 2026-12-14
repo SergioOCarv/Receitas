@@ -120,7 +120,7 @@ class FiltrosTest extends TestCase
     public function test_devolve_os_filtros_aplicados(): void
     {
         $this->lista(['tipo' => 'doce', 'favoritas' => 1])->assertInertia(fn (Assert $pagina) => $pagina
-            ->where('filtros', ['busca' => '', 'tipo' => 'doce', 'favoritas' => true, 'rascunhos' => false]));
+            ->where('filtros', ['busca' => '', 'tipo' => 'doce', 'favoritas' => true, 'rascunhos' => false, 'livro' => null]));
     }
 
     /** P50: só os tipos com receita nos livros visíveis, na ordem da lista fixa. */

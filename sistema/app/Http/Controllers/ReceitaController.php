@@ -28,14 +28,16 @@ class ReceitaController extends Controller
      */
     public function index(Request $request, ListaDeReceitas $lista): Response
     {
-        $filtros = $this->filtrosDaLista($request);
+        $livros = $lista->livros($request->user());
+        $filtros = $this->filtrosDaLista($request, $livros);
         $pagina = $lista->para($request->user(), $filtros)->paginate(self::POR_PAGINA);
 
         return Inertia::render('receitas/Lista', [
             'receitas' => Inertia::merge(fn () => $pagina->getCollection()->map($this->itemDaLista(...))->all()),
             'proxima' => $pagina->hasMorePages() ? $pagina->currentPage() + 1 : null,
             'filtros' => $filtros,
-            'chips' => $lista->chips($request->user()),
+            'chips' => $lista->chips($request->user(), $filtros['livro']),
+            'livros' => $livros,
             'status' => $request->session()->get('status'),
             // Logo depois de apagar, o aviso oferece "Desfazer".
             'desfazer' => $request->session()->get('desfazer'),
@@ -43,20 +45,25 @@ class ReceitaController extends Controller
     }
 
     /**
-     * Busca e filtros vêm no endereço (passos 39 e 40). Filtro que não existe é ignorado.
+     * Busca, filtros e livro vêm no endereço (passos 39 a 41). Filtro que não existe, ou
+     * livro de que a pessoa não participa, é ignorado.
      *
-     * @return array{busca: string, tipo: string, favoritas: bool, rascunhos: bool}
+     * @param  list<array{id: int, nome: string}>  $livros  os da pessoa
+     * @return array{busca: string, tipo: string, favoritas: bool, rascunhos: bool, livro: ?int}
      */
-    private function filtrosDaLista(Request $request): array
+    private function filtrosDaLista(Request $request, array $livros): array
     {
         $validados = $request->validate(['busca' => ['nullable', 'string', 'max:100']]);
         $tipo = $request->query('tipo');
+        $livro = $request->query('livro');
+        $livro = collect($livros)->pluck('id')->first(fn (int $id) => is_string($livro) && $livro === (string) $id);
 
         return [
             'busca' => $validados['busca'] ?? '',
             'tipo' => is_string($tipo) && isset(Tipos::TODOS[$tipo]) ? $tipo : '',
             'favoritas' => $request->boolean('favoritas'),
             'rascunhos' => $request->boolean('rascunhos'),
+            'livro' => $livro,
         ];
     }
 

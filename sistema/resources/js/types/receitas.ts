@@ -53,3 +53,9 @@ export interface FiltrosDeChip {
     favoritas: boolean;
     rascunhos: boolean;
 }
+
+/** Um livro no seletor da lista (passo 41). O pessoal vem com o nome "Meu livro". */
+export interface LivroDaLista {
+    id: number;
+    nome: string;
+}

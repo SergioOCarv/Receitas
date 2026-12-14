@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bom Bocado: opções do seletor de livro (passo 41)</title>
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/dm-sans/400.css">
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/dm-sans/700.css">
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/unbounded/700.css">
+<style>
+  body{margin:0;background:#e5e5e5;font-family:'DM Sans',system-ui,sans-serif;color:#121212}
+  #tudo{width:max-content;padding:20px;display:grid;grid-template-columns:repeat(3,320px);gap:14px 22px;background:#e5e5e5}
+  h2{margin:0;font-size:19px;text-align:center}
+  h2 small{display:block;font-weight:400;font-size:13px;color:#555}
+  .tela{width:320px;height:520px;background:#fff;border-radius:18px;border:1px solid #ccc;overflow:hidden;position:relative}
+  .topo{display:flex;align-items:center;justify-content:space-between;padding:20px 18px 10px;min-height:36px}
+  .marca{font:700 19px 'Unbounded';display:flex;align-items:center;gap:6px}
+  .bolinha{width:36px;height:36px;border-radius:50%;background:#9b6cff;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+  .busca{margin:0 18px;height:44px;border-radius:12px;background:#f1f1f1;display:flex;align-items:center;padding:0 14px;color:#6b6b70;font-size:14px}
+  .chips{display:flex;gap:7px;padding:10px 18px;overflow:hidden;white-space:nowrap}
+  .chip{flex:none;height:36px;border-radius:10px;background:#f1f1f1;display:flex;align-items:center;gap:6px;padding:0 11px;font-weight:700;font-size:13px}
+  .chip.on{background:#121212;color:#fff}
+  .chip i,.linha i{width:9px;height:9px;border-radius:50%}
+  .chip.livro{border:1.5px solid #121212;background:#fff}
+  .seletor{margin:0 18px;padding:12px 0 2px;font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center}
+  .seta{color:#ff6b2c}
+  .receita{margin:0 18px;display:flex;gap:13px;align-items:center;padding:9px 0;border-bottom:1px solid #eee}
+  .foto{width:62px;height:62px;border-radius:14px;flex:none}
+  .receita b{display:block;font-size:15px;margin-bottom:5px}
+  .tag{display:inline-block;border-radius:6px;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;margin-right:4px}
+  .marcado{outline:3px dashed #ff6b2c;outline-offset:3px;border-radius:8px}
+  .veu{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+  .folha{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:10px 18px 18px}
+  .alca{width:40px;height:4px;border-radius:4px;background:#ddd;margin:0 auto 12px}
+  .folha h3{margin:0 0 6px;font:700 15px 'Unbounded'}
+  .op{height:48px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;font-size:16px}
+  .op.on{font-weight:700}
+  .op.on::after{content:'✓';color:#ff6b2c;font-size:19px}
+</style>
+</head>
+<body>
+<div id="tudo"></div>
+<script>
+  const busca = '<div class="busca">⌕&nbsp; Buscar por nome ou ingrediente</div>';
+  const chips = (antes = '') => `<div class="chips">${antes}<span class="chip on">Todas</span><span class="chip">★ Favoritas</span><span class="chip"><i style="background:#c8873a"></i>Assado</span><span class="chip"><i style="background:#ff6fa5"></i>Doce</span></div>`;
+  const receita = (t, fundo, tag, cor) => `<div class="receita"><div class="foto" style="background:${fundo}"></div><div><b>${t}</b><span class="tag" style="background:${cor}">${tag}</span></div></div>`;
+  const lista = receita('Lasanha da vó', 'linear-gradient(#d9534f,#f3b9a0)', 'Prato principal', '#121212')
+    + receita('Pão de queijo', 'linear-gradient(#f2c14e,#fff1c4)', 'Assado', '#c8873a')
+    + receita('Pudim de maçã', 'linear-gradient(#d6458c,#f7b6d5)', 'Sobremesa', '#d6458c');
+  const topo = (titulo) => `<div class="topo">${titulo}<span class="bolinha">S</span></div>`;
+  const marca = '<span class="marca">Bom Bocado</span>';
+
+  const telas = {
+    A: topo(marca) + busca + '<div class="seletor"><span class="marcado">Família <span class="seta">▾</span></span></div>' + chips() + lista,
+    B: topo('<span class="marca marcado">Família <span class="seta">▾</span></span>') + busca + chips() + lista,
+    C: topo(marca) + busca + chips('<span class="chip livro marcado">Família <span class="seta">▾</span></span>') + lista,
+  };
+  const folha = '<div class="veu"></div><div class="folha"><div class="alca"></div><h3>Mostrar receitas de</h3><div class="op">Todos os livros</div><div class="op">Meu livro</div><div class="op on">Família</div><div class="op">Trabalho</div></div>';
+
+  const nomes = {
+    A: ['Opção A', 'linha própria, acima dos chips'],
+    B: ['Opção B', 'no lugar do "Bom Bocado"'],
+    C: ['Opção C', 'primeiro chip da faixa'],
+  };
+  const html = Object.keys(telas).map((k) => `<h2>${nomes[k][0]}<small>${nomes[k][1]}</small></h2>`).join('')
+    + Object.values(telas).map((t) => `<div class="tela">${t}</div>`).join('')
+    + '<h2 style="grid-column:1/-1;margin-top:8px">Ao tocar, nas três opções, abre esta folha de baixo</h2>'
+    + `<div class="tela" style="grid-column:2">${telas.A.replaceAll('marcado', '')}${folha}</div>`;
+  document.getElementById('tudo').innerHTML = html;
+</script>
+</body>
+</html>

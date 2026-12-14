@@ -2,12 +2,14 @@
 
 namespace App\Consultas;
 
+use App\Models\Livro;
 use App\Models\Receita;
 use App\Models\Tipo;
 use App\Models\User;
 use App\Support\TextoDeBusca;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * A consulta da lista de receitas, num lugar só. Parte sempre dos livros de que a pessoa
@@ -20,11 +22,11 @@ final class ListaDeReceitas
     /**
      * Os filtros somam uns com os outros (P49).
      *
-     * @param  array{busca?: string, tipo?: string, favoritas?: bool, rascunhos?: bool}  $filtros
+     * @param  array{busca?: string, tipo?: string, favoritas?: bool, rascunhos?: bool, livro?: ?int}  $filtros
      */
     public function para(User $usuario, array $filtros): Builder
     {
-        $consulta = $this->visiveis($usuario)
+        $consulta = $this->visiveis($usuario, $filtros['livro'] ?? null)
             ->with('tipos:id,slug,nome')
             ->withExists(['favoritadaPor as favorita' => fn ($quem) => $quem->whereKey($usuario->id)])
             ->latest()
@@ -46,27 +48,46 @@ final class ListaDeReceitas
     }
 
     /**
+     * Os livros da pessoa, para o seletor: o pessoal primeiro, depois os outros por nome.
+     *
+     * @return list<array{id: int, nome: string}>
+     */
+    public function livros(User $usuario): array
+    {
+        $pessoal = fn (Livro $livro) => $livro->e_pessoal && (int) $livro->dono_id === (int) $usuario->id;
+
+        return $usuario->livrosQueParticipa()->get()
+            // Sem acento na comparação: "Árvore" fica no A, não depois do Z.
+            ->sortBy(fn (Livro $livro) => [$pessoal($livro) ? 0 : 1, Str::lower(Str::ascii($livro->nome)), $livro->id])
+            ->map(fn (Livro $livro) => ['id' => $livro->id, 'nome' => $pessoal($livro) ? 'Meu livro' : $livro->nome])
+            ->values()
+            ->all();
+    }
+
+    /**
      * O que há para filtrar: os tipos com alguma receita, na ordem da lista fixa (P50), e
      * se existe rascunho. Não muda com o que já está filtrado.
      *
      * @return array{tipos: list<array{slug: string, nome: string}>, rascunhos: bool}
      */
-    public function chips(User $usuario): array
+    public function chips(User $usuario, ?int $livro = null): array
     {
         $emUso = DB::table('receita_tipo')
-            ->whereIn('receita_id', $this->visiveis($usuario)->select('id'))
+            ->whereIn('receita_id', $this->visiveis($usuario, $livro)->select('id'))
             ->select('tipo_id');
 
         return [
             'tipos' => Tipo::query()->whereIn('id', $emUso)->orderBy('ordem')->get(['slug', 'nome'])->toArray(),
-            'rascunhos' => $this->visiveis($usuario)->where('situacao', Receita::RASCUNHO)->exists(),
+            'rascunhos' => $this->visiveis($usuario, $livro)->where('situacao', Receita::RASCUNHO)->exists(),
         ];
     }
 
-    /** As receitas dos livros da pessoa, fora as da lixeira. */
-    private function visiveis(User $usuario): Builder
+    /** As receitas dos livros da pessoa (ou só as de um deles), fora as da lixeira. */
+    private function visiveis(User $usuario, ?int $livro): Builder
     {
-        return Receita::query()->whereIn('livro_id', $usuario->livrosQueParticipa()->select('livros.id'));
+        return Receita::query()
+            ->whereIn('livro_id', $usuario->livrosQueParticipa()->select('livros.id'))
+            ->when($livro, fn (Builder $receitas) => $receitas->where('livro_id', $livro));
     }
 
     /** Cada palavra precisa estar no título ou em algum ingrediente. */
