@@ -130,4 +130,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-42 🙋 Publicar e testar – 2026-12-13, `0afbbfc`, conferido no celular
 
 ### Fase 6 – Livros compartilhados
-- [x] C-43 Detalhar a fase – 2026-12-13 (P51 a P55 = 1)
+- [x] C-43 Detalhar a fase – 2026-12-13, `b3c8868` (P51 a P55 = 1)
