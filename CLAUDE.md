@@ -132,7 +132,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-13
 - Item: C-42 🙋 Publicar e testar
-- Situação: busca, filtros e seletor de livro prontos e testados no Docker, sem push nem publicação; falta o Sergio confirmar o botão da câmera no celular.
-- Próximo passo: ler "Passo 42" no plano (push, publicar, conferir o `titulo_busca` na produção, teste no celular, README).
+- Situação: Fase 5 publicada em 2026-12-13 (`0afbbfc`; 3 receitas, nenhuma sem `titulo_busca`); falta o teste do Sergio no celular e a confirmação do botão da câmera.
+- Próximo passo: depois do teste, atualizar o README (roteiro e "Situação"), marcar o C-42 e seguir para o C-43.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.
