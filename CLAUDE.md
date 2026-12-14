@@ -131,8 +131,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-13
-- Item: C-42 🙋 Publicar e testar
-- Situação: Fase 5 publicada em 2026-12-13 (`0afbbfc`; 3 receitas, nenhuma sem `titulo_busca`); falta o teste do Sergio no celular e a confirmação do botão da câmera.
-- Próximo passo: depois do teste, atualizar o README (roteiro e "Situação"), marcar o C-42 e seguir para o C-43.
+- Item: C-43 Detalhar a Fase 6 (livros compartilhados)
+- Situação: Fase 5 publicada e testada pelo Sergio no celular (2026-12-13); nada da Fase 6 começado.
+- Próximo passo: escrever o "Detalhe técnico – Fase 6" no plano, no molde do da Fase 5, tirando as dúvidas com o Sergio antes (perguntas numeradas a partir de P51). Sem código.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

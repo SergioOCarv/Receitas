@@ -6,9 +6,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ## A fazer
 
-### Fase 5 – Lista, busca e filtros
-- [ ] C-42 🙋 Publicar e testar
-
 ### Fase 6 – Livros compartilhados
 - [ ] C-43 Detalhar a fase
 - [ ] C-44 Criar, renomear e apagar livro
@@ -130,3 +127,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-39 Busca por nome e ingrediente – 2026-12-13, `2a253e9`
 - [x] C-40 Filtros por tipo, favoritas e rascunhos – 2026-12-13, `76ad47d`
 - [x] C-41 Seletor de livro – 2026-12-13, `1b4e88f` (opção A, `docs/prototipos/seletor-de-livro.png`)
+- [x] C-42 🙋 Publicar e testar – 2026-12-13, `0afbbfc`, conferido no celular

@@ -4,7 +4,7 @@
 
 Um livro de receitas para o celular Android. Viu uma receita no Instagram, no YouTube ou num site? Toque em **Compartilhar → Bom Bocado** e pronto: o app lê o link, monta a receita com ingredientes e modo de preparo, escolhe os tipos (quente, gelado, assado, bebida…) e guarda no seu livro. Sem formulário e sem perguntas.
 
-> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias) e favoritar. A tela fica ligada enquanto a receita está aberta. Testado num celular Android. A busca, os filtros e a entrada de receitas pelo Compartilhar ainda não existem. O andamento está no [roteiro](#roteiro) abaixo.
+> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias), favoritar, buscar por nome ou ingrediente e filtrar por tipo, favoritas e rascunhos. A tela fica ligada enquanto a receita está aberta. Testado num celular Android. Os livros compartilhados e a entrada de receitas pelo Compartilhar ainda não existem. O andamento está no [roteiro](#roteiro) abaixo.
 
 ![Telas do Bom Bocado nos temas claro e escuro](docs/prototipos/telas-bom-bocado.png)
 
@@ -92,7 +92,7 @@ Cada caixa é um contêiner Docker, menos o Funnel e a API da Anthropic, que sã
 
 ## Rodando o projeto
 
-O app já tem as contas e as receitas escritas à mão; a busca e a leitura de links ainda vão chegar. Você precisa de PHP 8.5 com Composer, Node 26, um MariaDB 11.4 (ou outro banco aceito pelo Laravel) e o Imagick no PHP, que lê as fotos HEIC dos celulares.
+O app já tem as contas, as receitas escritas à mão, a busca e os filtros; os livros compartilhados e a leitura de links ainda vão chegar. Você precisa de PHP 8.5 com Composer, Node 26, um MariaDB 11.4 (ou outro banco aceito pelo Laravel) e o Imagick no PHP, que lê as fotos HEIC dos celulares.
 
 ```bash
 cd sistema
@@ -141,7 +141,7 @@ O trabalho está dividido em 12 fases e 77 passos pequenos, cada um feito e test
 | 2 | Primeira publicação: o app instalável no celular | Concluída |
 | 3 | Contas: login, convites, esqueci a senha, foto de perfil | Concluída |
 | 4 | Receitas feitas à mão, com foto | Concluída |
-| 5 | Lista, busca e filtros | |
+| 5 | Lista, busca e filtros | Concluída |
 | 6 | Livros compartilhados e exclusão de conta | |
 | 7 | Adicionar receitas pelo Compartilhar do Android | |
 | 8 | Limites de uso da IA, avisos e indicações | |
