@@ -131,8 +131,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-13
-- Item: C-43 Detalhar a Fase 6 (livros compartilhados)
-- Situação: Fase 5 publicada e testada pelo Sergio no celular (2026-12-13); nada da Fase 6 começado.
-- Próximo passo: escrever o "Detalhe técnico – Fase 6" no plano, no molde do da Fase 5, tirando as dúvidas com o Sergio antes (perguntas numeradas a partir de P51). Sem código.
+- Item: C-44 Criar, renomear e apagar livro compartilhado
+- Situação: Fase 6 detalhada no plano (P51 a P55 = 1; passo 47a novo, copiar receita); nada de código começado.
+- Próximo passo: passo 44, que começa mostrando as opções de layout de "Meus livros" e da tela do livro (`docs/prototipos/livros.png`) antes do código.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

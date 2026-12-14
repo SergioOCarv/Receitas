@@ -66,7 +66,11 @@ Um livro de receitas no celular ou tablet Android. Quem vê uma receita no Insta
   - **só quem criou a receita pode editá-la e apagá-la**; se o autor excluiu a conta ("autor removido"), quem edita e apaga é o dono do livro (5.14);
   - o **dono do livro** pode **tirar uma receita do livro**: ela não é apagada, volta para o livro pessoal de quem a criou;
   - o dono adiciona e remove membros. Quando um membro sai, as receitas dele voltam para o livro pessoal dele **(decisão minha, coerente com a regra anterior)**.
-  - Se o dono apagar o livro, cada receita volta para o livro pessoal de quem a criou **(decisão minha)**.
+  - Se o dono apagar o livro, cada receita volta para o livro pessoal de quem a criou **(decisão minha)**. As de "autor removido" vão para o livro pessoal do dono, que continua respondendo por elas (P53, 2026-12-13).
+  - O membro pode **sair do livro** sozinho; as receitas dele voltam para o livro pessoal dele (P51, 2026-12-13).
+  - Quem é posto num livro fica sabendo pelo app, com um aviso na lista uma vez só, sem e-mail (P52, 2026-12-13).
+- **Copiar:** qualquer participante pode copiar uma receita que vê para um livro de que participa. A cópia é independente (foto duplicada) e tem quem copiou como autor (P55, 2026-12-13).
+- **Receita nova feita à mão:** o formulário tem o campo "Livro" (para quem tem mais de um), preenchido com o livro escolhido no seletor da lista ou, em "Todos", com o livro padrão (P54, 2026-12-13).
 - **Livro padrão:** destino das receitas que chegam pelo Compartilhar. Escolhido nas preferências; no começo, o pessoal. Dá para mover uma receita depois, entre livros em que o usuário é membro, desde que seja o autor dela **(decisão minha)**.
 
 ### 5.3 Adicionar receita pelo Compartilhar

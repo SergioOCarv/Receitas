@@ -7,11 +7,11 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 6 – Livros compartilhados
-- [ ] C-43 Detalhar a fase
 - [ ] C-44 Criar, renomear e apagar livro
 - [ ] C-45 Membros
 - [ ] C-46 Tirar receita do livro
-- [ ] C-47 Mover receita e livro padrão
+- [ ] C-47 Mover receita, livro padrão e livro da receita nova
+- [ ] C-47a Copiar receita para um livro meu
 - [ ] C-48 🙋 Publicar e testar com a família
 - [ ] C-48a Excluir a própria conta
 
@@ -128,3 +128,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-40 Filtros por tipo, favoritas e rascunhos – 2026-12-13, `76ad47d`
 - [x] C-41 Seletor de livro – 2026-12-13, `1b4e88f` (opção A, `docs/prototipos/seletor-de-livro.png`)
 - [x] C-42 🙋 Publicar e testar – 2026-12-13, `0afbbfc`, conferido no celular
+
+### Fase 6 – Livros compartilhados
+- [x] C-43 Detalhar a fase – 2026-12-13 (P51 a P55 = 1)

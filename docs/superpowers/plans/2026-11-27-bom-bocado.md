@@ -125,7 +125,8 @@
 | 44 | Claude | Criar, renomear e apagar livro compartilhado (ao apagar, as receitas voltam para o livro pessoal de quem as criou) | Captura | 5 min |
 | 45 | Claude | Adicionar e remover membros pelo e-mail (só quem já tem conta) | Captura | 5 min |
 | 46 | Claude | Dono do livro "tira do livro" uma receita (ela volta para o livro pessoal do autor) | Captura | 5 min |
-| 47 | Claude | Mover receita entre livros (só o autor) e escolher o livro padrão nas preferências | Captura | 5 min |
+| 47 | Claude | Mover receita entre livros (só o autor), escolher o livro padrão nas preferências e o livro da receita nova (P54) | Captura | 5 min |
+| 47a | Claude | Copiar uma receita para um livro meu (P55): cópia independente, com quem copiou como autor | Captura | 5 min |
 | 48 | 🙋 + Claude | Publico; você convida alguém da família | No celular: criar o livro da família, adicionar a pessoa e conferir as permissões com ela | 15 min |
 | 48a | Claude | **Excluir a própria conta** (design 5.14): senha + confirmação; livro pessoal apagado; receitas nos livros dos outros ficam como "autor removido" (o dono do livro passa a editar); livros dos quais ela é dona passam para o membro mais antigo ou são apagados; o único administrador não se exclui. Um teste para cada regra | Captura da tela de exclusão e a lista das regras testadas | 5 min |
 
@@ -777,3 +778,152 @@ Decisões minhas:
 - [ ] Publicar (`echo producao | powershell -File producao/publicar.ps1`, depois do `git push`). A migração do `titulo_busca` preenche as receitas que já estão na produção; conferir que nenhuma ficou com o `titulo_busca` vazio.
 - [ ] O Sergio, no celular: buscar uma receita por um ingrediente, sem acento; filtrar por tipo; filtrar as favoritas; abrir uma receita e voltar (o filtro continua).
 - [ ] Atualizar o README (fim da Fase 5: roteiro e "Situação"), o `CLAUDE.md` e o checklist. Commit.
+
+---
+
+## Detalhe técnico – Fase 6
+
+Detalhado no passo 43 (2026-12-13). Decisões do Sergio nesse passo:
+- **P51 = 1:** o membro pode **sair do livro** sozinho ("Sair do livro", com confirmação). As receitas dele voltam para o livro pessoal dele. O dono continua podendo remover.
+- **P52 = 1:** quem é posto num livro fica sabendo **pelo app**: o livro aparece no seletor, e a lista mostra uma vez só "Ana pôs você no livro Família". Sem e-mail.
+- **P53 = 1:** ao apagar um livro, as receitas de **autor removido** vão para o **livro pessoal do dono**, ainda "autor removido" (o dono continua respondendo por elas).
+- **P54 = 1:** o formulário da receita nova ganha o campo **"Livro"** (só para quem tem mais de um livro), já preenchido com o livro escolhido no seletor da lista; com o seletor em "Todos", o livro padrão.
+- **P55 = 1:** qualquer participante pode **copiar** uma receita que vê para um livro de que participa. A cópia é independente, com quem copiou como autor. Entra como passo 47a.
+
+Decisões minhas, aceitas no mesmo passo:
+- telas "Meus livros" (pelas opções da conta e pelo "Gerenciar livros" no fim da folha do seletor) e a tela de cada livro, com opções de layout mostradas antes do código do passo 44;
+- nome do livro até 60 caracteres, sem repetir entre os livros do mesmo dono; o livro pessoal não muda de nome nem é apagado;
+- no máximo 20 livros compartilhados por dono e 20 membros por livro;
+- todos os participantes veem quem está no livro (nome e bolinha); só o dono vê os e-mails. E-mail sem conta (ou de conta bloqueada): "Não há conta com esse e-mail. Só quem já usa o Bom Bocado entra num livro.";
+- o dono não sai do próprio livro (ele apaga); passar o livro a outra pessoa só na exclusão da conta (48a);
+- apagar livro tem tela de confirmação com botão vermelho e não passa pela lixeira;
+- quem sai ou é removido leva todas as receitas dele para o livro pessoal, inclusive as da lixeira; quem perde um livro que era o padrão volta ao pessoal;
+- "Tirar do livro", "Mover para outro livro" e "Copiar para um livro meu" ficam no menu de três pontos da receita;
+- a cópia leva título, descrição, foto (arquivos duplicados no disco), porções, tempo, ingredientes, passos, tipos, link de origem e situação; não leva as estrelas nem guarda de quem foi copiada; copiar duas vezes dá duas cópias;
+- na exclusão da conta: as receitas que ela tinha na lixeira são apagadas de vez (inclusive nos livros compartilhados), as sessões dela são encerradas e não vai e-mail. A limpeza dos pedidos de importação (Fase 7), das indicações (63a) e o registro de uso da IA sem o nome (Fase 8) ficam para os passos que criam essas tabelas.
+
+**Regras que valem para toda a fase:**
+- Visual da seção 9 do design e do protótipo C, claro e escuro. Folhas de baixo com o `Sheet side="bottom"`, como a do `SeletorDeLivro.vue`.
+- **Quem participa** continua sendo o dono (`livros.dono_id`) ou quem está em `livro_membros`; o dono não entra em `livro_membros`. `Livro::temMembro()` é a única porta para essa pergunta.
+- **Toda ação confere a permissão no servidor** pelas *policies*, com `->can()` na rota sempre que der (antes da validação). Quem não participa do livro recebe **404**; quem participa sem poder, **403**. Ser administrador não dá acesso a livro alheio.
+- **Devolver receitas ao autor** tem uma peça só, `App\Acoes\DevolverReceitas`, usada em apagar livro (44), remover e sair (45) e excluir a conta (48a):
+  - `doAutor(Livro $livro, User $autor)`: as receitas dele naquele livro, inclusive as da lixeira (`withTrashed`), vão para o livro pessoal dele;
+  - `todasDoLivro(Livro $livro)`: cada receita vai para o pessoal do autor; sem autor, para o pessoal do dono (P53).
+- **Livro padrão que deixa de valer** volta ao pessoal (`livro_padrao_id` do pessoal) na mesma transação que tirou o acesso. O `livroDeDestino` do `ReceitaController` continua como segunda proteção.
+- Cada mudança de livro, membro ou receita que mexe em mais de uma tabela roda numa transação. Arquivos de foto só são apagados depois do *commit* (`DB::afterCommit`), para uma falha não deixar receita sem foto.
+- A lista de livros da pessoa (pessoal primeiro, como "Meu livro"; depois os outros em ordem alfabética) vem sempre do `ListaDeReceitas::livros()`, que já existe: seletor, formulário, "Mover", "Copiar" e livro padrão usam a mesma.
+- O `docs/permissoes.md` ganha as linhas de cada passo, com o teste que prova cada regra; a frase "chegam na Fase 6" sai.
+- Antes de commitar: `scripts/dc.sh php artisan test` sozinho, código de saída 0.
+
+### Passo 44: criar, renomear e apagar livro
+
+**Arquivos:**
+- **Antes do código**, eu mostro 2 ou 3 opções numa imagem (`docs/prototipos/livros.png`) da tela "Meus livros" e da tela de um livro (nome, participantes, ações). O Sergio escolhe.
+- Criar: `app/Acoes/DevolverReceitas.php` (ver as regras da fase).
+- Criar: `app/Acoes/ApagarLivro.php` → `executar(Livro $livro): void`. Numa transação: `DevolverReceitas::todasDoLivro`; quem tinha o livro como padrão volta ao pessoal; apaga o livro (`livro_membros` vai junto, em cascata).
+- Modificar: `app/Policies/LivroPolicy.php`: `renomear` e `apagar` (só o dono, e nunca no livro pessoal: 403 para o dono, 404 para quem não participa).
+- Criar: `app/Http/Requests/LivroRequest.php`: `nome` obrigatório, sem espaços nas pontas, até 60, único entre os livros do mesmo dono (ignorando o próprio livro ao renomear). Ao criar, o 21º livro compartilhado do mesmo dono é recusado com "Você já tem 20 livros compartilhados.".
+- Criar: `app/Http/Controllers/LivroController.php`:
+  - `index` (GET `livros`, nome `livros.index`): os livros da pessoa, na ordem do `ListaDeReceitas::livros()`, com quantas receitas (fora da lixeira) e quantos participantes, e se ela é a dona;
+  - `store` (POST `livros`): cria o livro compartilhado (`e_pessoal` falso, dono = a pessoa) e vai para a tela dele com "Livro criado";
+  - `show` (GET `livros/{livro}`, `can:ver`): nome, se é pessoal, o que a pessoa pode fazer (`pode.renomear`, `pode.apagar`; os de membros vêm no passo 45);
+  - `update` (PATCH `livros/{livro}`, `can:renomear`);
+  - `confirmarApagar` (GET `livros/{livro}/apagar`, `can:apagar`): quantas receitas voltam para o livro pessoal de quem as criou e quantas sem autor vão para o pessoal do dono;
+  - `destroy` (DELETE `livros/{livro}`, `can:apagar`): `ApagarLivro` e volta para "Meus livros" com "Livro apagado".
+- Criar: `pages/livros/Lista.vue` ("Meus livros", com "Novo livro"), `pages/livros/Livro.vue` (na opção escolhida) e `pages/livros/Apagar.vue` ("Apagar o livro Família?", a contagem acima, botão vermelho "Apagar livro" e "Cancelar").
+- Modificar: `Opcoes.vue` ganha "Meus livros" (antes de "Mudar a senha"); `SeletorDeLivro.vue` ganha "Gerenciar livros" no fim da folha.
+- Teste: `tests/Feature/Livros/LivrosTest.php`.
+
+- [ ] Imagem das opções em `docs/prototipos/` para o Sergio escolher.
+- [ ] Testes (escrever antes, ver falhar): criar deixa a pessoa como dona e o livro aparece nos `livros` da lista; nome vazio, com 61 caracteres ou repetido do mesmo dono é recusado, e o mesmo nome de outro dono é aceito; o 21º livro é recusado; renomear: só o dono (membro 403, estranho 404, livro pessoal 403); apagar: as receitas de cada autor voltam para o pessoal dele, inclusive as da lixeira, e as sem autor vão para o pessoal do dono, que continua podendo editá-las (P53); quem tinha o livro como padrão volta ao pessoal; o livro pessoal não se apaga (403); membro 403 e estranho 404 no apagar e na tela de confirmação; os membros do livro apagado deixam de vê-lo.
+- [ ] Capturas claras e escuras: "Meus livros", a tela de um livro e a confirmação de apagar.
+- [ ] Commit: `Criar, renomear e apagar livro compartilhado (passo 44)`.
+
+### Passo 45: membros
+
+**Arquivos:**
+- Criar: migração `aviso_nos_membros_do_livro`: coluna `avisado_em` (nula) em `livro_membros`, para o aviso do P52 sair uma vez só.
+- Criar: `app/Acoes/RemoverMembro.php` → `executar(Livro $livro, User $membro): void`, usada por "Remover" e "Sair do livro". Numa transação: tira de `livro_membros`, `DevolverReceitas::doAutor` e, se o livro era o padrão dele, volta ao pessoal.
+- Modificar: `LivroPolicy`: `gerenciarMembros` (só o dono, só em livro compartilhado) e `sair` (só um membro que não é o dono).
+- Criar: `app/Http/Controllers/MembroController.php`:
+  - `store` (POST `livros/{livro}/membros`, `can:gerenciarMembros`): `email` obrigatório; procura a conta sem diferenciar maiúsculas. Sem conta ou com conta bloqueada: "Não há conta com esse e-mail. Só quem já usa o Bom Bocado entra num livro."; quem já participa (inclusive o dono): "Essa pessoa já está no livro."; o 21º membro: "O livro já tem 20 membros.";
+  - `destroy` (DELETE `livros/{livro}/membros/{usuario}`, `can:gerenciarMembros`): `RemoverMembro`; quem não é membro dá 404;
+  - `confirmarSair` (GET `livros/{livro}/sair`) e `sair` (POST `livros/{livro}/sair`), `can:sair`: `RemoverMembro` e volta para "Meus livros" com "Você saiu do livro Família".
+- Modificar: `LivroController::show` manda os participantes (o dono primeiro, marcado "dono"; depois os membros, do mais antigo ao mais novo) com id, nome e foto; o **e-mail só vai quando quem vê é o dono**. Manda também `pode.gerenciarMembros` e `pode.sair`.
+- Modificar: `Livro.vue`: lista dos participantes com a bolinha; para o dono, o campo "Adicionar pelo e-mail" (teclado de e-mail) e "Remover" em cada membro, com confirmação numa folha de baixo ("As receitas de Bia voltam para o livro pessoal dela."); para o membro, "Sair do livro".
+- Modificar: `ReceitaController::index` manda `avisosDeLivro` (as entradas da pessoa em `livro_membros` com `avisado_em` nulo: "Ana pôs você no livro Família") e marca o `avisado_em`. `Lista.vue` mostra o aviso no mesmo lugar do `status`.
+- Teste: `tests/Feature/Livros/MembrosTest.php`.
+
+- [ ] Testes: o dono adiciona pelo e-mail, com maiúsculas diferentes; e-mail sem conta e conta bloqueada recebem a mesma mensagem; quem já participa e o próprio dono são recusados; o 21º membro é recusado; membro 403 e estranho 404 ao adicionar e remover; ninguém adiciona no livro pessoal; remover leva as receitas do membro (inclusive as da lixeira) para o pessoal dele e deixa as dos outros no livro; o padrão do removido volta ao pessoal; o ex-membro recebe 404 no livro e nas receitas dele; "Sair do livro" faz o mesmo; o dono não sai (403); o membro não recebe os e-mails dos participantes; o aviso aparece na primeira visita à lista e não na segunda.
+- [ ] Capturas claras e escuras: um livro com 3 participantes visto pelo dono e pelo membro, e o aviso na lista.
+- [ ] Commit: `Membros do livro compartilhado (passo 45)`.
+
+### Passo 46: dono do livro "tira do livro" uma receita
+
+**Arquivos:**
+- Modificar: `ReceitaPolicy::tirarDoLivro` passa a devolver `Response`: 404 para quem não participa (ou receita na lixeira), 403 para quem participa sem poder. As condições de hoje continuam.
+- Criar: POST `receitas/{receita}/tirar-do-livro` (`can:tirarDoLivro`): a receita vai para o livro pessoal do autor; volta para a lista com "Receita tirada do livro".
+- Modificar: `ReceitaController::show` manda `pode.tirarDoLivro` e o nome do autor para a confirmação. O menu de três pontos de `Receita.vue` passa a aparecer para quem pode qualquer uma das ações (hoje só aparece com editar ou apagar) e ganha "Tirar do livro", com confirmação numa folha de baixo: "A receita volta para o livro pessoal de Bia. Ela não é apagada."
+- Teste: `tests/Feature/Receitas/TirarDoLivroTest.php`.
+
+- [ ] Testes: o dono tira a receita de um membro, e ela vai para o pessoal do autor; o autor continua vendo e editando; os outros membros deixam de vê-la (404); membro 403; estranho 404; o dono na receita dele mesmo 403; receita de autor removido 403; receita de livro pessoal 403; receita na lixeira 404.
+- [ ] Capturas claras e escuras: o menu com "Tirar do livro" e a confirmação.
+- [ ] Commit: `Dono do livro tira uma receita (passo 46)`.
+
+### Passo 47: mover receita, livro padrão e livro da receita nova
+
+**Arquivos:**
+- Criar: POST `receitas/{receita}/mover` (`can:ver` na rota; `livro_id` validado e `ReceitaPolicy::mover` com o destino no controller, 403 se recusar). Volta para a receita com "Receita movida para Família".
+- Modificar: `Receita.vue`: "Mover para outro livro" no menu (`pode.mover`: o autor, com mais de um livro), abrindo uma folha de baixo com os livros da pessoa, menos o atual.
+- Criar: PATCH `conta/livro-padrao` (`livro_id` de um livro de que a pessoa participa; outro dá erro de validação "Escolha um dos seus livros."). `Opcoes.vue` ganha "Livro padrão" com o nome do atual, abrindo uma folha de baixo com os livros. A frase da folha diz para que serve: "Para onde vão as receitas que você cria e as que chegam pelo Compartilhar."
+- Modificar (P54): `ReceitaController::create` aceita `?livro=` e manda `livros` e o `livroInicial` (o do endereço, se a pessoa participa; senão, o de destino de hoje). O `store` aceita `livro_id` (só um livro de que a pessoa participa; outro é erro de validação); sem `livro_id`, usa o `livroDeDestino` como hoje.
+- Modificar: `Formulario.vue` ganha o campo "Livro" na receita nova, só com mais de um livro; `BotaoNovaReceita.vue` leva o `livro` do filtro da lista para o endereço.
+- Teste: `tests/Feature/Receitas/MoverTest.php`, `tests/Feature/Conta/LivroPadraoTest.php` e casos novos em `CriarReceitaTest.php`.
+
+- [ ] Testes: o autor move para outro livro dele; quem não é o autor 403; mover para livro alheio ou para o mesmo livro é recusado; estranho 404; depois de mover, os membros do livro antigo deixam de ver; o livro padrão muda e a receita nova vai para ele; livro padrão alheio é recusado; a receita nova vai para o `livro_id` escolhido; `livro_id` alheio é recusado; o `livroInicial` segue o `?livro=` e ignora livro alheio.
+- [ ] Capturas claras e escuras: a folha "Mover para", a folha do livro padrão e o formulário com o campo "Livro".
+- [ ] Commit: `Mover receita, livro padrão e livro da receita nova (passo 47)`.
+
+### Passo 47a: copiar receita para um livro meu (P55)
+
+**Arquivos:**
+- Modificar: `ReceitaPolicy`: `copiar(User, Receita, Livro $destino)`: quem vê a receita, para qualquer livro de que participa (inclusive o mesmo).
+- Criar: `app/Acoes/CopiarReceita.php` → `executar(Receita $original, Livro $destino, User $quem): Receita`. Numa transação, cria a receita nova com quem copiou como autor e copia título, descrição, porções, tempo, link de origem, idioma, situação, motivo do rascunho, ingredientes, passos e tipos (na mesma ordem). A foto e a miniatura são copiadas no disco com nomes novos, no padrão `receitas/<id>-<20 letras aleatórias>`. Se a cópia da foto falhar, nada é gravado.
+- Criar: POST `receitas/{receita}/copiar` (`can:ver` na rota; `livro_id` validado e `copiar` no controller). Vai para a receita nova com "Receita copiada para Meu livro".
+- Modificar: `Receita.vue`: "Copiar para um livro meu" no menu, para todo participante, abrindo a folha de baixo com os livros da pessoa.
+- Teste: `tests/Feature/Receitas/CopiarReceitaTest.php`.
+
+- [ ] Testes: a cópia tem quem copiou como autor e os mesmos campos, ingredientes, passos e tipos na ordem; editar ou apagar de vez a original não muda a cópia nem apaga a foto dela; os arquivos da foto são outros; as estrelas não vão; copiar para livro alheio é recusado; estranho e receita na lixeira dão 404; copiar duas vezes dá duas cópias.
+- [ ] Capturas claras e escuras: a folha "Copiar para" e a receita copiada.
+- [ ] Commit: `Copiar receita para um livro meu (passo 47a)`.
+
+### Passo 48: 🙋 publicar e testar com a família
+
+- [ ] Publicar (`echo producao | powershell -File producao/publicar.ps1`, depois do `git push`). Conferir que a migração do `avisado_em` rodou.
+- [ ] O Sergio, no celular: criar o livro "Família" e adicionar uma pessoa da família pelo e-mail (ela precisa ter conta; se não tiver, convidar antes). Com ela, conferir:
+  - o aviso "Sergio pôs você no livro Família";
+  - ela adiciona uma receita na Família, e o Sergio vê, mas não edita;
+  - o Sergio "tira do livro" essa receita, e ela continua no livro pessoal da pessoa;
+  - ela copia uma receita do Sergio para o livro pessoal dela;
+  - o Sergio move uma receita dele para a Família e escolhe a Família como livro padrão.
+- [ ] Atualizar o `docs/permissoes.md`, o README (roteiro e "Situação"), o `CLAUDE.md` e o checklist. Commit.
+
+### Passo 48a: excluir a própria conta (design 5.14)
+
+**Arquivos:**
+- Criar: `app/Acoes/ExcluirConta.php` → `executar(User $usuario): void`. Numa transação, nesta ordem:
+  1. os livros compartilhados de que ela é dona: com membros, o **membro mais antigo** (`membros()` já vem nessa ordem) vira o dono e sai de `livro_membros`; sem membros, `ApagarLivro`;
+  2. as receitas dela na lixeira, em qualquer livro, são apagadas de vez;
+  3. o livro pessoal é apagado com as receitas dele;
+  4. as receitas dela nos livros dos outros ficam com `autor_id` nulo ("autor removido");
+  5. a conta é apagada (favoritos e `livro_membros` vão em cascata), e as sessões dela são encerradas (`EncerrarOutrasSessoes` e a sessão atual).
+  Depois do *commit*, as fotos das receitas apagadas e a foto do perfil saem do disco.
+- Criar: GET `conta/excluir` e DELETE `conta` (`ContaController`): a senha atual é obrigatória (`current_password`), com limite de tentativas como no "mudar a senha". Se for o único administrador, a tela explica que não dá para excluir, não mostra o botão, e o DELETE responde 403.
+- Criar: `pages/conta/Excluir.vue`: o que acontece, em frases curtas (o livro pessoal some; as receitas nos livros dos outros ficam como "autor removido"; os seus livros compartilhados passam para o membro mais antigo ou são apagados; não tem volta), o campo de senha e o botão vermelho "Excluir minha conta para sempre". Depois, a tela de login com "Sua conta foi excluída".
+- Modificar: `Opcoes.vue` ganha "Excluir minha conta" logo antes de "Sair", em vermelho.
+- Teste: `tests/Feature/Conta/ExcluirContaTest.php`, um teste por regra.
+
+- [ ] Testes: senha errada não apaga nada; o livro pessoal, as receitas dele e as fotos somem; a receita dela no livro de outro fica como "autor removido", e o dono do livro passa a editá-la; o livro dela com membros passa ao membro mais antigo, que sai de `livro_membros`, e nenhuma receita dos outros se perde (ponto de atenção 6); o livro dela sem membros é apagado; as receitas dela na lixeira são apagadas de vez; os favoritos e a foto do perfil somem; as sessões dela acabam, e a próxima visita cai no login; o único administrador não se exclui (403); um administrador com outro administrador se exclui.
+- [ ] Captura clara e escura da tela de exclusão e a lista das regras testadas para o Sergio.
+- [ ] Publicar com o OK do Sergio (depois do `git push`), e ele confere a exclusão com uma conta de teste convidada para isso.
+- [ ] Atualizar o README (fim da Fase 6), o `CLAUDE.md` e o checklist. Commit.
