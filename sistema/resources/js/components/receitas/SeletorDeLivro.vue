@@ -3,7 +3,8 @@
 // (docs/prototipos/seletor-de-livro.png, opção A).
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import type { LivroDaLista } from '@/types/receitas';
-import { Check, ChevronDown } from 'lucide-vue-next';
+import { Link } from '@inertiajs/vue3';
+import { Check, ChevronDown, Settings2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const props = defineProps<{
@@ -45,6 +46,9 @@ function escolher(livro: number | null) {
                 <span class="min-w-0 break-words">{{ livro.nome }}</span>
                 <Check v-if="livro.id === escolhido" class="h-5 w-5 flex-none text-bb-laranja" aria-hidden="true" />
             </button>
+            <Link :href="route('livros.index')" class="flex min-h-12 items-center gap-2 pt-1 text-[15px] font-bold text-bb-texto-suave">
+                <Settings2 class="h-4 w-4" aria-hidden="true" /> Gerenciar livros
+            </Link>
         </SheetContent>
     </Sheet>
 </template>

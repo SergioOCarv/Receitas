@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\FavoritoController;
+use App\Http\Controllers\LivroController;
 use App\Http\Controllers\LixeiraController;
 use App\Http\Controllers\ReceitaController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,15 @@ Route::middleware('auth')->group(function () {
     Route::controller(FavoritoController::class)->prefix('receitas/{receita}/favorito')->whereNumber('receita')->group(function () {
         Route::post('/', 'store')->can('favoritar', 'receita')->name('receitas.favoritar');
         Route::delete('/', 'destroy')->can('favoritar', 'receita')->name('receitas.desfavoritar');
+    });
+
+    Route::controller(LivroController::class)->prefix('livros')->group(function () {
+        Route::get('/', 'index')->name('livros.index');
+        Route::post('/', 'store')->name('livros.store');
+        Route::get('{livro}', 'show')->whereNumber('livro')->can('ver', 'livro')->name('livros.show');
+        Route::patch('{livro}', 'update')->whereNumber('livro')->can('renomear', 'livro')->name('livros.update');
+        Route::get('{livro}/apagar', 'confirmarApagar')->whereNumber('livro')->can('apagar', 'livro')->name('livros.confirmar-apagar');
+        Route::delete('{livro}', 'destroy')->whereNumber('livro')->can('apagar', 'livro')->name('livros.destroy');
     });
 
     // Lixeira: as rotas enxergam a receita apagada (withTrashed).

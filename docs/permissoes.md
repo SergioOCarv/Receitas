@@ -32,7 +32,12 @@ Nos exemplos, a **Ana** é dona do "Livro da família", a **Bia** é membro dele
 | Ver o livro | Quem participa | Quem não participa (para essa pessoa, o livro "não existe") | `membros_veem_o_livro...`, `o_livro_pessoal_e_so_do_dono` |
 | Adicionar receita | Quem participa | Quem não participa; ninguém adiciona no livro pessoal de outra pessoa | os mesmos |
 
-As regras de criar, renomear e apagar livros e de adicionar e remover membros chegam na Fase 6.
+| Criar livro compartilhado | Qualquer pessoa com conta, até 20; quem cria é o dono | O 21º livro | `criar_deixa_a_pessoa...`, `o_vigesimo_primeiro...` (`LivrosTest`) |
+| Renomear e apagar | Só o dono, em livro compartilhado | Os membros (403), quem não participa (404) e o próprio dono no livro pessoal (403) | `membro_nao_renomeia...`, `o_livro_pessoal_nao_muda...` (`LivrosTest`) |
+
+Apagar um livro não apaga receita: cada uma volta para o livro pessoal de quem a criou, e as de autor removido vão para o do dono (`apagar_devolve...`, `receita_sem_autor...`).
+
+As regras de adicionar e remover membros chegam no passo 45.
 
 ## Observações
 

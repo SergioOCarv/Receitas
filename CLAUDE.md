@@ -64,6 +64,7 @@ node scripts/conferir-tela-ligada.mjs          # trava da tela na receita (antes
 node scripts/capturar-busca.mjs                # busca sem acento e sem resultado (antes: o mesmo do capturar-receita)
 node scripts/capturar-filtros.mjs              # chips de filtro (antes: o mesmo do capturar-receita)
 node scripts/capturar-livros.mjs               # seletor de livro (antes: usuario-teste.php criar e receitas-de-teste.php criar livros)
+node scripts/capturar-meus-livros.mjs         # "Meus livros": criar, renomear e apagar (antes: o mesmo do capturar-livros)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
@@ -87,6 +88,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Receitas: `App\Acoes\SalvarReceita` e `SalvarFotoReceita` (`preparar` antes de gravar qualquer coisa); permissões em `ReceitaPolicy` e `LivroPolicy` (404 para quem não participa do livro, 403 para quem participa sem poder); nas rotas de editar e apagar a permissão vai na rota (`->can`), antes da validação.
 - Lista: a consulta fica em `App\Consultas\ListaDeReceitas`; busca e filtros vão no endereço, e a seta da receita volta a ele por `lib/enderecoDaLista.ts`.
 - Seletor de livro: linha própria acima dos chips, com folha de baixo (opção A, `docs/prototipos/seletor-de-livro.png`); some para quem tem um livro só.
+- Livros: `LivroController`, telas em `pages/livros/` (opção C de `docs/prototipos/livros.png`: "+" no alto, renomear e apagar nos três pontos). Devolver receitas ao autor é só pela `App\Acoes\DevolverReceitas`.
 - Lixeira: `LixeiraController`; a limpeza é o `model:prune` diário (`Receita::prunable`, fotos saem no `pruning`), agendado em `routes/console.php`; "Apagar de vez" usa o mesmo `prune()`.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
@@ -130,9 +132,9 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Onde paramos
 
-- Data: 2026-12-13
-- Item: C-44 Criar, renomear e apagar livro compartilhado
-- Situação: Fase 6 detalhada no plano (P51 a P55 = 1; passo 47a novo, copiar receita); nada de código começado.
-- Próximo passo: passo 44, que começa mostrando as opções de layout de "Meus livros" e da tela do livro (`docs/prototipos/livros.png`) antes do código.
+- Data: 2026-12-21
+- Item: C-45 Membros
+- Situação: C-44 pronto e testado no Docker (opção C); ainda não publicado (publicação no C-48).
+- Próximo passo: passo 45 (na tela do livro, pessoas e "+ Adicionar pessoa" em folha de baixo, como na opção C).
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

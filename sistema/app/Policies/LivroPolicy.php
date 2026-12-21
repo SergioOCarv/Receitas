@@ -19,4 +19,24 @@ class LivroPolicy
     {
         return $livro->temMembro($usuario);
     }
+
+    public function renomear(User $usuario, Livro $livro): Response
+    {
+        return $this->doDono($usuario, $livro);
+    }
+
+    public function apagar(User $usuario, Livro $livro): Response
+    {
+        return $this->doDono($usuario, $livro);
+    }
+
+    /** Só o dono, e nunca no livro pessoal. Quem não participa recebe 404; quem participa, 403. */
+    private function doDono(User $usuario, Livro $livro): Response
+    {
+        if (! $livro->temMembro($usuario)) {
+            return Response::denyAsNotFound();
+        }
+
+        return (int) $livro->dono_id === (int) $usuario->id && ! $livro->e_pessoal ? Response::allow() : Response::deny();
+    }
 }

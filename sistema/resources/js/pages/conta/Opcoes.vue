@@ -4,7 +4,7 @@ import BolinhaUsuario from '@/components/BolinhaUsuario.vue';
 import InputError from '@/components/InputError.vue';
 import type { SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { Camera, ChevronLeft,ChevronRight, KeyRound, LoaderCircle, LogOut, ShieldCheck, Trash2 } from 'lucide-vue-next';
+import { BookOpen, Camera, ChevronLeft,ChevronRight, KeyRound, LoaderCircle, LogOut, ShieldCheck, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 defineProps<{
@@ -126,6 +126,11 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
                 <Link v-if="usuario.e_admin" :href="route('admin.convites.index')" :class="item">
                     <ShieldCheck class="h-5 w-5" />
                     <span class="flex-1">Administração</span>
+                    <ChevronRight class="h-5 w-5 text-bb-texto-suave" />
+                </Link>
+                <Link :href="route('livros.index')" :class="item">
+                    <BookOpen class="h-5 w-5" />
+                    <span class="flex-1">Meus livros</span>
                     <ChevronRight class="h-5 w-5 text-bb-texto-suave" />
                 </Link>
                 <Link :href="route('conta.senha')" :class="item">
