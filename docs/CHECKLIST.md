@@ -7,7 +7,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 6 – Livros compartilhados
-- [ ] C-44 Criar, renomear e apagar livro
 - [ ] C-45 Membros
 - [ ] C-46 Tirar receita do livro
 - [ ] C-47 Mover receita, livro padrão e livro da receita nova
@@ -131,3 +130,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fase 6 – Livros compartilhados
 - [x] C-43 Detalhar a fase – 2026-12-13, `b3c8868` (P51 a P55 = 1)
+- [x] C-44 Criar, renomear e apagar livro – 2026-12-21, `eb91c34` (opção C, `docs/prototipos/livros.png`)
