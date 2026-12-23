@@ -38,7 +38,7 @@ Fora do projeto: `C:\Receitas-producao\` (`segredos`, `fotos`, `backup`).
 
 ## Comandos
 
-Antes de tudo, ligar o Docker de testes: `powershell -File C:\Automacao\docker-ligar.ps1` (desligar no fim: `docker-desligar.ps1`).
+Antes de tudo, ligar o Docker de testes: `powershell -File C:\Automacao\docker-ligar.ps1`. **Não desligar sem perguntar ao Sergio** (decisão de 2026-12-23): o Docker é compartilhado com outros projetos.
 
 ```bash
 scripts/dc.sh php artisan test                 # todos os testes (SQLite em memória)
