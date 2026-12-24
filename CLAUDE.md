@@ -67,6 +67,7 @@ node scripts/capturar-livros.mjs               # seletor de livro (antes: usuari
 node scripts/capturar-meus-livros.mjs         # "Meus livros": criar, renomear e apagar (antes: o mesmo do capturar-livros)
 node scripts/capturar-membros.mjs              # pessoas do livro: aviso, adicionar, remover e sair (antes: o mesmo do capturar-livros)
 node scripts/capturar-tirar-do-livro.mjs       # "Tirar do livro" (antes: usuario-teste.php criar e receitas-de-teste.php criar dono)
+node scripts/capturar-mover.mjs                # livro da receita nova, mover e livro padrão (antes: o mesmo do capturar-livros)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
@@ -89,7 +90,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Foto (perfil e receita): conferências e limites num lugar só, `App\Support\LeitorDeImagem` (tamanho, quadros, pontos somados e teto do ImageMagick). Não contornar.
 - Receitas: `App\Acoes\SalvarReceita` e `SalvarFotoReceita` (`preparar` antes de gravar qualquer coisa); permissões em `ReceitaPolicy` e `LivroPolicy` (404 para quem não participa do livro, 403 para quem participa sem poder); nas rotas de editar e apagar a permissão vai na rota (`->can`), antes da validação.
 - Lista: a consulta fica em `App\Consultas\ListaDeReceitas`; busca e filtros vão no endereço, e a seta da receita volta a ele por `lib/enderecoDaLista.ts`.
-- Seletor de livro: linha própria acima dos chips, com folha de baixo (opção A, `docs/prototipos/seletor-de-livro.png`); some para quem tem um livro só.
+- Seletor de livro: linha própria acima dos chips, com folha de baixo (opção A, `docs/prototipos/seletor-de-livro.png`); some para quem tem um livro só. Toda escolha de livro usa a `FolhaDeLivros.vue` e, no servidor, a regra `App\Support\LivroDaPessoa`; o destino da receita nova sem escolha é o `User::livroDeDestino()`.
 - Livros: `LivroController`, telas em `pages/livros/` (opção C de `docs/prototipos/livros.png`: "+" no alto, renomear e apagar nos três pontos). Devolver receitas ao autor é só pela `App\Acoes\DevolverReceitas`; tirar alguém do livro, só pela `RemoverMembro`. Pessoas do livro: `MembroController`. O aviso "Ana pôs você no livro" sai uma vez só (`livro_membros.avisado_em`).
 - Lixeira: `LixeiraController`; a limpeza é o `model:prune` diário (`Receita::prunable`, fotos saem no `pruning`), agendado em `routes/console.php`; "Apagar de vez" usa o mesmo `prune()`.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
@@ -136,8 +137,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-24
-- Item: C-47 Mover receita, livro padrão e livro da receita nova
-- Situação: C-44, C-45 e C-46 prontos e testados no Docker; ainda não publicados (publicação no C-48, que roda a migração `avisado_em`).
-- Próximo passo: passo 47 do plano.
+- Item: C-47a Copiar receita para um livro meu
+- Situação: C-44 a C-47 prontos e testados no Docker; ainda não publicados (publicação no C-48, que roda a migração `avisado_em`).
+- Próximo passo: passo 47a do plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.
