@@ -6,7 +6,7 @@ import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
 import type { LivroDaLista } from '@/types/receitas';
 import type { SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { BookMarked, BookOpen, Camera, ChevronLeft,ChevronRight, KeyRound, LoaderCircle, LogOut, ShieldCheck, Trash2 } from 'lucide-vue-next';
+import { BookMarked, BookOpen, Camera, ChevronLeft,ChevronRight, KeyRound, LoaderCircle, LogOut, ShieldCheck, Trash2, UserX } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const props = defineProps<{
@@ -167,6 +167,11 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
                     <Trash2 class="h-5 w-5" />
                     <span class="flex-1">Apagadas recentemente</span>
                     <ChevronRight class="h-5 w-5 text-bb-texto-suave" />
+                </Link>
+                <Link :href="route('conta.confirmar-excluir')" :class="[item, 'text-red-600 dark:text-red-400']">
+                    <UserX class="h-5 w-5" />
+                    <span class="flex-1">Excluir minha conta</span>
+                    <ChevronRight class="h-5 w-5" />
                 </Link>
                 <button type="button" :disabled="saindo" @click="sair" :class="[item, 'disabled:opacity-60']">
                     <LogOut class="h-5 w-5" />

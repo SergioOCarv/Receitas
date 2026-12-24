@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Acoes\EncerrarOutrasSessoes;
+use App\Acoes\ExcluirConta;
 use App\Acoes\SalvarFotoPerfil;
 use App\Consultas\ListaDeReceitas;
 use App\Support\LeitorDeImagem;
@@ -10,6 +11,7 @@ use App\Support\LimiteDeSenha;
 use App\Support\LivroDaPessoa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
@@ -76,13 +78,7 @@ class ContaController extends Controller
     {
         $usuario = $request->user();
         $chave = 'trocar-senha|'.$usuario->id;
-        LimiteDeSenha::conferir($chave, 'current_password');
-
-        if (! Hash::check((string) $request->input('current_password'), $usuario->password)) {
-            LimiteDeSenha::errou($chave);
-
-            throw ValidationException::withMessages(['current_password' => __('auth.password')]);
-        }
+        $this->conferirSenhaAtual($request, $chave);
 
         $dados = $request->validate([
             'password' => ['required', 'confirmed', Password::defaults()],
@@ -94,6 +90,43 @@ class ContaController extends Controller
         $encerrar->executar($usuario, $request->session()->getId());
 
         return to_route('conta')->with('status', 'Senha alterada.');
+    }
+
+    /** O que acontece ao excluir a conta, e a senha (passo 48a). */
+    public function confirmarExcluir(Request $request): Response
+    {
+        return Inertia::render('conta/Excluir', ['unicoAdmin' => $request->user()->eUnicoAdmin()]);
+    }
+
+    /** Na hora e sem volta. */
+    public function excluir(Request $request, ExcluirConta $excluir): RedirectResponse
+    {
+        $usuario = $request->user();
+        abort_if($usuario->eUnicoAdmin(), 403);
+        $chave = 'excluir-conta|'.$usuario->id;
+        $this->conferirSenhaAtual($request, $chave);
+        LimiteDeSenha::acertou($chave);
+
+        $excluir->executar($usuario);
+
+        // Não o logout() comum: ele grava um token novo no usuário, que já não existe.
+        Auth::guard('web')->logoutCurrentDevice();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return to_route('login')->with('status', 'Sua conta foi excluída.');
+    }
+
+    /** Confere `current_password`, com limite de tentativas por chave. */
+    private function conferirSenhaAtual(Request $request, string $chave): void
+    {
+        LimiteDeSenha::conferir($chave, 'current_password');
+
+        if (! Hash::check((string) $request->input('current_password'), $request->user()->password)) {
+            LimiteDeSenha::errou($chave);
+
+            throw ValidationException::withMessages(['current_password' => __('auth.password')]);
+        }
     }
 
     /** Volta para a bolinha com a inicial. */

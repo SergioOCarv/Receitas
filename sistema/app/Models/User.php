@@ -98,6 +98,18 @@ class User extends Authenticatable
         $this->notify(new RedefinirSenhaNotification($token));
     }
 
+    /** Administradores que conseguem entrar. */
+    public function scopeAdministradoresAtivos(Builder $consulta): void
+    {
+        $consulta->where('e_admin', true)->whereNull('bloqueado_em');
+    }
+
+    /** Quem é o único administrador não pode excluir a própria conta. */
+    public function eUnicoAdmin(): bool
+    {
+        return $this->e_admin && ! self::administradoresAtivos()->whereKeyNot($this->id)->exists();
+    }
+
     public function estaBloqueado(): bool
     {
         return $this->bloqueado_em !== null;

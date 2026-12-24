@@ -14,4 +14,6 @@ Route::middleware('auth')->group(function () {
     Route::put('conta/senha', [ContaController::class, 'atualizarSenha'])->name('conta.senha.atualizar');
     Route::post('conta/foto', [ContaController::class, 'salvarFoto'])->name('conta.foto');
     Route::delete('conta/foto', [ContaController::class, 'tirarFoto'])->name('conta.foto.tirar');
+    Route::get('conta/excluir', [ContaController::class, 'confirmarExcluir'])->name('conta.confirmar-excluir');
+    Route::delete('conta', [ContaController::class, 'excluir'])->name('conta.excluir');
 });

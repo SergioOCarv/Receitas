@@ -12,16 +12,6 @@ class LimpezaDoKitTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_nao_existe_excluir_conta(): void
-    {
-        $usuario = User::factory()->create();
-
-        $resposta = $this->actingAs($usuario)->delete('/conta', ['password' => 'password']);
-
-        $this->assertContains($resposta->getStatusCode(), [404, 405]);
-        $this->assertNotNull($usuario->fresh());
-    }
-
     public function test_nao_existe_verificacao_de_email(): void
     {
         $usuario = User::factory()->unverified()->create();

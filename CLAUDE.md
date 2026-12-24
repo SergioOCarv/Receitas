@@ -41,8 +41,9 @@ Fora do projeto: `C:\Receitas-producao\` (`segredos`, `fotos`, `backup`).
 Antes de tudo, ligar o Docker de testes: `powershell -File C:\Automacao\docker-ligar.ps1`. **Não desligar sem perguntar ao Sergio** (decisão de 2026-12-23): o Docker é compartilhado com outros projetos.
 
 ```bash
-scripts/dc.sh php artisan test                 # todos os testes (SQLite em memória)
-scripts/dc.sh php artisan test --filter NomeDoTeste
+scripts/testes.sh                              # todos os testes, numa cópia em /tmp do contêiner (uns 20 s)
+scripts/testes.sh NomeDoTeste                  # só um
+scripts/dc.sh php artisan test                 # o mesmo, sem a cópia (minutos; use se desconfiar da cópia)
 scripts/dc.sh php artisan migrate              # migrações no banco receitas (MariaDB de testes)
 scripts/dc.sh php artisan queue:work --stop-when-empty   # envia os e-mails da fila no Docker de testes
 scripts/dc.sh php ../scripts/criar-banco.php   # cria o banco receitas, se não existir
@@ -69,6 +70,7 @@ node scripts/capturar-membros.mjs              # pessoas do livro: aviso, adicio
 node scripts/capturar-tirar-do-livro.mjs       # "Tirar do livro" (antes: usuario-teste.php criar e receitas-de-teste.php criar dono)
 node scripts/capturar-mover.mjs                # livro da receita nova, mover e livro padrão (antes: o mesmo do capturar-livros)
 node scripts/capturar-copiar.mjs               # "Copiar para um livro meu" (antes: o mesmo do capturar-livros)
+node scripts/capturar-excluir-conta.mjs        # EXCLUI o usuário de teste (antes: o mesmo do capturar-tirar-do-livro)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
@@ -79,7 +81,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ```
 
 - O `dc.sh` roda como o usuário `ipsim` (o mesmo do Apache). Não passe `$variáveis` direto pelo `wsl.exe` (ver `LICOES.md`): use um script `.php` em `scripts/`.
-- **Antes de commitar, rode `scripts/dc.sh php artisan test` sozinho e confira o código de saída** (0 = tudo passou). Não encadeie com `| grep ... &&`: o `grep` dá certo mesmo com teste falhando, e o commit sai quebrado.
+- **Antes de commitar, rode `scripts/testes.sh` sozinho e confira o código de saída** (0 = tudo passou). Não encadeie com `| grep ... &&`: o `grep` dá certo mesmo com teste falhando, e o commit sai quebrado.
 - **Produção (no ar desde 2026-11-27):** publicar com `echo producao | powershell -File producao/publicar.ps1` (só depois do `git push`, porque ele puxa o `main` do GitHub). Logs e reinício em `producao/LEIA-ME.md`. O app só aceita o host do `APP_URL` (`trustHosts`): pelo próprio notebook, teste com `curl.exe -H "Host: vps-claude.tail263835.ts.net" http://localhost:8095/login`. O IP real vem do `X-Forwarded-For` do Funnel (`trustProxies` em `bootstrap/app.php`, teste `IpRealTest`).
 - Endereço `/receitas` no Docker de testes: `Alias` em `C:\Projetos AI\Teste-de-apps-pre-producao\config\sites.conf` e `servidor.conf`.
 
@@ -96,6 +98,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Livros: `LivroController`, telas em `pages/livros/` (opção C de `docs/prototipos/livros.png`: "+" no alto, renomear e apagar nos três pontos). Devolver receitas ao autor é só pela `App\Acoes\DevolverReceitas`; tirar alguém do livro, só pela `RemoverMembro`. Pessoas do livro: `MembroController`. O aviso "Ana pôs você no livro" sai uma vez só (`livro_membros.avisado_em`).
 - Lixeira: `LixeiraController`; a limpeza é o `model:prune` diário (`Receita::prunable`, fotos saem no `pruning`), agendado em `routes/console.php`; "Apagar de vez" usa o mesmo `prune()`.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
+- Excluir a conta: só pela `App\Acoes\ExcluirConta`. Depois de apagar o usuário, usar `logoutCurrentDevice()`: o `logout()` comum grava um token no usuário que já não existe. Tabela nova com dado pessoal precisa entrar nela.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
 
 ## Para a Fase 7 (resultado da Fase 0)

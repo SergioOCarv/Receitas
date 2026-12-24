@@ -43,6 +43,14 @@ Apagar um livro não apaga receita: cada uma volta para o livro pessoal de quem 
 
 Quem sai ou é removido leva as receitas que criou, inclusive as da lixeira, para o livro pessoal (`remover_leva_as_receitas...`).
 
+## Conta
+
+| Ação | Quem pode | Quem não pode | Teste |
+|---|---|---|---|
+| Excluir a própria conta (na hora, com a senha) | Qualquer pessoa | O único administrador que consegue entrar (403) | `ExcluirContaTest` |
+
+Ao excluir a conta: o livro pessoal e a lixeira da pessoa somem, com as fotos; as receitas dela nos livros dos outros ficam como "autor removido"; cada livro compartilhado dela passa ao membro mais antigo ou, sem membros, é apagado com as receitas. O convite que a pessoa aceitou é apagado, e os que ela enviou como administradora passam a outro administrador.
+
 ## Observações
 
 - **Ser administrador não dá acesso às receitas dos outros.** No teste, o Caio é administrador e não vê nada do "Livro da família".
