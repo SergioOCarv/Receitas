@@ -66,6 +66,7 @@ node scripts/capturar-filtros.mjs              # chips de filtro (antes: o mesmo
 node scripts/capturar-livros.mjs               # seletor de livro (antes: usuario-teste.php criar e receitas-de-teste.php criar livros)
 node scripts/capturar-meus-livros.mjs         # "Meus livros": criar, renomear e apagar (antes: o mesmo do capturar-livros)
 node scripts/capturar-membros.mjs              # pessoas do livro: aviso, adicionar, remover e sair (antes: o mesmo do capturar-livros)
+node scripts/capturar-tirar-do-livro.mjs       # "Tirar do livro" (antes: usuario-teste.php criar e receitas-de-teste.php criar dono)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
@@ -135,8 +136,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-24
-- Item: C-46 Tirar receita do livro
-- Situação: C-44 e C-45 prontos e testados no Docker; ainda não publicados (publicação no C-48, que roda a migração `avisado_em`).
-- Próximo passo: passo 46 ("Tirar do livro" nos três pontos da receita, com confirmação em folha de baixo).
+- Item: C-47 Mover receita, livro padrão e livro da receita nova
+- Situação: C-44, C-45 e C-46 prontos e testados no Docker; ainda não publicados (publicação no C-48, que roda a migração `avisado_em`).
+- Próximo passo: passo 47 do plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.
