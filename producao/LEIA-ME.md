@@ -24,12 +24,13 @@ O leitor de links (Chromium sem tela + `yt-dlp`) vira mais um contêiner na Fase
 | `codigo\` | clone do repositório (ninguém edita à mão: só o `publicar.ps1`) |
 | `segredos\` | `.env` (modelo: `env.producao.exemplo`) e `compose.env` (`BANCO_SENHA_ROOT=...`) |
 | `fotos\` | fotos das receitas e dos perfis (`storage/app/public` do Laravel) |
+| `paginas\` | fotos de páginas impressas à espera de leitura e conferência; privadas (`storage/app/private/paginas`) |
 | `backup\` | cópias do backup diário (Fase 11) |
 | `publicar.log` | histórico das publicações |
 
 ## Primeira publicação
 
-1. Crie `C:\Receitas-producao\` com as subpastas `segredos`, `fotos` e `backup` (o `codigo` é clonado pelo script).
+1. Crie `C:\Receitas-producao\` com as subpastas `segredos`, `fotos`, `paginas` e `backup` (o `codigo` é clonado pelo script).
 2. Copie `env.producao.exemplo` para `segredos\.env`. Deixe a `APP_KEY` vazia (o script gera).
 3. Crie `segredos\compose.env` com a linha `BANCO_SENHA_ROOT=<senha forte>` e ponha a **mesma** senha em `DB_PASSWORD` do `segredos\.env`.
 4. Rode `powershell -File producao\publicar.ps1 -WhatIf` para ver os passos, depois `-Primeira`.

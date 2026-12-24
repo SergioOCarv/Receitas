@@ -28,6 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Fora do ambiente local, só aceita o endereço do APP_URL (o do Funnel).
         $middleware->trustHosts();
 
+        // O Compartilhar do Android não manda o token. Essa rota só redireciona, não grava nada.
+        $middleware->validateCsrfTokens(except: ['compartilhar']);
+
         $middleware->alias(['admin' => SomenteAdmin::class]);
 
         // Quem já entrou e abre uma tela só de visitante (login, convite) vai para a lista.

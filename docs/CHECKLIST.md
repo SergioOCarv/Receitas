@@ -7,8 +7,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 7 – Adicionar pelo Compartilhar
-- [ ] C-49 Detalhar a fase (P56 a P59 = 1; detalhe escrito e teste de foto feito em 2026-12-24, falta o OK do Sergio)
-- [ ] C-50 App no menu Compartilhar
 - [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular
 - [ ] C-51 Leitura segura da página
 - [ ] C-52 Leitor de sites
@@ -134,3 +132,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-47a Copiar receita para um livro meu – 2026-12-24, `1bf455c`
 - [x] C-48 🙋 Publicar e testar com a família – 2026-12-24, `5f05a0b`, conferido no celular (a folha "Novo livro" subiu para o alto, fora do teclado)
 - [x] C-48a Excluir a própria conta – 2026-12-24, `83fe4cd`, publicado e conferido no celular com uma conta de teste
+
+### Fase 7 – Adicionar pelo Compartilhar
+- [x] C-49 Detalhar a fase – 2026-12-24, `6c2d6b8` (P56 a P60 = 1; leitura de foto testada)
+- [x] C-50 App no menu Compartilhar – 2026-12-24, falta publicar (C-50a)

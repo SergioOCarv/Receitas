@@ -32,13 +32,13 @@ if [ -n "$1" ]; then rodar receitas0 --filter "$1"; exit $?; fi
 saidas=$(mktemp -d); pids=()
 rodar receitas1 tests/Feature/Receitas >"$saidas/1" 2>&1 & pids+=($!)
 rodar receitas2 tests/Feature/Contas tests/Feature/Auth tests/Unit >"$saidas/2" 2>&1 & pids+=($!)
-rodar receitas3 tests/Feature/Livros tests/Feature/Admin $(ls tests/Feature/*Test.php) >"$saidas/3" 2>&1 & pids+=($!)
+rodar receitas3 tests/Feature/Livros tests/Feature/Admin tests/Feature/Importacao $(ls tests/Feature/*Test.php) >"$saidas/3" 2>&1 & pids+=($!)
 falhou=0
 for pid in "${pids[@]}"; do wait "$pid" || falhou=1; done
 grep -hE "⨯|FAILED|Tests:" "$saidas"/*
 # Pasta nova em tests/Feature precisa entrar numa das partes acima.
 for pasta in tests/Feature/*/ tests/*/; do
-  case "$pasta" in tests/Feature/|tests/Unit/|tests/js/|tests/arquivos/|tests/Feature/Receitas/|tests/Feature/Contas/|tests/Feature/Auth/|tests/Feature/Livros/|tests/Feature/Admin/) ;;
+  case "$pasta" in tests/Feature/|tests/Unit/|tests/js/|tests/arquivos/|tests/Feature/Receitas/|tests/Feature/Contas/|tests/Feature/Auth/|tests/Feature/Livros/|tests/Feature/Admin/|tests/Feature/Importacao/) ;;
     *) echo "Fora das partes: $pasta"; falhou=1 ;; esac
 done
 [ $falhou = 0 ] && echo "Tudo passou." || echo "HÁ FALHAS (detalhes em $saidas)."

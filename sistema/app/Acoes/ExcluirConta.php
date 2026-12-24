@@ -4,6 +4,8 @@ namespace App\Acoes;
 
 use App\Models\Convite;
 use App\Models\Livro;
+use App\Models\PaginaDoPedido;
+use App\Models\PedidoDeImportacao;
 use App\Models\Receita;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +26,7 @@ class ExcluirConta
 
     public function executar(User $usuario): void
     {
-        $arquivos = DB::transaction(function () use ($usuario) {
+        [$arquivos, $paginas] = DB::transaction(function () use ($usuario) {
             // Trava os administradores: dois saindo ao mesmo tempo não deixam o app sem nenhum.
             User::where('e_admin', true)->lockForUpdate()->get();
             abort_if($usuario->eUnicoAdmin(), 403);
@@ -39,6 +41,10 @@ class ExcluirConta
             ];
             Livro::whereKey($pessoais)->delete();
 
+            $pedidos = PedidoDeImportacao::where('user_id', $usuario->id)->pluck('id');
+            $paginas = PaginaDoPedido::whereIn('pedido_id', $pedidos)->pluck('arquivo')->all();
+            PedidoDeImportacao::whereKey($pedidos)->delete();
+
             $this->tirarDosConvites($usuario);
             DB::table('password_reset_tokens')->where('email', $usuario->email)->delete();
             $this->encerrar->executar($usuario);
@@ -47,11 +53,12 @@ class ExcluirConta
             // favoritos e participações somem.
             User::whereKey($usuario->id)->delete();
 
-            return $arquivos;
+            return [$arquivos, $paginas];
         });
 
         // Só depois de o banco confirmar: arquivo apagado não volta.
         Storage::disk('public')->delete(array_filter($arquivos));
+        Storage::disk('local')->delete($paginas);
     }
 
     /** O membro mais antigo vira o dono; sem membros, o livro acaba. */

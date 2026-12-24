@@ -11,6 +11,7 @@ $app = require __DIR__ . '/../sistema/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 use App\Models\Livro;
+use App\Models\PedidoDeImportacao;
 use App\Models\Receita;
 use App\Models\User;
 use App\Support\TextoDeBusca;
@@ -33,6 +34,12 @@ $acao = $argv[1] ?? '';
 Receita::withTrashed()->where('livro_id', $livro->id)->get()->each(function (Receita $receita) use ($disco) {
     $disco->delete(array_filter([$receita->foto, $receita->foto_miniatura]));
     $receita->forceDelete();
+});
+
+// Os pedidos do Compartilhar (capturar-compartilhar.mjs), com as fotos das páginas.
+PedidoDeImportacao::where('user_id', $usuario->id)->get()->each(function (PedidoDeImportacao $pedido) {
+    Storage::disk('local')->deleteDirectory(PedidoDeImportacao::PASTA . "/{$pedido->id}");
+    $pedido->delete();
 });
 
 // Os livros compartilhados de exemplo também saem sempre (o "Domingo" é do capturar-membros.mjs).

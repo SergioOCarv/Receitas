@@ -5,11 +5,14 @@ namespace Tests\Feature\Contas;
 use App\Acoes\CriarConta;
 use App\Models\Convite;
 use App\Models\Livro;
+use App\Models\PedidoDeImportacao;
 use App\Models\Receita;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -257,5 +260,23 @@ class ExcluirContaTest extends TestCase
 
         $this->actingAs($this->ana)->get('/conta/excluir')
             ->assertInertia(fn (Assert $tela) => $tela->component('conta/Excluir', false)->where('unicoAdmin', false));
+    }
+
+    public function test_os_pedidos_de_importacao_e_as_fotos_das_paginas_somem(): void
+    {
+        Storage::fake('local');
+        foreach ([$this->ana, $this->bia] as $pessoa) {
+            $this->actingAs($pessoa)->post('/importacoes', [
+                'envio' => (string) Str::uuid(),
+                'fotos' => [UploadedFile::fake()->image('pagina.jpg')],
+            ])->assertSessionHasNoErrors();
+        }
+        [$dela, $daBia] = PedidoDeImportacao::with('paginas')->orderBy('id')->get()->map(fn ($p) => $p->paginas[0]->arquivo);
+
+        $this->excluir()->assertRedirect();
+
+        $this->assertSame([$this->bia->id], PedidoDeImportacao::pluck('user_id')->all());
+        Storage::disk('local')->assertMissing($dela);
+        Storage::disk('local')->assertExists($daBia);
     }
 }

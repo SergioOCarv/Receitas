@@ -14,6 +14,8 @@ x-app: &app
     - /mnt/c/Receitas-producao/backup:/backup
     # Fotos das receitas e dos perfis: fora da pasta do codigo, para o git e as publicacoes nao mexerem nelas.
     - /mnt/c/Receitas-producao/fotos:/app/sistema/storage/app/public
+    # Fotos das paginas impressas, a espera da leitura e da conferencia: privadas, fora da pasta publica.
+    - /mnt/c/Receitas-producao/paginas:/app/sistema/storage/app/private/paginas
   depends_on:
     banco:
       condition: service_healthy

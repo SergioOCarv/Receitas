@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\FavoritoController;
+use App\Http\Controllers\ImportacaoController;
 use App\Http\Controllers\LivroController;
 use App\Http\Controllers\LixeiraController;
 use App\Http\Controllers\MembroController;
@@ -15,7 +16,13 @@ Route::redirect('/', 'receitas')->name('home');
 // Endereço antigo da tela inicial (até o passo 30): quem tiver um link guardado não se perde.
 Route::redirect('dashboard', 'receitas');
 
+// Fora do login e do CSRF (bootstrap/app.php): é o Android quem chama. Não grava nada.
+Route::post('compartilhar', [ImportacaoController::class, 'semServiceWorker']);
+
 Route::middleware('auth')->group(function () {
+    Route::get('compartilhar', [ImportacaoController::class, 'create'])->name('importacoes.create');
+    Route::post('importacoes', [ImportacaoController::class, 'store'])->name('importacoes.store');
+
     Route::get('receitas', [ReceitaController::class, 'index'])->name('receitas.index');
     Route::get('receitas/nova', [ReceitaController::class, 'create'])->name('receitas.create');
     Route::post('receitas', [ReceitaController::class, 'store'])->name('receitas.store');

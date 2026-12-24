@@ -40,6 +40,11 @@ class Receita extends Model
         'link_origem',
     ];
 
+    protected function casts(): array
+    {
+        return ['a_conferir' => 'boolean'];
+    }
+
     /** O `titulo_busca` acompanha o título, por qualquer caminho que a receita seja gravada. */
     protected static function booted(): void
     {

@@ -942,6 +942,7 @@ Detalhado no passo 49 (2026-12-24). Pedido novo do Sergio: além de Instagram, Y
 - **P57 = 1:** até **4 fotos** da mesma receita por envio.
 - **P58 = 1:** a receita entra direto, com o aviso "Lida de uma foto: confira as quantidades" e um botão para ver a página. Ao tocar em "Conferi", o aviso some e a foto da página é apagada. A foto da página nunca vira capa.
 - **P59 = 1:** uma receita para cada uma completa na página, **até 3** por envio. As cortadas são ignoradas quando há uma completa.
+- **P60 = 1:** o rascunho que falhou na leitura tem o botão **"Ler de novo"** (passo 57). Cada tentativa conta no limite diário.
 
 Resultado do teste com fotos reais: `pesquisa/relatorio-foto.md` (quantidades certas, cerca de US$ 0,0011 a 0,0015 por receita). Letra cursiva e HEIC ainda sem teste.
 
@@ -976,6 +977,7 @@ Decisões minhas neste passo:
 - Criar: `app/Http/Controllers/ImportacaoController.php`: `GET compartilhar` (a página que envia sozinha), `POST importacoes` (cria o pedido). Se o `POST compartilhar` chegar ao servidor sem o *service worker*, a tela pede para abrir o app e compartilhar de novo.
 - Criar: `pages/importacao/Compartilhar.vue`: "Recebida! Adicionando ao livro X", "Essa receita já está no livro X" ou "Não achei um link nem uma foto". Botão "Ver minhas receitas".
 - Modificar: `ExcluirConta` apaga os pedidos e os arquivos das páginas.
+- Modificar (adiantado dos passos 56a e 56b, porque o 50a já publica o envio de fotos): `producao/Dockerfile` com `post_max_size` de 65 MB, para caber 4 originais de 15 MB, e a pasta privada `C:\Receitas-producao\paginas` no `compose.yaml`.
 - Testes: `tests/Feature/Importacao/CompartilharTest.php`, `tests/Unit/LinkCompartilhadoTest.php`, casos novos em `ExcluirContaTest`.
 
 - [ ] Testes: link no meio de texto com emoji; cada parâmetro de rastreio sai e os que identificam a página ficam; o mesmo link no mesmo livro avisa e não duplica, e em outro livro entra; receita na lixeira não conta como repetida; o mesmo `envio` duas vezes cria um pedido; `javascript:` e `file:` são recusados; sem login cai no login e volta; o pedido vai para o livro padrão; a exclusão da conta leva pedidos e arquivos.
@@ -985,7 +987,7 @@ Decisões minhas neste passo:
 
 ### Passo 50a: 🙋 publicar e testar o Compartilhar no celular
 
-- [ ] Publicar, com o OK do Sergio.
+- [ ] Criar a pasta `C:\Receitas-producao\paginas` e publicar, com o OK do Sergio.
 - [ ] No celular: compartilhar um link do Instagram, um do YouTube, um site e uma foto da Galeria, e ver "Recebida!" em cada um. O Android demora para perceber o `manifest` novo: se o Bom Bocado não aparecer no menu, desinstalar e instalar de novo.
 - [ ] Conferir no banco que os 4 pedidos chegaram certos.
 
@@ -1072,7 +1074,6 @@ Decisões minhas neste passo:
 - Modificar: `BotaoNovaReceita.vue` abre uma folha com "Escrever" e "Fotografar receita".
 - Criar: `pages/importacao/Fotografar.vue`: tirar foto ou escolher da galeria, até 4, com miniatura, remover e "Ler receita". Mostra uma dica curta: página inteira, boa luz, sem sombra.
 - Criar: `lib/reduzirFoto.ts`: reduz no celular antes de enviar (também no Compartilhar); se o navegador não abrir o formato (HEIC), manda a original.
-- Modificar: `producao/Dockerfile`: `post_max_size` de 25 MB para 65 MB, para caber até 4 originais de 15 MB.
 
 - [ ] Testes: 5 fotos são recusadas; o livro escolhido é respeitado e o alheio é recusado; os arquivos ficam na pasta privada; toque duplo cria um pedido; TypeScript do redutor.
 - [ ] Capturas claras e escuras da folha e da tela com 0, 1 e 4 fotos.
@@ -1084,7 +1085,6 @@ Decisões minhas neste passo:
 - **Antes do código:** opções em `docs/prototipos/conferir-receita.png` (o aviso na receita e a página aberta).
 - Modificar: `Receita.vue`: o aviso, "Ver a página" e "Conferi". Se o título foi deduzido ou há trecho duvidoso, o aviso diz qual.
 - Criar: `GET receitas/{receita}/paginas/{pagina}` e `POST receitas/{receita}/conferir`, com `ReceitaPolicy::conferir` (quem pode editar).
-- Modificar: `producao/compose.yaml`: pasta das páginas em `C:\Receitas-producao\paginas`, fora do código e fora da pasta pública.
 - Modificar: `CopiarReceita` leva o `a_conferir`; `prune` da receita apaga as páginas quando era a última do pedido.
 
 - [ ] Testes: a página abre para quem edita, 403 para o membro, 404 para o estranho e sem endereço público; "Conferi" tira o aviso e apaga os arquivos; com duas receitas no envio, só depois da segunda; editar não tira o aviso.
@@ -1095,8 +1095,9 @@ Decisões minhas neste passo:
 
 **Arquivos:**
 - Modificar: a lista mostra o contador de rascunhos e o de leituras em andamento, que se atualiza sozinho enquanto houver uma; a receita em rascunho mostra o motivo, o link ou a página e "Completar rascunho", que abre o formulário de sempre.
+- Modificar: "Ler de novo" (P60) no rascunho com `pedido_id`, para quem pode editar: o pedido volta para a fila e a leitura preenche **o mesmo rascunho**, sem criar outro. Fica desligado enquanto lê; não aparece quando a pessoa já completou o rascunho.
 
-- [ ] Testes: contador só dos livros da pessoa; motivo visível; "Salvar como receita" tira o selo e o motivo.
+- [ ] Testes: contador só dos livros da pessoa; motivo visível; "Salvar como receita" tira o selo e o motivo; "Ler de novo" reaproveita o rascunho, conta no limite, dá 403 ao membro e 404 ao estranho, e dois toques fazem uma leitura.
 - [ ] Capturas claras e escuras.
 - [ ] Commit: `Aviso e conclusão de rascunhos (passo 57)`.
 

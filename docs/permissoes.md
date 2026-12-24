@@ -43,13 +43,21 @@ Apagar um livro não apaga receita: cada uma volta para o livro pessoal de quem 
 
 Quem sai ou é removido leva as receitas que criou, inclusive as da lixeira, para o livro pessoal (`remover_leva_as_receitas...`).
 
+## Compartilhar (pedidos de importação)
+
+| Ação | Quem pode | Quem não pode | Teste |
+|---|---|---|---|
+| Mandar um link ou até 4 fotos | Quem entrou no app; vai para o livro padrão da pessoa | Quem não entrou (cai no login, e o envio espera no celular por até 1 hora) | `CompartilharTest` |
+
+As fotos das páginas ficam numa pasta privada, sem endereço público.
+
 ## Conta
 
 | Ação | Quem pode | Quem não pode | Teste |
 |---|---|---|---|
 | Excluir a própria conta (na hora, com a senha) | Qualquer pessoa | O único administrador que consegue entrar (403) | `ExcluirContaTest` |
 
-Ao excluir a conta: o livro pessoal e a lixeira da pessoa somem, com as fotos; as receitas dela nos livros dos outros ficam como "autor removido"; cada livro compartilhado dela passa ao membro mais antigo ou, sem membros, é apagado com as receitas. O convite que a pessoa aceitou é apagado, e os que ela enviou como administradora passam a outro administrador.
+Ao excluir a conta: o livro pessoal e a lixeira da pessoa somem, com as fotos; as receitas dela nos livros dos outros ficam como "autor removido"; cada livro compartilhado dela passa ao membro mais antigo ou, sem membros, é apagado com as receitas. Os pedidos de importação e as fotos das páginas também somem. O convite que a pessoa aceitou é apagado, e os que ela enviou como administradora passam a outro administrador.
 
 ## Observações
 

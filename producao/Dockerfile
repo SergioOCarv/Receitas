@@ -18,7 +18,7 @@ ENV TZ=America/Sao_Paulo \
 RUN sed -ri 's!/var/www/html!/app/sistema/public!g' /etc/apache2/sites-available/*.conf \
  && git config --system --add safe.directory '*' \
  && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
- && printf '%s\n' 'expose_php = Off' 'upload_max_filesize = 20M' 'post_max_size = 25M' 'memory_limit = 256M' \
+ && printf '%s\n' 'expose_php = Off' 'upload_max_filesize = 20M' 'post_max_size = 65M' 'memory_limit = 256M' \
       > "$PHP_INI_DIR/conf.d/zz-bombocado.ini"
 
 WORKDIR /app/sistema

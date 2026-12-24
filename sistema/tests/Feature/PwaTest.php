@@ -46,6 +46,18 @@ class PwaTest extends TestCase
         }
     }
 
+    public function test_manifest_recebe_link_e_foto_do_menu_compartilhar(): void
+    {
+        $alvo = $this->manifest()['share_target'];
+
+        $this->assertSame('./compartilhar', $alvo['action']);
+        $this->assertSame('POST', $alvo['method']);
+        $this->assertSame('multipart/form-data', $alvo['enctype']);
+        $this->assertSame(['title' => 'titulo', 'text' => 'texto', 'url' => 'link'], array_diff_key($alvo['params'], ['files' => 1]));
+        $this->assertSame('fotos', $alvo['params']['files'][0]['name']);
+        $this->assertContains('image/*', $alvo['params']['files'][0]['accept']);
+    }
+
     public function test_service_worker_existe(): void
     {
         $this->assertFileExists(public_path('sw.js'));

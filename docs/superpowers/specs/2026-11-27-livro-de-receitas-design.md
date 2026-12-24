@@ -89,7 +89,7 @@ Um livro de receitas no celular ou tablet Android. Quem vê uma receita no Insta
 - **IA:** Claude Haiku com resposta em formato fixo (JSON validado), com: `eh_receita`, título, descrição curta, porções, tempo, ingredientes (lista de textos, cada um com o nome do ingrediente separado para a busca), modo de preparo (lista de passos), tipos (somente da lista fixa, um ou mais) e idioma original.
 - **Sempre em português:** a IA traduz quando a receita vem em outro idioma. O link original fica guardado e visível na receita.
 - **Foto:** a imagem principal do post, vídeo ou página é **baixada e guardada no servidor** (os links do Instagram expiram), redimensionada para no máximo 1600 px de largura **(decisão minha)**.
-- **Falha** (não é receita, página bloqueada, vídeo só falado, limite estourado): salva **rascunho** com o link, a foto e o texto que deu para pegar.
+- **Falha** (não é receita, página bloqueada, vídeo só falado, limite estourado): salva **rascunho** com o link, a foto e o texto que deu para pegar. O rascunho tem o botão "Ler de novo", para falhas passageiras (P60, 2026-12-24).
 
 ### 5.4a Receita por foto de página impressa – incluído em 2026-12-24
 - Lê a receita de fotos de revista, livro, folheto ou folha impressa, em letra de forma. Teste em `pesquisa/relatorio-foto.md`.

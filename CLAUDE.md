@@ -71,6 +71,7 @@ node scripts/capturar-tirar-do-livro.mjs       # "Tirar do livro" (antes: usuari
 node scripts/capturar-mover.mjs                # livro da receita nova, mover e livro padrão (antes: o mesmo do capturar-livros)
 node scripts/capturar-copiar.mjs               # "Copiar para um livro meu" (antes: o mesmo do capturar-livros)
 node scripts/capturar-excluir-conta.mjs        # EXCLUI o usuário de teste (antes: o mesmo do capturar-tirar-do-livro)
+node scripts/capturar-compartilhar.mjs         # menu Compartilhar, com o service worker (antes: o mesmo do capturar-receita)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
@@ -87,7 +88,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Peças do app
 
-- PWA: `sistema/public/manifest.webmanifest` e `sw.js` feitos à mão (o `vite-plugin-pwa` gera o service worker em `public/build/`, que não controlaria o app todo); endereços relativos (`./`) para servir em `/receitas` e na raiz; registro em `sistema/resources/views/app.blade.php` com `asset()`. O `sw.js` ainda não guarda nada (cache na Fase 10).
+- PWA: `sistema/public/manifest.webmanifest` e `sw.js` feitos à mão (o `vite-plugin-pwa` gera o service worker em `public/build/`, que não controlaria o app todo); endereços relativos (`./`) para servir em `/receitas` e na raiz; registro em `sistema/resources/views/app.blade.php` com `asset()`. O `sw.js` só intercepta o `POST` de `compartilhar`; o cache das receitas vem na Fase 10.
 - Visual: cores em `sistema/resources/css/tema.css` (`--bb-*` e `--tipo-*`, claro e `.dark`), classes `bg-bb-*`, `text-bb-*`, `font-titulo` (Unbounded). O tema segue sempre o celular. Página de conferência `/amostra` (só local).
 - Tipos de receita: lista única em `App\Support\Tipos`, comparada com `resources/js/lib/tipos.ts` pelo `TiposTest`.
 - Foto (perfil e receita): conferências e limites num lugar só, `App\Support\LeitorDeImagem` (tamanho, quadros, pontos somados e teto do ImageMagick). Não contornar.
@@ -97,6 +98,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Seletor de livro: linha própria acima dos chips, com folha de baixo (opção A, `docs/prototipos/seletor-de-livro.png`); some para quem tem um livro só. Toda escolha de livro usa a `FolhaDeLivros.vue` e, no servidor, a regra `App\Support\LivroDaPessoa`; o destino da receita nova sem escolha é o `User::livroDeDestino()`.
 - Livros: `LivroController`, telas em `pages/livros/` (opção C de `docs/prototipos/livros.png`: "+" no alto, renomear e apagar nos três pontos). Devolver receitas ao autor é só pela `App\Acoes\DevolverReceitas`; tirar alguém do livro, só pela `RemoverMembro`. Pessoas do livro: `MembroController`. O aviso "Ana pôs você no livro" sai uma vez só (`livro_membros.avisado_em`).
 - Lixeira: `LixeiraController`; a limpeza é o `model:prune` diário (`Receita::prunable`, fotos saem no `pruning`), agendado em `routes/console.php`; "Apagar de vez" usa o mesmo `prune()`.
+- Compartilhar (passo 50): o `sw.js` guarda o envio do Android no Cache do celular (até 1 hora), e `pages/importacao/Compartilhar.vue` o manda para `importacoes`; os nomes do Cache são os mesmos em `sw.js` e `lib/compartilhado.ts`. Vira um `PedidoDeImportacao` pela `App\Acoes\RegistrarPedido`. Link: achar, limpar e comparar só por `App\Support\LinkCompartilhado`. Fotos das páginas no disco `local` (privado).
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Excluir a conta: só pela `App\Acoes\ExcluirConta`. Depois de apagar o usuário, usar `logoutCurrentDevice()`: o `logout()` comum grava um token no usuário que já não existe. Tabela nova com dado pessoal precisa entrar nela.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
@@ -126,6 +128,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Problemas conhecidos
 
 - Inertia 2.0.3: `reset` numa visita a transforma em recarga parcial, e as props de aviso (`status`) não vêm. A lista (`Inertia::merge`) só é emendada em recarga parcial, então um `router.post` comum já a traz inteira.
+- Pasta nova em `sistema/tests/Feature/` precisa entrar numa das partes do `scripts/testes.sh`; sem isso ele sai com 1 mesmo com tudo passando.
 - As cores `--bb-*` são hexadecimais: `bg-bb-fundo/85` (opacidade do Tailwind) não gera nada. Usar `bg-[color-mix(in_srgb,var(--bb-fundo)_85%,transparent)]`.
 - Inertia: depois de um envio com sucesso, o `reset()` do `useForm` volta ao que foi enviado, não ao valor inicial. Para limpar o campo, atribuir o valor vazio (`FolhaAdicionarPessoa.vue`).
 - Sem `npm run build`, as telas dão erro 500 (falta o manifest do Vite).
@@ -143,8 +146,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-24
-- Item: C-49 Detalhar a Fase 7 (Compartilhar), agora com receita por foto de página impressa (pedido do Sergio, 2026-12-24)
-- Situação: Fase 6 no ar (`5b70255`). Detalhe da Fase 7 escrito no plano; a leitura de foto foi testada e funcionou (`pesquisa/relatorio-foto.md`).
-- Próximo passo: OK do Sergio no detalhe da Fase 7 e resposta da P60 (botão "Ler de novo" no rascunho); depois, C-50.
+- Item: C-50a Publicar e testar o Compartilhar no celular
+- Situação: Fase 6 no ar (`5b70255`). C-50 pronto e testado, ainda não publicado: os pedidos ficam em `recebido` até a leitura existir (C-56).
+- Próximo passo: com o OK do Sergio, criar `C:\Receitas-producao\paginas`, push e publicar; ele testa no celular (C-50a). Depois, C-51.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.
