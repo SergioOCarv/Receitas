@@ -7,16 +7,20 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 7 – Adicionar pelo Compartilhar
-- [ ] C-49 Detalhar a fase
+- [ ] C-49 Detalhar a fase (P56 a P59 = 1; detalhe escrito e teste de foto feito em 2026-12-24, falta o OK do Sergio)
 - [ ] C-50 App no menu Compartilhar
+- [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular
 - [ ] C-51 Leitura segura da página
 - [ ] C-52 Leitor de sites
 - [ ] C-53 Leitor do YouTube
 - [ ] C-54 Leitor do Instagram
 - [ ] C-55 Chamada ao Claude Haiku
+- [ ] C-55a 🙋 Leitura de foto de página impressa (3 fotos novas do Sergio)
 - [ ] C-56 Tudo junto na fila
+- [ ] C-56a "Fotografar receita" no "+"
+- [ ] C-56b Conferir a receita lida de uma foto
 - [ ] C-57 Aviso e conclusão de rascunhos
-- [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais
+- [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
 
 ### Fase 8 – Limites de uso da IA
 - [ ] C-59 Detalhar a fase

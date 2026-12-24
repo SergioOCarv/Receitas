@@ -103,6 +103,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Para a Fase 7 (resultado da Fase 0)
 
+- Foto de página impressa: vai direto para o Haiku, até 4 por chamada, cerca de US$ 0,0011 a 0,0015 por receita (`pesquisa/relatorio-foto.md`, script `pesquisa/extrair-foto.mjs`). Letra cursiva e HEIC ainda sem teste.
 - O formulário de receita já tem "Salvar rascunho" e "Salvar como receita"; o segundo tira do rascunho e apaga o `motivo_rascunho`.
 - Instagram só se lê com navegador sem tela; Short do YouTube só com `yt-dlp` (`pesquisa/relatorio-leitura.md`).
 - Haiku 5.5 (`claude-haiku-5-5`) com saída estruturada extraiu 9/9 receitas, cerca de US$ 0,0009 cada (`pesquisa/relatorio-ia.md`); no app, usar o SDK oficial PHP.
@@ -143,7 +144,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-24
 - Item: C-49 Detalhar a Fase 7 (Compartilhar), agora com receita por foto de página impressa (pedido do Sergio, 2026-12-24)
-- Situação: Fase 6 concluída e no ar (`5b70255`).
-- Próximo passo: respostas do Sergio às perguntas P56 a P59 e fotos de teste em `pesquisa/privado/fotos`; depois, escrever o detalhe da fase no plano.
+- Situação: Fase 6 no ar (`5b70255`). Detalhe da Fase 7 escrito no plano; a leitura de foto foi testada e funcionou (`pesquisa/relatorio-foto.md`).
+- Próximo passo: OK do Sergio no detalhe da Fase 7 e resposta da P60 (botão "Ler de novo" no rascunho); depois, C-50.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

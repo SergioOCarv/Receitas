@@ -91,6 +91,14 @@ Um livro de receitas no celular ou tablet Android. Quem vê uma receita no Insta
 - **Foto:** a imagem principal do post, vídeo ou página é **baixada e guardada no servidor** (os links do Instagram expiram), redimensionada para no máximo 1600 px de largura **(decisão minha)**.
 - **Falha** (não é receita, página bloqueada, vídeo só falado, limite estourado): salva **rascunho** com o link, a foto e o texto que deu para pegar.
 
+### 5.4a Receita por foto de página impressa – incluído em 2026-12-24
+- Lê a receita de fotos de revista, livro, folheto ou folha impressa, em letra de forma. Teste em `pesquisa/relatorio-foto.md`.
+- **Dois caminhos (P56):** o "+" pergunta "Escrever" ou "Fotografar receita"; na Galeria, Compartilhar → Bom Bocado.
+- **Até 4 fotos** por envio (P57) e **até 3 receitas** (P59): uma para cada receita completa; as cortadas são ignoradas.
+- **Conferência (P58):** a receita entra com o aviso "Lida de uma foto: confira as quantidades" e o botão para ver a página. "Conferi" tira o aviso e apaga a foto da página, que é privada e nunca vira capa.
+- Letra cursiva, foto ilegível, página incompleta ou sem receita: rascunho com o motivo. A IA não completa uma quantidade que não leu **(decisão minha)**.
+- As fotos são enviadas à API do Claude para leitura.
+
 ### 5.5 Limites de uso da IA
 - Cota por usuário por dia (começa em 30) e teto mensal geral em reais. As duas ficam ajustáveis pelo administrador.
 - O app registra cada chamada (usuário, data e custo estimado pelos tokens).
@@ -192,7 +200,9 @@ Tela simples, com: convidar usuário; **indicações pendentes** (5.15), com "Co
 - `passos`: receita_id, ordem, texto.
 - `tipos` e `receita_tipo`.
 - `favoritos`: usuario_id, receita_id.
-- `pedidos_importacao`: usuario_id, livro_id, link, situação, erro, receita_id.
+- `pedidos_importacao`: usuario_id, livro_id, origem (link/foto), link, situação, motivo. Um pedido pode gerar até 3 receitas: a ligação fica em `receitas.pedido_id`.
+- `paginas_do_pedido`: pedido_id, arquivo, ordem (fotos das páginas, privadas).
+- `receitas.a_conferir`: lida de uma foto e ainda não conferida.
 - `uso_ia`: usuario_id, data, tokens, custo_estimado.
 - `configuracoes`: cota diária, teto mensal.
 

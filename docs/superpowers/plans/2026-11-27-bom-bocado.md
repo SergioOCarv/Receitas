@@ -135,15 +135,19 @@
 | Passo | Quem | O que acontece | O que você confere | Seu tempo |
 |---|---|---|---|---|
 | 49 | Claude | Detalhar a Fase 7, com a técnica que funcionou na Fase 0 | Ler o resumo | 5 min |
-| 50 | Claude | App no menu Compartilhar do Android: recebe o texto, acha e limpa o link, evita duplicidade e mostra "Recebida! Adicionando ao livro X" | Captura | 5 min |
+| 50 | Claude | App no menu Compartilhar do Android: recebe o texto ou a foto, acha e limpa o link, evita duplicidade e mostra "Recebida! Adicionando ao livro X" | Captura | 5 min |
+| 50a | 🙋 + Claude | Publico o Compartilhar; os envios ficam guardados até a leitura entrar no ar | No celular: compartilhar um post, um vídeo, um site e uma foto e ver "Recebida!" | 5 min |
 | 51 | Claude | Leitura segura da página (só `http`/`https`, nunca endereços da rede de casa, tempo e tamanho máximos) | Nada | 0 |
 | 52 | Claude | Leitor de sites (dados de receita da página + texto) | Exemplo de um dos sites do Passo 1 | 5 min |
 | 53 | Claude | Leitor do YouTube (título, descrição e transcrição) | Exemplo de um dos vídeos do Passo 1 | 5 min |
 | 54 | Claude | Leitor do Instagram (a técnica do Passo 2) | Exemplo de um dos posts do Passo 1 | 5 min |
 | 55 | Claude | Chamada ao Claude Haiku com resposta em formato fixo, tipos da lista e tradução | Uma receita extraída | 5 min |
+| 55a | 🙋 + Claude | Leitura de foto de página impressa (revista, livro, folheto) | Pôr na pasta 3 fotos: letra cursiva, foto ruim e uma direto da câmera; ler uma receita extraída | 10 min |
 | 56 | Claude | Tudo junto na fila: cria a receita (com a foto baixada) ou o rascunho com o motivo | Nada | 0 |
+| 56a | Claude | "Fotografar receita" no "+", com até 4 fotos (P56, P57) | Escolher o layout; captura | 10 min |
+| 56b | Claude | Aviso "Lida de uma foto: confira as quantidades", ver a página e "Conferi" (P58) | Escolher o layout; captura | 10 min |
 | 57 | Claude | Aviso de rascunhos (selo na lista e contador) e "Completar rascunho" | Captura | 5 min |
-| 58 | 🙋 + Claude | Publico | No celular: compartilhar 5 receitas reais (Instagram, YouTube e sites) e ver como ficaram | 15 min |
+| 58 | 🙋 + Claude | Publico | No celular: compartilhar 5 receitas reais (Instagram, YouTube e sites), fotografar 2 de revista ou livro e ver como ficaram | 15 min |
 
 ### Fase 8 – Limites de uso da IA
 
@@ -927,3 +931,177 @@ Decisões minhas, aceitas no mesmo passo:
 - [ ] Captura clara e escura da tela de exclusão e a lista das regras testadas para o Sergio.
 - [ ] Publicar com o OK do Sergio (depois do `git push`), e ele confere a exclusão com uma conta de teste convidada para isso.
 - [ ] Atualizar o README (fim da Fase 6), o `CLAUDE.md` e o checklist. Commit.
+
+---
+
+## Detalhe técnico – Fase 7
+
+Detalhado no passo 49 (2026-12-24). Pedido novo do Sergio: além de Instagram, YouTube e sites, **ler a receita de uma foto de página impressa** (revista, livro, folheto), com letra de forma. Decisões dele:
+- **P56 = 1:** a foto entra por dois caminhos: o "+" pergunta "Escrever" ou "Fotografar receita", e a Galeria do Android oferece o Bom Bocado no Compartilhar.
+- **P57 = 1:** até **4 fotos** da mesma receita por envio.
+- **P58 = 1:** a receita entra direto, com o aviso "Lida de uma foto: confira as quantidades" e um botão para ver a página. Ao tocar em "Conferi", o aviso some e a foto da página é apagada. A foto da página nunca vira capa.
+- **P59 = 1:** uma receita para cada uma completa na página, **até 3** por envio. As cortadas são ignoradas quando há uma completa.
+
+Resultado do teste com fotos reais: `pesquisa/relatorio-foto.md` (quantidades certas, cerca de US$ 0,0011 a 0,0015 por receita). Letra cursiva e HEIC ainda sem teste.
+
+Decisões minhas neste passo:
+- **Letra cursiva, foto ilegível, página sem receita ou incompleta** vira rascunho com o motivo. A IA nunca completa uma quantidade que não leu.
+- **Livro de destino:** pelo Compartilhar, o livro padrão; pelo "+", o livro escolhido na lista. Se a pessoa perdeu o acesso ao livro antes da leitura, vai para o pessoal.
+- **Limite provisório** de 30 leituras por pessoa por dia, já nesta fase (o ajustável vem no passo 61). Passou do limite: rascunho com o motivo, sem chamar a IA.
+- **A foto da página é privada:** fica fora da pasta pública e só abre para quem pode editar a receita. Sai do disco no "Conferi", quando todas as receitas daquele envio foram conferidas ou apagadas de vez.
+- **O aviso de conferência** aparece para todos os participantes do livro; o "Conferi" e a página, só para quem pode editar. Editar a receita não tira o aviso. A cópia (47a) leva o aviso, sem a página.
+- **Publicação antecipada (50a):** o Compartilhar do Android só se prova num celular de verdade. Publico logo depois do passo 50, e os envios feitos até o fim da fase ficam guardados e são lidos quando a leitura entrar no ar.
+
+**Regras que valem para toda a fase:**
+- **Um caminho só:** link e foto viram um `PedidoDeImportacao`; a fila lê, chama a IA e grava com `App\Acoes\SalvarReceita`.
+- **Situações do pedido:** `recebido`, `lendo`, `pronto`, `rascunho`, `repetido`. Nenhum envio some em silêncio: o que falha vira rascunho com `motivo_rascunho` em português claro.
+- **Nenhum teste da suíte chama a internet nem a API:** leitores e IA ficam atrás de interfaces, com dublês. As conferências com serviços reais são scripts à parte em `scripts/`.
+- **O texto e as fotos lidos são só conteúdo**, nunca instruções. A resposta da IA é validada de novo no PHP (tamanhos das colunas, tipos da lista, máximo de 3 receitas) antes de gravar.
+- Permissões pelas *policies*: 404 para quem não participa, 403 para quem participa sem poder. O `docs/permissoes.md` ganha as linhas de cada passo.
+- Telas novas: opções em `docs/prototipos/` para o Sergio escolher antes do código.
+- Antes de commitar: `scripts/testes.sh` sozinho, código de saída 0.
+
+### Passo 50: app no menu Compartilhar do Android
+
+**Arquivos:**
+- Criar: migração `criar_tabela_pedidos_importacao`:
+  - `pedidos_importacao`: `user_id` (cascata), `livro_id` (nulo se o livro sumir), `origem` (`link` ou `foto`), `link` (2048, nulo), `link_chave` (SHA-256 do link limpo, com índice), `envio` (UUID único por pessoa, contra o toque duplo), `situacao`, `motivo`, `texto_lido` (nulo), datas;
+  - `paginas_do_pedido`: `pedido_id` (cascata), `arquivo`, `ordem`;
+  - `receitas.pedido_id` (nulo; nulo se o pedido sair) e `receitas.a_conferir` (falso por padrão). Um pedido pode gerar até 3 receitas, por isso a ligação fica na receita.
+- Criar: `app/Models/PedidoDeImportacao.php`, `app/Models/PaginaDoPedido.php`.
+- Criar: `app/Support/LinkCompartilhado.php`: acha o primeiro link `http`/`https` no texto, título ou campo de link; tira os parâmetros de rastreio (`igsh`, `si`, `utm_*`, `gclid`, `gbraid`, `gad_*`, `gclsrc`, `fbclid`) e a âncora; iguala as formas do YouTube (`youtu.be`, `shorts`, `watch`).
+- Modificar: `manifest.webmanifest` ganha o `share_target`: `POST`, `multipart/form-data`, com título, texto, link e fotos (`image/*`). Endereço relativo `./compartilhar`.
+- Modificar: `sw.js` intercepta **só** o `POST` de `compartilhar`: guarda o conteúdo no celular e abre `GET compartilhar`. A página lê o que foi guardado e envia pelo caminho normal do app, com a proteção CSRF. Assim, quem está sem login entra e o envio continua. O conteúdo guardado vale 1 hora e some depois do envio.
+- Criar: `app/Http/Controllers/ImportacaoController.php`: `GET compartilhar` (a página que envia sozinha), `POST importacoes` (cria o pedido). Se o `POST compartilhar` chegar ao servidor sem o *service worker*, a tela pede para abrir o app e compartilhar de novo.
+- Criar: `pages/importacao/Compartilhar.vue`: "Recebida! Adicionando ao livro X", "Essa receita já está no livro X" ou "Não achei um link nem uma foto". Botão "Ver minhas receitas".
+- Modificar: `ExcluirConta` apaga os pedidos e os arquivos das páginas.
+- Testes: `tests/Feature/Importacao/CompartilharTest.php`, `tests/Unit/LinkCompartilhadoTest.php`, casos novos em `ExcluirContaTest`.
+
+- [ ] Testes: link no meio de texto com emoji; cada parâmetro de rastreio sai e os que identificam a página ficam; o mesmo link no mesmo livro avisa e não duplica, e em outro livro entra; receita na lixeira não conta como repetida; o mesmo `envio` duas vezes cria um pedido; `javascript:` e `file:` são recusados; sem login cai no login e volta; o pedido vai para o livro padrão; a exclusão da conta leva pedidos e arquivos.
+- [ ] No navegador: o *service worker* guarda o envio, sobrevive ao login e limpa depois.
+- [ ] Capturas claras e escuras das três mensagens.
+- [ ] Commit: `App no menu Compartilhar (passo 50)`.
+
+### Passo 50a: 🙋 publicar e testar o Compartilhar no celular
+
+- [ ] Publicar, com o OK do Sergio.
+- [ ] No celular: compartilhar um link do Instagram, um do YouTube, um site e uma foto da Galeria, e ver "Recebida!" em cada um. O Android demora para perceber o `manifest` novo: se o Bom Bocado não aparecer no menu, desinstalar e instalar de novo.
+- [ ] Conferir no banco que os 4 pedidos chegaram certos.
+
+### Passo 51: leitura segura da página
+
+**Arquivos:**
+- Criar: `app/Leitura/BuscadorSeguro.php`: só `http`/`https` nas portas 80 e 443; resolve o nome e recusa endereço privado, local, de *link-local* e do Tailscale (IPv4 e IPv6); conecta no **mesmo IP conferido**; segue até 5 redirecionamentos, conferindo cada um; no máximo 5 MB de página e 15 MB de imagem; 10 s para conectar e 20 s no total. Reaproveitar o que servir de `App\Support\EnderecoSeguro`.
+- Testes: `tests/Unit/BuscadorSeguroTest.php`.
+
+- [ ] Testes: recusa `localhost`, `127.0.0.1`, `192.168.*`, `10.*`, `172.16.*`, `100.64.*`, `169.254.*`, `::1`, `fd00::`, IP escrito em decimal, nome que aponta para a rede de casa e redirecionamento para ela; corta no tamanho e no tempo; não manda cookies nem dados do app.
+- [ ] Commit: `Leitura segura de páginas (passo 51)`.
+
+### Passo 52: leitor de sites
+
+**Arquivos:**
+- Criar: `app/Leitura/Leitor.php` (interface: recebe o link, devolve `TextoLido` com texto, endereço final e endereço da foto) e `app/Leitura/LeitorDeSite.php`: a entrada `Recipe` mais completa do JSON-LD e o texto limpo da página (sem *scripts* e menus, até 30 mil caracteres); foto do JSON-LD ou da `og:image`.
+- Testes: `tests/Unit/LeitorDeSiteTest.php`, com páginas pequenas escritas para o teste (não cópias dos sites).
+
+- [ ] Testes: JSON-LD simples, dentro de `@graph`, com seções, com duas entradas `Recipe` e com um bloco inválido; notícia sem JSON-LD; acentos em entidades HTML e em página que não é UTF-8.
+- [ ] Conferência com os 3 sites do passo 1 (`scripts/conferir-leitores.php`).
+- [ ] Commit: `Leitor de sites (passo 52)`.
+
+### Passo 53: leitor do YouTube
+
+**Arquivos:**
+- Criar: `producao/leitor/`: imagem do contêiner **`leitor`**, com `yt-dlp`, `deno` e Chromium em versões fixas, e um serviço HTTP pequeno, sem porta publicada, com uma leitura por vez. Só aceita endereços do Instagram e do YouTube e não enxerga o banco, os segredos nem as fotos.
+- Modificar: `producao/compose.yaml`: serviço `leitor` numa rede só com a `fila`, com limite de memória.
+- Criar: `app/Leitura/LeitorDoYoutube.php`: título e descrição pela página; a transcrição, pelo `leitor`. A transcrição é pedida quando a IA não acha o preparo na descrição (o passo 56 faz a segunda chamada). Pausa entre pedidos, por causa do erro 429.
+- Nos testes, o `leitor` sobe como projeto próprio do Docker, com nome e porta só dele, depois de conferir conflito. Não mexe nos contêineres do `Teste-de-apps-pre-producao`.
+
+- [ ] Testes: descrição com e sem receita; sem legenda; 429 vira motivo claro; `leitor` fora do ar vira motivo claro; endereço fora da lista é recusado pelo `leitor`.
+- [ ] Conferência com os 3 vídeos do passo 1.
+- [ ] Commit: `Leitor do YouTube (passo 53)`.
+
+### Passo 54: leitor do Instagram
+
+**Arquivos:**
+- Modificar: `producao/leitor/`: abre o post no Chromium sem tela e devolve `og:description`, `og:url` e `og:image`. O navegador só carrega endereços do Instagram e dos servidores de imagem dele. Sem login e sem disfarce.
+- Criar: `app/Leitura/LeitorDoInstagram.php`: tira o "N likes, N comments" do começo e refaz a conferência de link repetido com o endereço final (os links `/share/` só se resolvem aqui).
+
+- [ ] Testes: legenda limpa; post privado, apagado ou com pedido de login vira motivo claro; o `/share/` que leva a um post já guardado dá `repetido`.
+- [ ] Conferência com os 3 posts do passo 1.
+- [ ] Commit: `Leitor do Instagram (passo 54)`.
+
+### Passo 55: chamada ao Claude Haiku (texto)
+
+**Arquivos:**
+- Instalar o SDK oficial (`anthropic-ai/sdk`), conferindo a sintaxe na documentação dele. Modelo `claude-haiku-5-5` em `config/ia.php`; chave só no `.env`.
+- Criar: `app/Ia/ExtratorDeReceita.php` (interface), `app/Ia/ExtratorClaude.php`, `app/Ia/ReceitaExtraida.php`. Instruções e formato partem de `pesquisa/extrair-ia.mjs`, com as mudanças aprendidas: no máximo 4 tipos; "prato principal" é só refeição; micro-ondas não é "assado"; porções e tempo em texto de até 40 caracteres (P48), e o tempo só quando a página o anuncia.
+- Tratar como falha com motivo: resposta cortada (`max_tokens`), recusa (`refusal`), saída fora do formato, chave inválida, limite de uso e tempo esgotado. O registro de erros nunca leva a chave nem o texto inteiro.
+
+- [ ] Testes (com dublê): cada falha acima; tipo fora da lista é descartado; textos compridos são cortados sem quebrar acento; "não é receita" vira rascunho.
+- [ ] Conferência com os 9 links do passo 1 e um em inglês, comparando com o `relatorio-ia.md`.
+- [ ] Commit: `Extração da receita pelo Claude Haiku (passo 55)`.
+
+### Passo 55a: leitura de foto pela IA
+
+**Arquivos:**
+- Modificar: `ExtratorDeReceita` ganha `dasPaginas(array $arquivos): LeituraDePaginas`: situação (`ok`, `incompleta`, `ilegivel`, `manuscrita`, `sem_receita`), explicação e até 3 receitas, cada uma com "título deduzido" e "trechos duvidosos". Instruções a partir de `pesquisa/extrair-foto.mjs`, mais: corrigir a ortografia das palavras, nunca os números.
+- Criar: `app/Acoes/PrepararPagina.php`: abre a foto só pelo `App\Support\LeitorDeImagem`, endireita, reduz para 2000 px no lado maior e grava JPEG sem os dados escondidos.
+- 🙋 Antes: o Sergio põe em `pesquisa/privado/fotos` uma receita em letra cursiva, uma foto tremida ou escura e uma tirada direto da câmera (sem passar pelo WhatsApp).
+
+- [ ] Testes: cada situação; foto deitada fica em pé; HEIC vira JPEG; arquivo que não é imagem é recusado.
+- [ ] Conferência com as fotos do passo 49 e as novas, quantidade por quantidade. Se a letra cursiva passar como "ok" com erro, ajustar antes de seguir.
+- [ ] Commit: `Leitura de receita em foto de página impressa (passo 55a)`.
+
+### Passo 56: tudo junto na fila
+
+**Arquivos:**
+- Criar: `app/Jobs/LerPedido.php`: escolhe o leitor pelo endereço, chama a IA e grava. Uma leitura por pedido, mesmo que o trabalho rode duas vezes.
+- Criar: `app/Acoes/CriarReceitaDoPedido.php`: numa transação, cria a receita (ou as até 3 da foto) com `pedido_id`; `a_conferir` verdadeiro quando veio de foto. A capa do link é baixada pelo `BuscadorSeguro` e gravada por `SalvarFotoReceita`; se a capa falhar, a receita entra sem ela.
+- Rascunho sem título ganha um nome provisório ("Receita do Instagram", "Receita da foto").
+- Limite de 30 leituras por pessoa por dia.
+- Criar: `bombocado:retomar-importacoes`, a cada 10 minutos: relê os pedidos `recebido` sem trabalho na fila e os presos em `lendo`. É ele que lê o que foi enviado desde o passo 50a. Depois de 3 tentativas, rascunho.
+- Modificar: `producao/compose.yaml`: fila com `--queue=default,importacao` (e-mails primeiro) e `--timeout=180`; `DB_QUEUE_RETRY_AFTER=240`, sempre maior que o `timeout`.
+
+- [ ] Testes: link vira receita; foto com duas receitas vira duas; cada falha vira rascunho com o motivo e o link; o trabalho rodado duas vezes não duplica; quem perdeu o livro recebe no pessoal; a 31ª leitura do dia não chama a IA; conta bloqueada ou excluída no meio não quebra a fila; capa que falha não derruba a receita.
+- [ ] Commit: `Receita criada pela fila a partir do link ou da foto (passo 56)`.
+
+### Passo 56a: "Fotografar receita" no "+"
+
+**Arquivos:**
+- **Antes do código:** opções em `docs/prototipos/fotografar-receita.png` (a folha do "+" e a tela das páginas).
+- Modificar: `BotaoNovaReceita.vue` abre uma folha com "Escrever" e "Fotografar receita".
+- Criar: `pages/importacao/Fotografar.vue`: tirar foto ou escolher da galeria, até 4, com miniatura, remover e "Ler receita". Mostra uma dica curta: página inteira, boa luz, sem sombra.
+- Criar: `lib/reduzirFoto.ts`: reduz no celular antes de enviar (também no Compartilhar); se o navegador não abrir o formato (HEIC), manda a original.
+- Modificar: `producao/Dockerfile`: `post_max_size` de 25 MB para 65 MB, para caber até 4 originais de 15 MB.
+
+- [ ] Testes: 5 fotos são recusadas; o livro escolhido é respeitado e o alheio é recusado; os arquivos ficam na pasta privada; toque duplo cria um pedido; TypeScript do redutor.
+- [ ] Capturas claras e escuras da folha e da tela com 0, 1 e 4 fotos.
+- [ ] Commit: `Fotografar receita (passo 56a)`.
+
+### Passo 56b: conferir a receita lida de uma foto
+
+**Arquivos:**
+- **Antes do código:** opções em `docs/prototipos/conferir-receita.png` (o aviso na receita e a página aberta).
+- Modificar: `Receita.vue`: o aviso, "Ver a página" e "Conferi". Se o título foi deduzido ou há trecho duvidoso, o aviso diz qual.
+- Criar: `GET receitas/{receita}/paginas/{pagina}` e `POST receitas/{receita}/conferir`, com `ReceitaPolicy::conferir` (quem pode editar).
+- Modificar: `producao/compose.yaml`: pasta das páginas em `C:\Receitas-producao\paginas`, fora do código e fora da pasta pública.
+- Modificar: `CopiarReceita` leva o `a_conferir`; `prune` da receita apaga as páginas quando era a última do pedido.
+
+- [ ] Testes: a página abre para quem edita, 403 para o membro, 404 para o estranho e sem endereço público; "Conferi" tira o aviso e apaga os arquivos; com duas receitas no envio, só depois da segunda; editar não tira o aviso.
+- [ ] Capturas claras e escuras.
+- [ ] Commit: `Conferir a receita lida de uma foto (passo 56b)`.
+
+### Passo 57: aviso e conclusão de rascunhos
+
+**Arquivos:**
+- Modificar: a lista mostra o contador de rascunhos e o de leituras em andamento, que se atualiza sozinho enquanto houver uma; a receita em rascunho mostra o motivo, o link ou a página e "Completar rascunho", que abre o formulário de sempre.
+
+- [ ] Testes: contador só dos livros da pessoa; motivo visível; "Salvar como receita" tira o selo e o motivo.
+- [ ] Capturas claras e escuras.
+- [ ] Commit: `Aviso e conclusão de rascunhos (passo 57)`.
+
+### Passo 58: 🙋 publicar e compartilhar receitas reais
+
+- [ ] Antes: conferir pelos **nomes** que o `.env` de produção tem a chave da API; criar a pasta das páginas; construir a imagem do `leitor`.
+- [ ] Publicar, com o OK do Sergio, e conferir que os pedidos guardados desde o 50a foram lidos.
+- [ ] No celular: 5 links (Instagram, YouTube e sites, um deles em inglês), uma receita de revista fotografada pelo "+", uma em 2 fotos e uma foto compartilhada pela Galeria. Conferir as quantidades e tocar em "Conferi".
+- [ ] Atualizar o `docs/permissoes.md`, o README, o `CLAUDE.md` e o checklist. Commit.
