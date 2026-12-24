@@ -6,9 +6,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ## A fazer
 
-### Fase 6 – Livros compartilhados
-- [ ] C-48a Excluir a própria conta
-
 ### Fase 7 – Adicionar pelo Compartilhar
 - [ ] C-49 Detalhar a fase
 - [ ] C-50 App no menu Compartilhar
@@ -131,3 +128,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-47 Mover receita, livro padrão e livro da receita nova – 2026-12-24, `4beee15`
 - [x] C-47a Copiar receita para um livro meu – 2026-12-24, `1bf455c`
 - [x] C-48 🙋 Publicar e testar com a família – 2026-12-24, `5f05a0b`, conferido no celular (a folha "Novo livro" subiu para o alto, fora do teclado)
+- [x] C-48a Excluir a própria conta – 2026-12-24, `83fe4cd` (falta publicar)

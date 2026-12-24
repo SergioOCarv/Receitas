@@ -143,7 +143,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-24
 - Item: C-48a Excluir a própria conta
-- Situação: C-44 a C-48 publicados e conferidos no celular (2026-12-24, `5f05a0b`).
-- Próximo passo: passo 48a do plano.
+- Situação: C-48a pronto e testado no Docker, ainda não publicado. C-44 a C-48 no ar e conferidos no celular.
+- Próximo passo: com o OK do Sergio, publicar; ele confere a exclusão com uma conta de teste convidada; depois, README (fim da Fase 6) e C-49.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.
