@@ -15,7 +15,7 @@ Nos exemplos, a **Ana** é dona do "Livro da família", a **Bia** é membro dele
 | Editar | Quem responde pela receita, enquanto participa do livro | Os outros membros, inclusive o dono do livro (se o autor existe) | `so_o_autor_edita...`, `membro_nao_edita...`, `dono_do_livro_nao_edita...`, `autor_removido...`, `autor_que_saiu...` |
 | Apagar (vai para a lixeira) | Quem responde pela receita, enquanto participa do livro | Os mesmos de "Editar" | os mesmos |
 | Tirar do livro (volta para o livro pessoal do autor) | Só o dono de um livro compartilhado, na receita de um membro | Os membros (403), quem não participa (404); o dono na receita dele mesmo (403: essa ele move) e na de autor removido (403: essa ele apaga); ninguém tira receita de um livro pessoal | `dono_do_livro_tira...`, `membro_nao_tira...`, `dono_nao_tira...`, `ninguem_tira...`; pelas telas, `TirarDoLivroTest` |
-| Mover para outro livro | Só o autor, para outro livro de que ele participa | Quem não é o autor; o autor, para um livro de que não participa ou para o mesmo livro | `o_autor_move...`, `mover_para_livro...`, `so_o_autor_move...` |
+| Mover para outro livro | Só o autor, para outro livro de que ele participa | Quem não é o autor; o autor, para um livro de que não participa ou para o mesmo livro | `o_autor_move...`, `mover_para_livro...`, `so_o_autor_move...`; pelas telas, `MoverTest` |
 
 ## Lixeira ("Apagadas recentemente")
 
@@ -31,6 +31,7 @@ Nos exemplos, a **Ana** é dona do "Livro da família", a **Bia** é membro dele
 |---|---|---|---|
 | Ver o livro | Quem participa | Quem não participa (para essa pessoa, o livro "não existe") | `membros_veem_o_livro...`, `o_livro_pessoal_e_so_do_dono` |
 | Adicionar receita | Quem participa | Quem não participa; ninguém adiciona no livro pessoal de outra pessoa | os mesmos |
+| Escolher o livro da receita nova e o livro padrão | Quem participa do livro escolhido | Quem não participa ("Escolha um dos seus livros.") | `livro_alheio_ou_inexistente...` (`CriarReceitaTest`), `livro_alheio_inexistente...` (`LivroPadraoTest`) |
 | Criar livro compartilhado | Qualquer pessoa com conta, até 20; quem cria é o dono | O 21º livro | `criar_deixa_a_pessoa...`, `o_vigesimo_primeiro...` (`LivrosTest`) |
 | Renomear e apagar | Só o dono, em livro compartilhado | Os membros (403), quem não participa (404) e o próprio dono no livro pessoal (403) | `membro_nao_renomeia...`, `o_livro_pessoal_nao_muda...` (`LivrosTest`) |
 | Adicionar e remover membro | Só o dono, em livro compartilhado, até 20 membros | Os membros (403), quem não participa (404) e o próprio dono no livro pessoal (403) | `so_o_dono_adiciona...`, `ninguem_entra_no_livro_pessoal`, `o_vigesimo_primeiro_membro...` (`MembrosTest`) |

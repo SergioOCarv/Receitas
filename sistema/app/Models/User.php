@@ -78,6 +78,14 @@ class User extends Authenticatable
             ->orWhereHas('membros', fn (Builder $membros) => $membros->whereKey($this->id)));
     }
 
+    /** Para onde vai a receita nova: o livro padrão, se a pessoa ainda participa dele; senão, o pessoal. */
+    public function livroDeDestino(): ?Livro
+    {
+        $padrao = $this->livroPadrao;
+
+        return $padrao && $padrao->temMembro($this) ? $padrao : $this->livroPessoal;
+    }
+
     /** Receitas que a pessoa marcou com a estrela. */
     public function favoritos(): BelongsToMany
     {

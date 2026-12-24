@@ -28,6 +28,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/', 'update')->can('editar', 'receita')->name('receitas.update');
         Route::get('apagar', 'confirmarApagar')->can('apagar', 'receita')->name('receitas.confirmar-apagar');
         Route::delete('/', 'destroy')->can('apagar', 'receita')->name('receitas.destroy');
+        // Quem vê recebe 403 se não for o autor; o livro de destino é conferido no controlador.
+        Route::post('mover', 'mover')->can('ver', 'receita')->name('receitas.mover');
         Route::post('tirar-do-livro', 'tirarDoLivro')->can('tirarDoLivro', 'receita')->name('receitas.tirar-do-livro');
     });
 

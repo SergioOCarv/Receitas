@@ -83,6 +83,52 @@ class CriarReceitaTest extends TestCase
         $this->assertTrue($this->ultima()->livro->is($this->ana->livroPessoal));
     }
 
+    public function test_a_receita_vai_para_o_livro_escolhido(): void
+    {
+        $familia = Livro::factory()->compartilhado()->create();
+        $familia->membros()->attach($this->ana);
+
+        $this->enviar(['titulo' => 'Pudim', 'livro_id' => $familia->id])->assertSessionHasNoErrors();
+
+        $this->assertTrue($this->ultima()->livro->is($familia));
+    }
+
+    public function test_livro_alheio_ou_inexistente_e_recusado(): void
+    {
+        $alheio = Livro::factory()->compartilhado()->create();
+
+        foreach ([$alheio->id, 999999, 'abc'] as $livro) {
+            $this->enviar(['titulo' => 'Pudim', 'livro_id' => $livro])
+                ->assertSessionHasErrors(['livro_id' => 'Escolha um dos seus livros.']);
+        }
+        $this->assertSame(0, Receita::count());
+    }
+
+    public function test_editar_nao_troca_o_livro(): void
+    {
+        $familia = Livro::factory()->compartilhado()->for($this->ana, 'dono')->create();
+        $this->enviar(['titulo' => 'Pudim']);
+        $receita = $this->ultima();
+
+        $this->put(route('receitas.update', $receita), ['titulo' => 'Pudim', 'livro_id' => $familia->id])->assertSessionHasNoErrors();
+
+        $this->assertTrue($receita->fresh()->livro->is($this->ana->livroPessoal));
+    }
+
+    public function test_o_livro_inicial_segue_o_endereco_e_ignora_livro_alheio(): void
+    {
+        $familia = Livro::factory()->compartilhado()->for($this->ana, 'dono')->create(['nome' => 'Família']);
+        $alheio = Livro::factory()->compartilhado()->create();
+        $pessoal = $this->ana->livroPessoal->id;
+        $this->actingAs($this->ana);
+
+        foreach (['' => $pessoal, "?livro={$familia->id}" => $familia->id, "?livro={$alheio->id}" => $pessoal, '?livro[]=1' => $pessoal] as $fim => $esperado) {
+            $this->get('/receitas/nova'.$fim)->assertInertia(fn (Assert $pagina) => $pagina
+                ->where('livroInicial', $esperado)
+                ->where('livros', [['id' => $pessoal, 'nome' => 'Meu livro'], ['id' => $familia->id, 'nome' => 'Família']]));
+        }
+    }
+
     public function test_grava_todos_os_campos(): void
     {
         $this->enviar([
@@ -169,7 +215,6 @@ class CriarReceitaTest extends TestCase
 
         $this->enviar([
             'titulo' => 'Ok',
-            'livro_id' => $outro->id,
             'autor_id' => $outro->dono_id,
             'situacao' => Receita::RASCUNHO,
             'foto' => null,

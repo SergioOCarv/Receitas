@@ -10,6 +10,7 @@ use App\Models\Livro;
 use App\Models\Receita;
 use App\Models\Tipo;
 use App\Models\User;
+use App\Support\LivroDaPessoa;
 use App\Support\Tipos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,16 +59,26 @@ class ReceitaController extends Controller
     {
         $validados = $request->validate(['busca' => ['nullable', 'string', 'max:100']]);
         $tipo = $request->query('tipo');
-        $livro = $request->query('livro');
-        $livro = collect($livros)->pluck('id')->first(fn (int $id) => is_string($livro) && $livro === (string) $id);
 
         return [
             'busca' => $validados['busca'] ?? '',
             'tipo' => is_string($tipo) && isset(Tipos::TODOS[$tipo]) ? $tipo : '',
             'favoritas' => $request->boolean('favoritas'),
             'rascunhos' => $request->boolean('rascunhos'),
-            'livro' => $livro,
+            'livro' => $this->livroDoEndereco($request, $livros),
         ];
+    }
+
+    /**
+     * O `?livro=`, se for um dos livros da pessoa.
+     *
+     * @param  list<array{id: int, nome: string}>  $livros
+     */
+    private function livroDoEndereco(Request $request, array $livros): ?int
+    {
+        $livro = $request->query('livro');
+
+        return collect($livros)->pluck('id')->first(fn (int $id) => is_string($livro) && $livro === (string) $id);
     }
 
     /**
@@ -92,20 +103,29 @@ class ReceitaController extends Controller
         return $novos->map(fn ($novo) => "{$novo->dono} pôs você no livro {$novo->livro}.")->all();
     }
 
-    /** Formulário de receita nova (passo 32). O mesmo formulário edita (passo 34). */
-    public function create(): Response
+    /**
+     * Formulário de receita nova (passo 32). O mesmo formulário edita (passo 34). O livro já
+     * vem escolhido: o do seletor da lista (`?livro=`) ou, sem ele, o padrão (P54).
+     */
+    public function create(Request $request, ListaDeReceitas $lista): Response
     {
-        return Inertia::render('receitas/Formulario', ['receita' => null]);
+        $livros = $lista->livros($request->user());
+
+        return Inertia::render('receitas/Formulario', [
+            'receita' => null,
+            'livros' => $livros,
+            'livroInicial' => $this->livroDoEndereco($request, $livros) ?? $request->user()->livroDeDestino()->id,
+        ]);
     }
 
     /**
-     * Cria a receita à mão no livro padrão. A foto é preparada antes: se ela for recusada,
+     * Cria a receita à mão, no livro escolhido ou, sem escolha, no padrão. A foto é preparada antes: se ela for recusada,
      * nada é gravado.
      */
     public function store(ReceitaRequest $request, SalvarReceita $salvar, SalvarFotoReceita $salvarFoto): RedirectResponse
     {
         $usuario = $request->user();
-        $livro = $this->livroDeDestino($usuario);
+        $livro = $request->filled('livro_id') ? Livro::findOrFail($request->integer('livro_id')) : $usuario->livroDeDestino();
         Gate::authorize('adicionarReceita', $livro);
 
         $foto = $request->hasFile('foto') ? $salvarFoto->preparar($request->file('foto')) : null;
@@ -123,7 +143,7 @@ class ReceitaController extends Controller
     }
 
     /** A tela da receita (passo 33). Apagada ou de livro alheio: 404. */
-    public function show(Request $request, Receita $receita): Response
+    public function show(Request $request, Receita $receita, ListaDeReceitas $lista): Response
     {
         Gate::authorize('ver', $receita);
 
@@ -153,8 +173,41 @@ class ReceitaController extends Controller
                 'apagar' => Gate::allows('apagar', $receita),
                 'tirarDoLivro' => Gate::allows('tirarDoLivro', $receita),
             ],
+            // Vazio esconde "Mover para outro livro".
+            'livrosParaMover' => $this->livrosParaMover($request->user(), $receita, $lista),
             'status' => $request->session()->get('status'),
         ]);
+    }
+
+    /**
+     * Só o autor move, para outro livro dele (a regra é a `ReceitaPolicy::mover`).
+     *
+     * @return list<array{id: int, nome: string}>
+     */
+    private function livrosParaMover(User $usuario, Receita $receita, ListaDeReceitas $lista): array
+    {
+        if ((int) $receita->autor_id !== (int) $usuario->id) {
+            return [];
+        }
+
+        return array_values(array_filter($lista->livros($usuario), fn (array $livro) => $livro['id'] !== (int) $receita->livro_id));
+    }
+
+    /**
+     * Leva a receita para outro livro (passo 47). Livro alheio e livro que não existe
+     * recebem a mesma recusa.
+     */
+    public function mover(Request $request, Receita $receita): RedirectResponse
+    {
+        $request->validate(['livro_id' => ['required', 'integer']], LivroDaPessoa::mensagens('livro_id'));
+
+        $destino = Livro::find($request->integer('livro_id'));
+        abort_if($destino === null, 403);
+        Gate::authorize('mover', [$receita, $destino]);
+
+        $receita->forceFill(['livro_id' => $destino->id])->save();
+
+        return to_route('receitas.show', $receita)->with('status', "Receita movida para {$destino->nome}");
     }
 
     /** O formulário preenchido (passo 34). A permissão está na rota. */
@@ -233,14 +286,6 @@ class ReceitaController extends Controller
         $receita->forceFill($rascunho
             ? ['situacao' => Receita::RASCUNHO]
             : ['situacao' => Receita::PRONTA, 'motivo_rascunho' => null]);
-    }
-
-    /** O livro padrão, se a pessoa ainda participa dele; senão, o livro pessoal. */
-    private function livroDeDestino(User $usuario): Livro
-    {
-        $padrao = $usuario->livroPadrao;
-
-        return $padrao && $padrao->temMembro($usuario) ? $padrao : $usuario->livroPessoal;
     }
 
     /** Só o que a linha da lista mostra vai para o navegador. */

@@ -3,6 +3,7 @@
 // do fim da foto, etiquetas, ingredientes e modo de preparo. Sem a barra "Bom Bocado".
 // Editar e apagar ficam nos três pontos (passo 34) e a estrela favorita (35). Compartilhar: Fase 9.
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
+import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
 import FolhaTirarDoLivro from '@/components/receitas/FolhaTirarDoLivro.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import IconeMedida from '@/components/receitas/IconeMedida.vue';
@@ -12,20 +13,29 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useTelaLigada } from '@/composables/useTelaLigada';
 import { separarMedidas } from '@/lib/medidas';
 import { corDoTipo } from '@/lib/tipos';
-import type { ReceitaCompleta } from '@/types/receitas';
-import { Head, Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, BookX, EllipsisVertical, Pencil, Share2, Star, Trash2 } from 'lucide-vue-next';
+import type { LivroDaLista, ReceitaCompleta } from '@/types/receitas';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { ArrowLeft, BookX, FolderInput, EllipsisVertical, Pencil, Share2, Star, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
     receita: ReceitaCompleta;
     pode: { editar: boolean; apagar: boolean; tirarDoLivro: boolean };
+    /** Vazio: não é o autor, ou só tem um livro. */
+    livrosParaMover: LivroDaLista[];
     status?: string | null;
 }>();
 
 useTelaLigada();
 
 const tirando = ref(false);
+
+const movendo = ref(false);
+const formMover = useForm({ livro_id: null as number | null });
+function mover(livro: number | null) {
+    formMover.livro_id = livro;
+    formMover.post(route('receitas.mover', props.receita.id), { onSuccess: () => (movendo.value = false) });
+}
 
 // A estrela muda na hora. Ao terminar o envio ela volta ao que o servidor diz: se ele
 // recusar (ou a rede cair), desfaz sozinha.
@@ -96,13 +106,16 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                     <Share2 class="h-5 w-5" />
                 </button>
                 <!-- Sem :modal="false", fechar o menu trava os toques na folha que ele abre. -->
-                <DropdownMenu v-if="pode.editar || pode.apagar || pode.tirarDoLivro" :modal="false">
+                <DropdownMenu v-if="pode.editar || pode.apagar || pode.tirarDoLivro || livrosParaMover.length" :modal="false">
                     <DropdownMenuTrigger :class="[botaoDoTopo, fundoDoBotao]" aria-label="Mais opções">
                         <EllipsisVertical class="h-5 w-5" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" class="min-w-44 rounded-xl border-bb-divisoria bg-bb-fundo text-bb-texto">
                         <DropdownMenuItem v-if="pode.editar" as-child :class="[itemDoMenu, 'focus:text-bb-texto']">
                             <Link :href="route('receitas.edit', receita.id)"><Pencil /> Editar</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem v-if="livrosParaMover.length" :class="[itemDoMenu, 'focus:text-bb-texto']" @select="movendo = true">
+                            <FolderInput /> Mover para outro livro
                         </DropdownMenuItem>
                         <DropdownMenuItem v-if="pode.apagar" as-child :class="[itemDoMenu, 'text-red-600 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400']">
                             <Link :href="route('receitas.confirmar-apagar', receita.id)"><Trash2 /> Apagar</Link>
@@ -178,6 +191,15 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
             </div>
         </article>
 
+        <FolhaDeLivros
+            v-model:aberta="movendo"
+            titulo="Mover para"
+            explicacao="Quem participa do livro escolhido passa a ver a receita. Quem só participa do livro atual deixa de vê-la."
+            :livros="livrosParaMover"
+            :enviando="formMover.processing"
+            :erro="formMover.errors.livro_id"
+            @escolher="mover"
+        />
         <FolhaTirarDoLivro v-if="pode.tirarDoLivro && receita.autor" v-model:aberta="tirando" :receita-id="receita.id" :autor="receita.autor" />
     </div>
 </template>

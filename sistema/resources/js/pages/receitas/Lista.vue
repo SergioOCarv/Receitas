@@ -196,6 +196,6 @@ function desfazerApagar(id: number) {
             </button>
         </div>
 
-        <BotaoNovaReceita />
+        <BotaoNovaReceita :livro="filtros.livro" />
     </AppLayout>
 </template>

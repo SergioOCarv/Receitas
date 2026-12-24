@@ -2,15 +2,19 @@
 // Formulário de receita (design 5.9): criar à mão (passo 32) e, no passo 34, editar.
 // Só o título é obrigatório. Ingredientes e passos: um por linha.
 import InputError from '@/components/InputError.vue';
+import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
 import EscolhaDeFoto from '@/components/receitas/EscolhaDeFoto.vue';
 import { corDoTipo, TIPOS } from '@/lib/tipos';
-import type { ReceitaNoFormulario } from '@/types/receitas';
+import type { LivroDaLista, ReceitaNoFormulario } from '@/types/receitas';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ChevronLeft, LoaderCircle, X } from 'lucide-vue-next';
+import { ChevronDown, ChevronLeft, LoaderCircle, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
 const props = defineProps<{
     receita: ReceitaNoFormulario | null;
+    /** Só na receita nova: na edição, o livro muda pelo "Mover". */
+    livros?: LivroDaLista[];
+    livroInicial?: number;
 }>();
 
 const form = useForm({
@@ -25,10 +29,19 @@ const form = useForm({
     ingredientes: props.receita?.ingredientes ?? '',
     passos: props.receita?.passos ?? '',
     link_origem: props.receita?.linkOrigem ?? '',
+    ...(props.receita ? {} : { livro_id: props.livroInicial ?? null }),
 });
 
 const titulo = props.receita ? 'Editar receita' : 'Nova receita';
 const voltarPara = props.receita ? route('receitas.show', props.receita.id) : route('receitas.index');
+
+const escolhendoLivro = ref(false);
+const livroEscolhido = computed(() => props.livros?.find((livro) => livro.id === form.livro_id));
+function escolherLivro(livro: number | null) {
+    form.livro_id = livro;
+    form.clearErrors('livro_id');
+    escolhendoLivro.value = false;
+}
 
 // A foto que a receita já tem, até a pessoa mandar remover.
 const fotoAtual = computed(() => (form.tirar_foto ? null : (props.receita?.foto ?? null)));
@@ -116,6 +129,21 @@ const botaoDaFoto = 'flex h-11 items-center justify-center gap-2 rounded-xl bg-b
                     <label for="titulo" :class="rotulo">Título</label>
                     <input id="titulo" v-model="form.titulo" required maxlength="120" placeholder="Ex.: Bolo de cenoura" :class="[campo, 'h-12']" />
                     <InputError :message="form.errors.titulo" />
+                </div>
+
+                <div v-if="livros && livros.length > 1" class="grid gap-2">
+                    <span id="rotulo-livro" :class="rotulo">Livro</span>
+                    <button
+                        type="button"
+                        :class="[campo, 'flex h-12 items-center justify-between gap-3 text-left']"
+                        aria-labelledby="rotulo-livro livro-escolhido"
+                        aria-haspopup="dialog"
+                        @click="escolhendoLivro = true"
+                    >
+                        <span id="livro-escolhido" class="truncate">{{ livroEscolhido?.nome ?? 'Escolher' }}</span>
+                        <ChevronDown class="h-4 w-4 flex-none text-bb-laranja" aria-hidden="true" />
+                    </button>
+                    <InputError :message="form.errors.livro_id" />
                 </div>
 
                 <div class="grid gap-2">
@@ -226,6 +254,8 @@ const botaoDaFoto = 'flex h-11 items-center justify-center gap-2 rounded-xl bg-b
                 </div>
             </form>
         </div>
+
+        <FolhaDeLivros v-if="livros" v-model:aberta="escolhendoLivro" titulo="Guardar em" :livros="livros" :escolhido="form.livro_id" @escolher="escolherLivro" />
 
         <!-- Botão fixo embaixo, sempre à mão no celular. -->
         <div class="fixed inset-x-0 bottom-0 border-t border-bb-divisoria bg-bb-fundo">

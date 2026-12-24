@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Acoes\SalvarReceita;
 use App\Support\LeitorDeImagem;
+use App\Support\LivroDaPessoa;
 use App\Support\Tipos;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -32,6 +33,8 @@ class ReceitaRequest extends FormRequest
             'foto' => ['nullable', ...LeitorDeImagem::regras()],
             'tirar_foto' => ['nullable', 'boolean'],
             'rascunho' => ['nullable', 'boolean'],
+            // Só na receita nova; depois, o livro muda pelo "Mover".
+            ...($this->routeIs('receitas.store') ? ['livro_id' => ['nullable', ...LivroDaPessoa::regras($this->user())]] : []),
         ];
     }
 
@@ -49,6 +52,7 @@ class ReceitaRequest extends FormRequest
             'link_origem.max' => 'O link pode ter no máximo 2048 caracteres.',
             'link_origem.url' => 'Informe um link que comece com http:// ou https://.',
             ...LeitorDeImagem::mensagens('foto'),
+            ...LivroDaPessoa::mensagens('livro_id'),
         ];
     }
 

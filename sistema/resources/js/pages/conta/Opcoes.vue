@@ -2,13 +2,17 @@
 // Opções do usuário (passo 24). Os itens das próximas etapas entram quando existirem.
 import BolinhaUsuario from '@/components/BolinhaUsuario.vue';
 import InputError from '@/components/InputError.vue';
+import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
+import type { LivroDaLista } from '@/types/receitas';
 import type { SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { BookOpen, Camera, ChevronLeft,ChevronRight, KeyRound, LoaderCircle, LogOut, ShieldCheck, Trash2 } from 'lucide-vue-next';
+import { BookMarked, BookOpen, Camera, ChevronLeft,ChevronRight, KeyRound, LoaderCircle, LogOut, ShieldCheck, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
-defineProps<{
+const props = defineProps<{
     status?: string;
+    livros: LivroDaLista[];
+    livroPadrao: number | null;
 }>();
 
 const usuario = computed(() => usePage<SharedData>().props.auth.user);
@@ -49,6 +53,20 @@ const escolherFoto = (evento: Event) => {
 const removerFoto = () => {
     formFoto.clearErrors();
     formFoto.delete(route('conta.foto.tirar'), { preserveScroll: true });
+};
+
+// Livro padrão: tocar num livro da folha já grava.
+const escolhendoPadrao = ref(false);
+const nomeDoPadrao = computed(() => props.livros.find((livro) => livro.id === props.livroPadrao)?.nome);
+const formPadrao = useForm({ livro_id: null as number | null });
+
+const escolherPadrao = (livro: number | null) => {
+    if (livro === props.livroPadrao) {
+        escolhendoPadrao.value = false;
+        return;
+    }
+    formPadrao.livro_id = livro;
+    formPadrao.patch(route('conta.livro-padrao'), { onSuccess: () => (escolhendoPadrao.value = false) });
 };
 
 const saindo = ref(false);
@@ -133,6 +151,13 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
                     <span class="flex-1">Meus livros</span>
                     <ChevronRight class="h-5 w-5 text-bb-texto-suave" />
                 </Link>
+                <!-- Com um livro só, não há o que escolher. -->
+                <button v-if="livros.length > 1" type="button" :class="item" aria-haspopup="dialog" @click="escolhendoPadrao = true">
+                    <BookMarked class="h-5 w-5 flex-none" />
+                    <span class="flex-none">Livro padrão</span>
+                    <span class="min-w-0 flex-1 truncate text-right text-[15px] font-medium text-bb-texto-suave">{{ nomeDoPadrao }}</span>
+                    <ChevronRight class="h-5 w-5 flex-none text-bb-texto-suave" />
+                </button>
                 <Link :href="route('conta.senha')" :class="item">
                     <KeyRound class="h-5 w-5" />
                     <span class="flex-1">Mudar a senha</span>
@@ -149,5 +174,16 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
                 </button>
             </nav>
         </div>
+
+        <FolhaDeLivros
+            v-model:aberta="escolhendoPadrao"
+            titulo="Livro padrão"
+            explicacao="Para onde vão as receitas que você cria e as que chegam pelo Compartilhar."
+            :livros="livros"
+            :escolhido="livroPadrao"
+            :enviando="formPadrao.processing"
+            :erro="formPadrao.errors.livro_id"
+            @escolher="escolherPadrao"
+        />
     </div>
 </template>

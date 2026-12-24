@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Acoes\EncerrarOutrasSessoes;
 use App\Acoes\SalvarFotoPerfil;
+use App\Consultas\ListaDeReceitas;
 use App\Support\LeitorDeImagem;
 use App\Support\LimiteDeSenha;
+use App\Support\LivroDaPessoa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -18,11 +20,26 @@ use Inertia\Response;
 /** Opções do usuário, abertas pela bolinha do topo (design 5.2). */
 class ContaController extends Controller
 {
-    public function opcoes(Request $request): Response
+    public function opcoes(Request $request, ListaDeReceitas $lista): Response
     {
         return Inertia::render('conta/Opcoes', [
             'status' => $request->session()->get('status'),
+            'livros' => $lista->livros($request->user()),
+            'livroPadrao' => $request->user()->livroDeDestino()?->id,
         ]);
+    }
+
+    /** Para onde vão as receitas novas e as que chegam pelo Compartilhar (passo 47). */
+    public function atualizarLivroPadrao(Request $request): RedirectResponse
+    {
+        $dados = $request->validate(
+            ['livro_id' => ['required', ...LivroDaPessoa::regras($request->user())]],
+            LivroDaPessoa::mensagens('livro_id'),
+        );
+
+        $request->user()->forceFill(['livro_padrao_id' => (int) $dados['livro_id']])->save();
+
+        return to_route('conta')->with('status', 'Livro padrão alterado.');
     }
 
     /** Só o nome (P45). O e-mail não muda por aqui: a conta nasce por convite. */
