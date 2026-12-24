@@ -68,6 +68,7 @@ node scripts/capturar-meus-livros.mjs         # "Meus livros": criar, renomear e
 node scripts/capturar-membros.mjs              # pessoas do livro: aviso, adicionar, remover e sair (antes: o mesmo do capturar-livros)
 node scripts/capturar-tirar-do-livro.mjs       # "Tirar do livro" (antes: usuario-teste.php criar e receitas-de-teste.php criar dono)
 node scripts/capturar-mover.mjs                # livro da receita nova, mover e livro padrão (antes: o mesmo do capturar-livros)
+node scripts/capturar-copiar.mjs               # "Copiar para um livro meu" (antes: o mesmo do capturar-livros)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
@@ -137,8 +138,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-24
-- Item: C-47a Copiar receita para um livro meu
-- Situação: C-44 a C-47 prontos e testados no Docker; ainda não publicados (publicação no C-48, que roda a migração `avisado_em`).
-- Próximo passo: passo 47a do plano.
+- Item: C-48 🙋 Publicar e testar com a família
+- Situação: C-44 a C-47a prontos e testados no Docker; ainda não publicados (publicação no C-48, que roda a migração `avisado_em`).
+- Próximo passo: com o OK do Sergio, push e publicação; depois, o roteiro de testes do passo 48 no celular dele.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

@@ -7,7 +7,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 6 – Livros compartilhados
-- [ ] C-47a Copiar receita para um livro meu
 - [ ] C-48 🙋 Publicar e testar com a família
 - [ ] C-48a Excluir a própria conta
 
@@ -131,3 +130,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-45 Membros – 2026-12-24, `2aa2c64`
 - [x] C-46 Tirar receita do livro – 2026-12-24, `9270eef`
 - [x] C-47 Mover receita, livro padrão e livro da receita nova – 2026-12-24, `4beee15`
+- [x] C-47a Copiar receita para um livro meu – 2026-12-24, `1bf455c`
