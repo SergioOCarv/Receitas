@@ -71,6 +71,8 @@ try {
   await folha.getByText('Não há conta com esse e-mail.').waitFor();
   conferir(true, 'e-mail sem conta mostra o erro na folha');
   await fotografar('Adicionar pessoa');
+  const adicionar = await botao('Adicionar').boundingBox();
+  conferir(adicionar.y + adicionar.height < 380, 'o campo e o botão ficam na metade de cima, fora do teclado');
   await pagina.locator('#email-da-pessoa').fill('dono-familia@bombocado.local');
   await botao('Adicionar').tap();
   await aviso('Dona da Família entrou no livro.').waitFor();

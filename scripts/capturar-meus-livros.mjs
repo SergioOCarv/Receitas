@@ -46,6 +46,8 @@ try {
     await pagina.getByRole('button', { name: 'Novo livro' }).tap();
     await pagina.locator('#nome-do-livro').fill('Trabalho (exemplo)');
     await fotografar('Novo livro');
+    const criar = await pagina.getByRole('button', { name: 'Criar livro' }).boundingBox();
+    conferir(criar.y + criar.height < 380, `${nome}: o campo e o botão ficam na metade de cima, fora do teclado`);
     await pagina.getByRole('button', { name: 'Criar livro' }).tap();
     await pagina.waitForURL(/\/livros\/\d+$/);
     await pagina.getByRole('status').waitFor();

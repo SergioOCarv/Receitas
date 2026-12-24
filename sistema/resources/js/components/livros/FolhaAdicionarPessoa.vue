@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Folha de baixo para o dono pôr no livro alguém que já tem conta, pelo e-mail (passo 45).
+// Folha para o dono pôr no livro alguém que já tem conta, pelo e-mail (passo 45). Desce do
+// alto da tela: embaixo, o teclado do celular cobriria o campo.
 import InputError from '@/components/InputError.vue';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useForm } from '@inertiajs/vue3';
@@ -22,7 +23,7 @@ const adicionar = () => form.post(route('livros.membros.store', props.livroId), 
 
 <template>
     <Sheet v-model:open="aberta">
-        <SheetContent side="bottom" class="rounded-t-[22px] border-bb-divisoria bg-bb-fundo px-[18px] pb-6 pt-5 text-bb-texto" :aria-describedby="undefined">
+        <SheetContent side="top" class="rounded-b-[22px] border-bb-divisoria bg-bb-fundo px-[18px] pb-6 pt-[max(20px,env(safe-area-inset-top))] text-bb-texto" :aria-describedby="undefined">
             <SheetTitle class="mb-1 text-left font-titulo text-[15px] text-bb-texto">Adicionar pessoa</SheetTitle>
             <p class="mb-3 text-[14px] text-bb-texto-suave">A pessoa precisa já ter conta no Bom Bocado.</p>
             <form class="grid gap-2.5" novalidate @submit.prevent="adicionar">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Folha de baixo com o nome do livro: serve para criar e para renomear (passo 44).
+// Folha com o nome do livro: serve para criar e para renomear (passo 44). Desce do alto da
+// tela: embaixo, o teclado do celular cobria o campo.
 import InputError from '@/components/InputError.vue';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useForm } from '@inertiajs/vue3';
@@ -30,7 +31,7 @@ const salvar = () => {
 
 <template>
     <Sheet v-model:open="aberta">
-        <SheetContent side="bottom" class="rounded-t-[22px] border-bb-divisoria bg-bb-fundo px-[18px] pb-6 pt-5 text-bb-texto" :aria-describedby="undefined">
+        <SheetContent side="top" class="rounded-b-[22px] border-bb-divisoria bg-bb-fundo px-[18px] pb-6 pt-[max(20px,env(safe-area-inset-top))] text-bb-texto" :aria-describedby="undefined">
             <SheetTitle class="mb-3 text-left font-titulo text-[15px] text-bb-texto">{{ livro ? 'Renomear livro' : 'Novo livro' }}</SheetTitle>
             <form class="grid gap-2.5" @submit.prevent="salvar">
                 <label for="nome-do-livro" class="sr-only">Nome do livro</label>
