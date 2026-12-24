@@ -100,6 +100,23 @@ class MembrosTest extends TestCase
         $this->assertFalse($this->familia->temMembro($this->caio));
     }
 
+    public function test_nao_da_para_testar_emails_em_serie(): void
+    {
+        $this->actingAs($this->ana);
+        foreach (range(1, 30) as $n) {
+            $this->adicionar("ninguem{$n}@example.com")->assertSessionHasErrors(['email' => self::SEM_CONTA]);
+        }
+
+        // O limite é da pessoa: vale também em outro livro dela, e não atrapalha os outros donos.
+        $outro = Livro::factory()->compartilhado()->for($this->ana, 'dono')->create();
+        $this->adicionar('caio@example.com', $outro)->assertSessionHasErrors(['email' => 'Muitas tentativas. Tente de novo mais tarde.']);
+        $this->assertFalse($outro->temMembro($this->caio));
+
+        $daBia = Livro::factory()->compartilhado()->for($this->bia, 'dono')->create();
+        $this->actingAs($this->bia);
+        $this->adicionar('caio@example.com', $daBia)->assertSessionHasNoErrors();
+    }
+
     public function test_so_o_dono_adiciona_e_remove(): void
     {
         // Membro: 403. Quem não participa: 404, mesmo mandando dados inválidos.

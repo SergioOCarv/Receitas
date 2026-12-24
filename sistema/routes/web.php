@@ -45,7 +45,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::controller(MembroController::class)->prefix('livros/{livro}')->whereNumber('livro')->group(function () {
-        Route::post('membros', 'store')->can('gerenciarMembros', 'livro')->name('livros.membros.store');
+        Route::post('membros', 'store')->can('gerenciarMembros', 'livro')->middleware('throttle:adicionar-pessoa')->name('livros.membros.store');
         Route::delete('membros/{membro}', 'destroy')->whereNumber('membro')->can('gerenciarMembros', 'livro')->name('livros.membros.destroy');
         Route::get('sair', 'confirmarSair')->can('sair', 'livro')->name('livros.confirmar-sair');
         Route::post('sair', 'sair')->can('sair', 'livro')->name('livros.sair');

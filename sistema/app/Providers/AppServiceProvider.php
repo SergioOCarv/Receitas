@@ -27,6 +27,18 @@ class AppServiceProvider extends ServiceProvider
         EnderecoSeguro::aplicar($this->app->environment(), (string) config('app.url'));
 
         $this->limitesDoEsqueciASenha();
+        $this->limiteDeAdicionarPessoa();
+    }
+
+    /**
+     * Adicionar pessoa ao livro: 30 tentativas por hora e por usuário. A resposta diz se o e-mail
+     * tem conta; o limite impede descobrir contas testando e-mails em série.
+     */
+    private function limiteDeAdicionarPessoa(): void
+    {
+        RateLimiter::for('adicionar-pessoa', fn (Request $request) => Limit::perHour(30)
+            ->by('adicionar-pessoa|'.$request->user()?->id)
+            ->response(fn () => back()->withErrors(['email' => 'Muitas tentativas. Tente de novo mais tarde.'])));
     }
 
     /**
