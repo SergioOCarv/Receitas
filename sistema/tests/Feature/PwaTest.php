@@ -73,6 +73,14 @@ class PwaTest extends TestCase
         $this->assertStringContainsString('serviceWorker.register', $html);
     }
 
+    public function test_endereco_do_manifest_muda_com_o_conteudo(): void
+    {
+        // Sem isso, o Chrome pode instalar o app com uma cópia antiga guardada, sem o menu Compartilhar.
+        $versao = substr(md5_file(public_path('manifest.webmanifest')), 0, 8);
+
+        $this->get('/login')->assertOk()->assertSee('manifest.webmanifest?v='.$versao.'"', false);
+    }
+
     public function test_pagina_nao_depende_de_fontes_externas(): void
     {
         $html = $this->get('/login')->assertOk()->getContent();

@@ -7,7 +7,8 @@
         <title inertia>{{ config('app.name', 'Bom Bocado') }}</title>
 
         {{-- PWA: instalável no Android (passo 11). asset() respeita o subcaminho do Docker de testes (/receitas). --}}
-        <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+        {{-- ?v= muda com o conteúdo: sem isso, o Chrome pode instalar o app com uma cópia antiga guardada. --}}
+        <link rel="manifest" href="{{ asset('manifest.webmanifest') }}?v={{ substr(md5_file(public_path('manifest.webmanifest')), 0, 8) }}">
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
         <link rel="icon" href="{{ asset('favicon-32.png') }}" type="image/png" sizes="32x32">
         <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
