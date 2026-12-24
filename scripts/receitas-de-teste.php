@@ -34,8 +34,8 @@ Receita::withTrashed()->where('livro_id', $livro->id)->get()->each(function (Rec
     $receita->forceDelete();
 });
 
-// O livro compartilhado de exemplo também sai sempre.
-Livro::where('nome', 'Família (exemplo)')->get()->each(function (Livro $familia) {
+// Os livros compartilhados de exemplo também saem sempre (o "Domingo" é do capturar-membros.mjs).
+Livro::whereIn('nome', ['Família (exemplo)', 'Domingo (exemplo)'])->get()->each(function (Livro $familia) {
     Receita::withTrashed()->where('livro_id', $familia->id)->get()->each->forceDelete();
     $familia->delete();
 });
@@ -113,6 +113,10 @@ if (($argv[2] ?? '') === 'livros') {
     $familia = new Livro(['nome' => 'Família (exemplo)', 'e_pessoal' => false]);
     $familia->forceFill(['dono_id' => $dono->id])->save();
     $familia->membros()->attach($usuario);
+    // Uma terceira pessoa, para a tela do livro (passo 45).
+    $bia = User::where('email', 'bia@bombocado.local')->first()
+        ?? app(App\Acoes\CriarConta::class)->executar('Bia de Exemplo', 'bia@bombocado.local', null);
+    $familia->membros()->attach($bia);
 
     foreach ([['Lasanha da vó', 'cozido'], ['Farofa de domingo', 'acompanhamento']] as [$titulo, $tipo]) {
         $receita = new Receita(['titulo' => $titulo]);

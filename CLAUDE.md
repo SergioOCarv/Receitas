@@ -65,6 +65,7 @@ node scripts/capturar-busca.mjs                # busca sem acento e sem resultad
 node scripts/capturar-filtros.mjs              # chips de filtro (antes: o mesmo do capturar-receita)
 node scripts/capturar-livros.mjs               # seletor de livro (antes: usuario-teste.php criar e receitas-de-teste.php criar livros)
 node scripts/capturar-meus-livros.mjs         # "Meus livros": criar, renomear e apagar (antes: o mesmo do capturar-livros)
+node scripts/capturar-membros.mjs              # pessoas do livro: aviso, adicionar, remover e sair (antes: o mesmo do capturar-livros)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
@@ -88,7 +89,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Receitas: `App\Acoes\SalvarReceita` e `SalvarFotoReceita` (`preparar` antes de gravar qualquer coisa); permissões em `ReceitaPolicy` e `LivroPolicy` (404 para quem não participa do livro, 403 para quem participa sem poder); nas rotas de editar e apagar a permissão vai na rota (`->can`), antes da validação.
 - Lista: a consulta fica em `App\Consultas\ListaDeReceitas`; busca e filtros vão no endereço, e a seta da receita volta a ele por `lib/enderecoDaLista.ts`.
 - Seletor de livro: linha própria acima dos chips, com folha de baixo (opção A, `docs/prototipos/seletor-de-livro.png`); some para quem tem um livro só.
-- Livros: `LivroController`, telas em `pages/livros/` (opção C de `docs/prototipos/livros.png`: "+" no alto, renomear e apagar nos três pontos). Devolver receitas ao autor é só pela `App\Acoes\DevolverReceitas`.
+- Livros: `LivroController`, telas em `pages/livros/` (opção C de `docs/prototipos/livros.png`: "+" no alto, renomear e apagar nos três pontos). Devolver receitas ao autor é só pela `App\Acoes\DevolverReceitas`; tirar alguém do livro, só pela `RemoverMembro`. Pessoas do livro: `MembroController`. O aviso "Ana pôs você no livro" sai uma vez só (`livro_membros.avisado_em`).
 - Lixeira: `LixeiraController`; a limpeza é o `model:prune` diário (`Receita::prunable`, fotos saem no `pruning`), agendado em `routes/console.php`; "Apagar de vez" usa o mesmo `prune()`.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
@@ -118,6 +119,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Inertia 2.0.3: `reset` numa visita a transforma em recarga parcial, e as props de aviso (`status`) não vêm. A lista (`Inertia::merge`) só é emendada em recarga parcial, então um `router.post` comum já a traz inteira.
 - As cores `--bb-*` são hexadecimais: `bg-bb-fundo/85` (opacidade do Tailwind) não gera nada. Usar `bg-[color-mix(in_srgb,var(--bb-fundo)_85%,transparent)]`.
+- Inertia: depois de um envio com sucesso, o `reset()` do `useForm` volta ao que foi enviado, não ao valor inicial. Para limpar o campo, atribuir o valor vazio (`FolhaAdicionarPessoa.vue`).
 - Sem `npm run build`, as telas dão erro 500 (falta o manifest do Vite).
 - O `sistema/phpunit.xml` fixa `APP_URL=http://localhost` e `ASSET_URL` vazio: com o `/receitas` do `.env`, todas as rotas dos testes dão 404.
 - `ASSET_URL=/receitas` no `sistema/.env` de testes: sem isso as fontes não carregam. Na produção fica vazio, e o `npm run build` tem de rodar com o `.env` de produção.
@@ -132,9 +134,9 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Onde paramos
 
-- Data: 2026-12-21
-- Item: C-45 Membros
-- Situação: C-44 pronto e testado no Docker (opção C); ainda não publicado (publicação no C-48).
-- Próximo passo: passo 45 (na tela do livro, pessoas e "+ Adicionar pessoa" em folha de baixo, como na opção C).
+- Data: 2026-12-24
+- Item: C-46 Tirar receita do livro
+- Situação: C-44 e C-45 prontos e testados no Docker; ainda não publicados (publicação no C-48, que roda a migração `avisado_em`).
+- Próximo passo: passo 46 ("Tirar do livro" nos três pontos da receita, com confirmação em folha de baixo).
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

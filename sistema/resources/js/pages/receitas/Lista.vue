@@ -19,6 +19,8 @@ const props = defineProps<{
     filtros: FiltrosDeChip & { busca: string; livro: number | null };
     livros: LivroDaLista[];
     chips: { tipos: TipoDaReceita[]; rascunhos: boolean };
+    /** "Ana pôs você no livro Família.": cada um aparece uma vez só. */
+    avisosDeLivro: string[];
     status?: string | null;
     desfazer?: number | null;
 }>();
@@ -148,6 +150,10 @@ function desfazerApagar(id: number) {
                 Desfazer
             </button>
         </div>
+
+        <p v-for="aviso in avisosDeLivro" :key="aviso" role="status" class="mx-[18px] mt-2 break-words rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">
+            {{ aviso }}
+        </p>
 
         <div v-if="!semNenhumaReceita" class="px-[18px] pt-2.5">
             <CampoDeBusca :model-value="busca" @update:model-value="esperarEBuscar" @buscar="buscar" />

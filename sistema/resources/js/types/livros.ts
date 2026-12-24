@@ -7,6 +7,12 @@ export interface PessoaDoLivro {
     foto: string | null;
 }
 
+/** Uma linha da tela do livro. O e-mail só vem para o dono. */
+export interface ParticipanteDoLivro extends PessoaDoLivro {
+    dono: boolean;
+    email?: string;
+}
+
 /** Uma linha de "Meus livros". `pessoas` traz só as primeiras; `donoNome` é nulo no que é meu. */
 export interface LivroNaLista {
     id: number;

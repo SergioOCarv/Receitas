@@ -30,6 +30,21 @@ class LivroPolicy
         return $this->doDono($usuario, $livro);
     }
 
+    public function gerenciarMembros(User $usuario, Livro $livro): Response
+    {
+        return $this->doDono($usuario, $livro);
+    }
+
+    /** Só um membro. O dono não sai do próprio livro: ele apaga. */
+    public function sair(User $usuario, Livro $livro): Response
+    {
+        if (! $livro->temMembro($usuario)) {
+            return Response::denyAsNotFound();
+        }
+
+        return (int) $livro->dono_id === (int) $usuario->id ? Response::deny() : Response::allow();
+    }
+
     /** Só o dono, e nunca no livro pessoal. Quem não participa recebe 404; quem participa, 403. */
     private function doDono(User $usuario, Livro $livro): Response
     {

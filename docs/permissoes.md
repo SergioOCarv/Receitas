@@ -31,13 +31,15 @@ Nos exemplos, a **Ana** é dona do "Livro da família", a **Bia** é membro dele
 |---|---|---|---|
 | Ver o livro | Quem participa | Quem não participa (para essa pessoa, o livro "não existe") | `membros_veem_o_livro...`, `o_livro_pessoal_e_so_do_dono` |
 | Adicionar receita | Quem participa | Quem não participa; ninguém adiciona no livro pessoal de outra pessoa | os mesmos |
-
 | Criar livro compartilhado | Qualquer pessoa com conta, até 20; quem cria é o dono | O 21º livro | `criar_deixa_a_pessoa...`, `o_vigesimo_primeiro...` (`LivrosTest`) |
 | Renomear e apagar | Só o dono, em livro compartilhado | Os membros (403), quem não participa (404) e o próprio dono no livro pessoal (403) | `membro_nao_renomeia...`, `o_livro_pessoal_nao_muda...` (`LivrosTest`) |
+| Adicionar e remover membro | Só o dono, em livro compartilhado, até 20 membros | Os membros (403), quem não participa (404) e o próprio dono no livro pessoal (403) | `so_o_dono_adiciona...`, `ninguem_entra_no_livro_pessoal`, `o_vigesimo_primeiro_membro...` (`MembrosTest`) |
+| Sair do livro | O membro | O dono (403: ele apaga o livro) e quem não participa (404) | `o_membro_sai_sozinho...`, `o_dono_nao_sai...` (`MembrosTest`) |
+| Ver quem está no livro | Quem participa; os e-mails, só o dono | Quem não participa | `so_o_dono_recebe_os_emails` (`MembrosTest`) |
 
 Apagar um livro não apaga receita: cada uma volta para o livro pessoal de quem a criou, e as de autor removido vão para o do dono (`apagar_devolve...`, `receita_sem_autor...`).
 
-As regras de adicionar e remover membros chegam no passo 45.
+Quem sai ou é removido leva as receitas que criou, inclusive as da lixeira, para o livro pessoal (`remover_leva_as_receitas...`).
 
 ## Observações
 
@@ -45,4 +47,4 @@ As regras de adicionar e remover membros chegam no passo 45.
 - **Duas respostas para a recusa.**
   - Quem não participa do livro recebe "página não encontrada" (404), e o app não confirma que a receita existe.
   - Quem participa, mas não pode fazer a ação, recebe "sem permissão" (403).
-- **Quem sai de um livro deixa de ver as receitas dele na hora.** Na Fase 6, as receitas que essa pessoa criou voltam para o livro pessoal dela (design 5.2).
+- **Quem sai de um livro deixa de ver as receitas dele na hora.** As receitas que essa pessoa criou voltam para o livro pessoal dela (design 5.2).

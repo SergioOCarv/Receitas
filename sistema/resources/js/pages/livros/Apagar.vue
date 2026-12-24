@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Confirmação antes de apagar um livro (passo 44). Não passa pela lixeira.
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { LoaderCircle } from 'lucide-vue-next';
+import ConfirmacaoDoLivro from '@/components/livros/ConfirmacaoDoLivro.vue';
+import { useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const props = defineProps<{
@@ -29,29 +29,12 @@ const oQueAcontece = computed(() => {
 </script>
 
 <template>
-    <Head title="Apagar livro" />
-
-    <div class="min-h-svh bg-bb-fundo text-bb-texto">
-        <main class="mx-auto flex min-h-svh w-full max-w-[520px] flex-col px-[18px] pb-[max(14px,env(safe-area-inset-bottom))] text-center">
-            <div class="flex flex-1 flex-col items-center justify-center py-8">
-                <h1 class="max-w-full break-words font-titulo text-[22px] tracking-tight">Apagar o livro {{ livro.nome }}?</h1>
-                <p class="mt-3 max-w-[300px] text-[15px] leading-snug text-bb-texto-suave">{{ oQueAcontece }}</p>
-            </div>
-
-            <div class="grid gap-3">
-                <button
-                    type="button"
-                    class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-600 text-base font-bold text-white disabled:opacity-60"
-                    :disabled="form.processing"
-                    @click="apagar"
-                >
-                    <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    Apagar livro
-                </button>
-                <Link :href="route('livros.show', livro.id)" class="flex h-12 w-full items-center justify-center rounded-xl bg-bb-campo text-base font-bold">
-                    Cancelar
-                </Link>
-            </div>
-        </main>
-    </div>
+    <ConfirmacaoDoLivro
+        :livro-id="livro.id"
+        :pergunta="`Apagar o livro ${livro.nome}?`"
+        :explicacao="oQueAcontece"
+        acao="Apagar livro"
+        :enviando="form.processing"
+        @confirmar="apagar"
+    />
 </template>

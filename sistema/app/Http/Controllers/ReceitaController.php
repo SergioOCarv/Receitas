@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Support\Tipos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -38,6 +39,8 @@ class ReceitaController extends Controller
             'filtros' => $filtros,
             'chips' => $lista->chips($request->user(), $filtros['livro']),
             'livros' => $livros,
+            // Função: o "Ver mais" não pede este item, e o aviso não se gasta sem aparecer.
+            'avisosDeLivro' => fn () => $this->avisosDeLivro($request->user()),
             'status' => $request->session()->get('status'),
             // Logo depois de apagar, o aviso oferece "Desfazer".
             'desfazer' => $request->session()->get('desfazer'),
@@ -65,6 +68,28 @@ class ReceitaController extends Controller
             'rascunhos' => $request->boolean('rascunhos'),
             'livro' => $livro,
         ];
+    }
+
+    /**
+     * "Ana pôs você no livro Família", uma vez só (P52).
+     *
+     * @return list<string>
+     */
+    private function avisosDeLivro(User $usuario): array
+    {
+        $novos = DB::table('livro_membros')
+            ->join('livros', 'livros.id', '=', 'livro_membros.livro_id')
+            ->join('users', 'users.id', '=', 'livros.dono_id')
+            ->where('livro_membros.user_id', $usuario->id)
+            ->whereNull('livro_membros.avisado_em')
+            ->orderBy('livro_membros.id')
+            ->get(['livro_membros.id', 'livros.nome as livro', 'users.name as dono']);
+
+        if ($novos->isNotEmpty()) {
+            DB::table('livro_membros')->whereIn('id', $novos->pluck('id'))->update(['avisado_em' => now()]);
+        }
+
+        return $novos->map(fn ($novo) => "{$novo->dono} pôs você no livro {$novo->livro}.")->all();
     }
 
     /** Formulário de receita nova (passo 32). O mesmo formulário edita (passo 34). */

@@ -56,8 +56,11 @@ class LivroController extends Controller
         return to_route('livros.show', $livro)->with('status', 'Livro criado.');
     }
 
+    /** Todos veem quem está no livro; os e-mails, só o dono. */
     public function show(Request $request, Livro $livro): Response
     {
+        $souODono = $livro->dono->is($request->user());
+
         return Inertia::render('livros/Livro', [
             'livro' => [
                 'id' => $livro->id,
@@ -65,9 +68,17 @@ class LivroController extends Controller
                 'pessoal' => $livro->e_pessoal,
                 'receitas' => $livro->receitas()->count(),
             ],
+            // O dono primeiro; depois os membros, do mais antigo ao mais novo.
+            'pessoas' => collect([$livro->dono])->concat($livro->membros)->map(fn (User $pessoa) => [
+                ...$this->pessoa($pessoa),
+                'dono' => $pessoa->is($livro->dono),
+                ...($souODono ? ['email' => $pessoa->email] : []),
+            ])->all(),
             'pode' => [
                 'renomear' => Gate::allows('renomear', $livro),
                 'apagar' => Gate::allows('apagar', $livro),
+                'gerenciarMembros' => Gate::allows('gerenciarMembros', $livro),
+                'sair' => Gate::allows('sair', $livro),
             ],
             'status' => $request->session()->get('status'),
         ]);
@@ -96,7 +107,7 @@ class LivroController extends Controller
         return to_route('livros.index')->with('status', 'Livro apagado.');
     }
 
-    /** O que a bolinha precisa. O e-mail não vai. */
+    /** O que a bolinha precisa. */
     private function pessoa(User $pessoa): array
     {
         return [
