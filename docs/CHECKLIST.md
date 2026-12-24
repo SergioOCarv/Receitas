@@ -135,4 +135,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fase 7 – Adicionar pelo Compartilhar
 - [x] C-49 Detalhar a fase – 2026-12-24, `6c2d6b8` (P56 a P60 = 1; leitura de foto testada)
-- [x] C-50 App no menu Compartilhar – 2026-12-24, falta publicar (C-50a)
+- [x] C-50 App no menu Compartilhar – 2026-12-24, `49e8eaf`, publicado

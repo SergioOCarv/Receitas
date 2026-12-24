@@ -147,7 +147,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-24
 - Item: C-50a Publicar e testar o Compartilhar no celular
-- Situação: Fase 6 no ar (`5b70255`). C-50 pronto e testado, ainda não publicado: os pedidos ficam em `recebido` até a leitura existir (C-56).
-- Próximo passo: com o OK do Sergio, criar `C:\Receitas-producao\paginas`, push e publicar; ele testa no celular (C-50a). Depois, C-51.
+- Situação: C-50 publicado (`49e8eaf`, 2026-12-24). Os envios ficam em `recebido` até a leitura existir (C-56).
+- Próximo passo: o Sergio testa no celular (Instagram, YouTube, site e foto da Galeria); conferir os 4 pedidos no banco. Depois, C-51.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.
