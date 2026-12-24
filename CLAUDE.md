@@ -139,8 +139,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-24
-- Item: C-48 🙋 Publicar e testar com a família
-- Situação: C-44 a C-47a publicados em 2026-12-24 (`cca2abb`), com a migração `avisado_em` aplicada; falta o teste no celular.
-- Próximo passo: o Sergio faz o roteiro de testes do passo 48 com alguém da família; depois, atualizar o README e marcar o C-48.
+- Item: C-48a Excluir a própria conta
+- Situação: C-44 a C-48 publicados e conferidos no celular (2026-12-24, `5f05a0b`).
+- Próximo passo: passo 48a do plano.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.
