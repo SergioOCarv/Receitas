@@ -13,6 +13,8 @@ export interface Compartilhado {
     texto: string;
     link: string;
     fotos: File[];
+    /** Já apareceu pedindo confirmação: só um toque o envia, mesmo que a tela seja aberta de novo. */
+    confirmar: boolean;
 }
 
 export async function lerCompartilhado(): Promise<Compartilhado | null> {
@@ -31,7 +33,13 @@ export async function lerCompartilhado(): Promise<Compartilhado | null> {
         if (conteudo) fotos.push(new File([conteudo], nome || `foto-${i}`, { type: conteudo.type }));
     }
 
-    return { envio: dados.envio, titulo: dados.titulo, texto: dados.texto, link: dados.link, fotos };
+    return { envio: dados.envio, titulo: dados.titulo, texto: dados.texto, link: dados.link, fotos, confirmar: Boolean(dados.confirmar) };
+}
+
+export async function exigirConfirmacao(): Promise<void> {
+    const cache = await caches.open(GUARDADO);
+    const dados = await (await cache.match(DADOS))?.json();
+    if (dados) await cache.put(DADOS, Response.json({ ...dados, confirmar: true }));
 }
 
 export async function esquecerCompartilhado(): Promise<void> {

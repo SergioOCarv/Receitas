@@ -29,7 +29,7 @@ class ImportacaoController extends Controller
     private function precisaConfirmar(Request $request): bool
     {
         return $request->hasHeader('X-Inertia')
-            || in_array($request->header('Sec-Fetch-Site'), ['cross-site', 'same-site'], true);
+            || ! in_array($request->header('Sec-Fetch-Site'), ['none', 'same-origin'], true);
     }
 
     public function store(ImportacaoRequest $request, RegistrarPedido $registrar): RedirectResponse

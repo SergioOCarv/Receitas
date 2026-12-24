@@ -203,7 +203,7 @@ class CompartilharTest extends TestCase
     public function test_so_o_que_vem_do_android_e_enviado_sem_perguntar(): void
     {
         // Outro site pode mandar um formulário para cá: nesse caso, a pessoa confirma antes.
-        foreach (['none' => false, 'same-origin' => false, 'cross-site' => true, 'same-site' => true] as $origem => $confirmar) {
+        foreach (['none' => false, 'same-origin' => false, 'cross-site' => true, 'same-site' => true, 'outra-coisa' => true, '' => true] as $origem => $confirmar) {
             $this->actingAs($this->ana)->get('/compartilhar', ['Sec-Fetch-Site' => $origem])
                 ->assertInertia(fn (Assert $pagina) => $pagina->where('confirmar', $confirmar));
         }

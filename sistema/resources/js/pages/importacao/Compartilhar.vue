@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Tela que o menu Compartilhar do Android abre (passo 50): envia sozinha o que o sw.js guardou
 // e mostra se deu certo. Quem lê o link ou a foto é a fila do servidor.
-import { esquecerCompartilhado, lerCompartilhado, type Compartilhado } from '@/lib/compartilhado';
+import { esquecerCompartilhado, exigirConfirmacao, lerCompartilhado, type Compartilhado } from '@/lib/compartilhado';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 
 const props = defineProps<{
     resultado: { situacao: 'recebida' | 'repetida'; livro: string } | null;
@@ -14,19 +14,16 @@ const props = defineProps<{
 
 const situacao = ref<'enviando' | 'confirmar' | 'nada' | 'recusada' | 'sem-conexao'>('enviando');
 const motivo = ref('');
-const aConfirmar = ref<Compartilhado | null>(null);
+/** O que foi lido do celular. É isto, e não o que estiver guardado depois, que se mostra e se envia. */
+const chegada = shallowRef<Compartilhado | null>(null);
 
-const enviar = async () => {
+const enviar = () => {
     situacao.value = 'enviando';
-    const guardado = await lerCompartilhado().catch(() => null);
-    if (!guardado) {
-        situacao.value = 'nada';
-        return;
-    }
+    const { envio, titulo, texto, link, fotos } = chegada.value!;
 
     router.post(
         route('importacoes.store'),
-        { ...guardado },
+        { envio, titulo, texto, link, fotos },
         {
             forceFormData: true,
             onSuccess: () => esquecerCompartilhado(),
@@ -49,10 +46,16 @@ onBeforeUnmount(() => pararDeOuvir.forEach((parar) => parar()));
 
 onMounted(async () => {
     if (props.resultado) return;
-    if (!props.confirmar) return enviar();
 
-    aConfirmar.value = await lerCompartilhado().catch(() => null);
-    situacao.value = aConfirmar.value ? 'confirmar' : 'nada';
+    chegada.value = await lerCompartilhado().catch(() => null);
+    if (!chegada.value) {
+        situacao.value = 'nada';
+    } else if (props.confirmar || chegada.value.confirmar) {
+        situacao.value = 'confirmar';
+        await exigirConfirmacao();
+    } else {
+        enviar();
+    }
 });
 
 const naoAdicionar = async () => {
@@ -61,9 +64,10 @@ const naoAdicionar = async () => {
 };
 
 const oQueChegou = computed(() => {
-    const chegou = aConfirmar.value;
+    const chegou = chegada.value;
     if (!chegou) return '';
-    const textos = [chegou.link, chegou.texto, chegou.titulo].filter(Boolean).join(' ').slice(0, 300);
+    const inteiro = [chegou.link, chegou.texto, chegou.titulo].filter(Boolean).join(' ');
+    const textos = inteiro.length > 300 ? `${inteiro.slice(0, 300)}… (continua)` : inteiro;
     const fotos = chegou.fotos.length === 1 ? '1 foto' : chegou.fotos.length ? `${chegou.fotos.length} fotos` : '';
     return [textos, fotos].filter(Boolean).join(' · ');
 });

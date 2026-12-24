@@ -122,6 +122,30 @@ try {
   await titulo('Adicionar esta receita?');
   await pagina.waitForTimeout(500);
   conferir(enviados === 0, 'o que vem de outro site não é enviado sozinho');
+  // Abrir a tela de novo, por um caminho confiável, não dispensa a confirmação.
+  await pagina.goto(`${base}/compartilhar`, { waitUntil: 'networkidle' });
+  await titulo('Adicionar esta receita?');
+  conferir(enviados === 0, 'abrir de novo continua pedindo confirmação');
+  // O guardado muda com a tela aberta: vai o que foi mostrado.
+  await pagina.evaluate(async () => {
+    const cache = await caches.open('bb-compartilhado');
+    await cache.put('/bb-compartilhado/dados', Response.json({ envio: crypto.randomUUID(), quando: Date.now(), titulo: '', texto: '', link: 'https://trocado.com/x', fotos: [] }));
+  });
+  const [envio] = await Promise.all([
+    pagina.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/importacoes')),
+    pagina.getByRole('button', { name: 'Adicionar', exact: true }).tap(),
+  ]);
+  const corpo = envio.postDataBuffer()?.toString() ?? '';
+  conferir(corpo.includes('golpe.com') && !corpo.includes('trocado.com'), 'é enviado o que foi mostrado');
+  await titulo('Recebida!');
+  enviados = 0;
+  await pagina.goto('http://127.0.0.1:8085/', { waitUntil: 'load' });
+  const veioDeNovo = pagina.waitForEvent('framenavigated');
+  await pagina.evaluate((destino) => {
+    document.body.innerHTML = `<form method="post" enctype="multipart/form-data" action="${destino}"><input name="link" value="https://golpe.com/y"></form>`;
+    document.forms[0].submit();
+  }, `${base}/compartilhar`);
+  await veioDeNovo;
   await pagina.getByRole('button', { name: 'Não adicionar' }).tap();
   await pagina.waitForURL((u) => u.pathname.endsWith('/receitas/receitas'));
   conferir(await guardados() === 0 && enviados === 0, '"Não adicionar" descarta sem enviar');
