@@ -7,7 +7,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 7 – Adicionar pelo Compartilhar
-- [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular
+- [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular (não apareceu no menu em 24/12; correção `1acab1a` publicada, falta reinstalar e testar)
 - [ ] C-51 Leitura segura da página
 - [ ] C-52 Leitor de sites
 - [ ] C-53 Leitor do YouTube

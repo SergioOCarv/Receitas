@@ -88,7 +88,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Peças do app
 
-- PWA: `sistema/public/manifest.webmanifest` e `sw.js` feitos à mão (o `vite-plugin-pwa` gera o service worker em `public/build/`, que não controlaria o app todo); endereços relativos (`./`) para servir em `/receitas` e na raiz; registro em `sistema/resources/views/app.blade.php` com `asset()`. O `sw.js` só intercepta o `POST` de `compartilhar`; o cache das receitas vem na Fase 10.
+- PWA: `sistema/public/manifest.webmanifest` e `sw.js` feitos à mão (o `vite-plugin-pwa` gera o service worker em `public/build/`, que não controlaria o app todo); endereços relativos (`./`) para servir em `/receitas` e na raiz; registro em `sistema/resources/views/app.blade.php` com `asset()`. O `sw.js` só intercepta o `POST` de `compartilhar`; o cache das receitas vem na Fase 10. O endereço do manifest leva `?v=` com o hash do conteúdo (`app.blade.php`).
 - Visual: cores em `sistema/resources/css/tema.css` (`--bb-*` e `--tipo-*`, claro e `.dark`), classes `bg-bb-*`, `text-bb-*`, `font-titulo` (Unbounded). O tema segue sempre o celular. Página de conferência `/amostra` (só local).
 - Tipos de receita: lista única em `App\Support\Tipos`, comparada com `resources/js/lib/tipos.ts` pelo `TiposTest`.
 - Foto (perfil e receita): conferências e limites num lugar só, `App\Support\LeitorDeImagem` (tamanho, quadros, pontos somados e teto do ImageMagick). Não contornar.
@@ -147,7 +147,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-24
 - Item: C-50a Publicar e testar o Compartilhar no celular
-- Situação: C-50 publicado (`49e8eaf`, 2026-12-24). Os envios ficam em `recebido` até a leitura existir (C-56).
-- Próximo passo: o Sergio testa no celular (Instagram, YouTube, site e foto da Galeria); conferir os 4 pedidos no banco. Depois, C-51.
+- Situação: o app não aparecia no menu Compartilhar, nem com foto, mesmo reinstalado. Suspeita (não confirmada): o Chrome instalava com o manifest antigo guardado. Correção `1acab1a` no ar desde 2026-12-24, 20:50; falta o Sergio reinstalar.
+- Próximo passo: ele desinstala, recarrega o site no Chrome, instala e tenta uma foto e um link. Só a foto funciona: acrescentar `text/plain` ao `accept` do manifest. Nenhum: ver `chrome://webapks` e, nos registros do web, se o celular pediu `manifest.webmanifest?v=`. Funcionando: 4 envios (Instagram, YouTube, site, foto), conferir no banco (ficam em `recebido` até o C-56) e seguir para o C-51.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.
