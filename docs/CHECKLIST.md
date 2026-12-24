@@ -27,6 +27,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-60 Registro de uso
 - [ ] C-61 Cota diária e teto mensal
 - [ ] C-62 Tela de administração
+- [ ] C-62a Saldo estimado da API
 - [ ] C-63 Caixa de avisos pela `agentes@`
 - [ ] C-63a Indicar alguém
 

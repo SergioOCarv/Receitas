@@ -103,6 +103,12 @@ Um livro de receitas no celular ou tablet Android. Quem vê uma receita no Insta
 - Cota por usuário por dia (começa em 30) e teto mensal geral em reais. As duas ficam ajustáveis pelo administrador.
 - O app registra cada chamada (usuário, data e custo estimado pelos tokens).
 - Cota ou teto estourado: a receita entra como rascunho, com o motivo. O administrador recebe um e-mail pela `agentes@ipsim.com.br` quando o teto mensal passar de 80% e de 100% **(decisão minha)**.
+- **Saldo estimado da API** (pedido do Sergio, 2026-12-24; só o administrador vê). A Anthropic não oferece consulta de saldo pela API, então o app calcula:
+  - Na Administração, um campo para o Sergio **informar à mão o saldo real**, em dólares. O app guarda o valor com a data e a hora, e ele pode ser atualizado quando quiser (depois de uma recarga, por exemplo).
+  - **Saldo estimado** = último saldo informado menos o custo estimado das chamadas feitas depois dele. A tela mostra sempre a palavra "estimado" e a data do último saldo informado. Gastos feitos fora do app com a mesma conta não entram na conta.
+  - **Onde o saldo estimado aparecer, tocar nele abre no navegador a página oficial** (`https://platform.claude.com/spending/billing`), para o Sergio fazer login e ver o valor real. O app não guarda login nem chave de administrador da Anthropic.
+  - Aviso de saldo baixo pela caixa de avisos. O valor que dispara o aviso será decidido ao detalhar a Fase 8.
+  - Se a API recusar por falta de crédito, a receita entra como rascunho, com o motivo, e o administrador é avisado.
 
 ### 5.6 Tipos (lista fixa)
 Proposta inicial **(decisão minha, para o Sergio aprovar ou mudar)**: quente, frio, gelado, assado, frito, cozido, cru/salada, bebida, doce, salgado, sobremesa, lanche, café da manhã, prato principal, acompanhamento, molho, pão/massa, vegetariano.
@@ -204,6 +210,7 @@ Tela simples, com: convidar usuário; **indicações pendentes** (5.15), com "Co
 - `paginas_do_pedido`: pedido_id, arquivo, ordem (fotos das páginas, privadas).
 - `receitas.a_conferir`: lida de uma foto e ainda não conferida.
 - `uso_ia`: usuario_id, data, tokens, custo_estimado.
+- `saldos_ia`: valor informado (US$), informado_em, usuario_id.
 - `configuracoes`: cota diária, teto mensal.
 
 ## 7. Segurança
