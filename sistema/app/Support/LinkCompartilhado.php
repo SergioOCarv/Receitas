@@ -17,7 +17,8 @@ final class LinkCompartilhado
     {
         foreach ($textos as $texto) {
             if (preg_match('~https?://[^\s<>"]+~iu', (string) $texto, $achado)) {
-                return self::limpar(self::semPontuacaoNoFim($achado[0]));
+                // O tamanho vem antes de tudo: a limpeza de um texto enorme prenderia o servidor.
+                return strlen($achado[0]) > self::MAXIMO ? null : self::limpar(self::semPontuacaoNoFim($achado[0]));
             }
         }
 
@@ -37,7 +38,7 @@ final class LinkCompartilhado
         $partes = parse_url($link);
 
         // Usuário no endereço ("banco.com@golpe.com") só serve para enganar.
-        if (! $partes || empty($partes['host']) || isset($partes['user']) || strlen($link) > self::MAXIMO) {
+        if (! $partes || empty($partes['host']) || isset($partes['user'])) {
             return null;
         }
 

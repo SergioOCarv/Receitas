@@ -200,6 +200,24 @@ class CompartilharTest extends TestCase
         $this->assertSame(0, PedidoDeImportacao::count());
     }
 
+    public function test_so_o_que_vem_do_android_e_enviado_sem_perguntar(): void
+    {
+        // Outro site pode mandar um formulário para cá: nesse caso, a pessoa confirma antes.
+        foreach (['none' => false, 'same-origin' => false, 'cross-site' => true, 'same-site' => true] as $origem => $confirmar) {
+            $this->actingAs($this->ana)->get('/compartilhar', ['Sec-Fetch-Site' => $origem])
+                ->assertInertia(fn (Assert $pagina) => $pagina->where('confirmar', $confirmar));
+        }
+    }
+
+    public function test_depois_do_login_confirma_porque_a_origem_se_perdeu(): void
+    {
+        $versao = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
+
+        $this->actingAs($this->ana)
+            ->get('/compartilhar', ['Sec-Fetch-Site' => 'same-origin', 'X-Inertia' => 'true', 'X-Inertia-Version' => $versao])
+            ->assertJsonPath('props.confirmar', true);
+    }
+
     public function test_apagar_o_livro_nao_perde_o_pedido(): void
     {
         $this->ana->forceFill(['livro_padrao_id' => $this->familia->id])->save();

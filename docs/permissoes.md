@@ -47,7 +47,7 @@ Quem sai ou é removido leva as receitas que criou, inclusive as da lixeira, par
 
 | Ação | Quem pode | Quem não pode | Teste |
 |---|---|---|---|
-| Mandar um link ou até 4 fotos | Quem entrou no app; vai para o livro padrão da pessoa | Quem não entrou (cai no login, e o envio espera no celular por até 1 hora) | `CompartilharTest` |
+| Mandar um link ou até 4 fotos | Quem entrou no app; vai para o livro padrão da pessoa | Quem não entrou (cai no login, e o envio espera no celular por até 1 hora); outro site não envia pela pessoa: a tela pede um toque | `CompartilharTest` |
 
 As fotos das páginas ficam numa pasta privada, sem endereço público.
 

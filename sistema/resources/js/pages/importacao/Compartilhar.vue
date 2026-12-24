@@ -1,17 +1,20 @@
 <script setup lang="ts">
 // Tela que o menu Compartilhar do Android abre (passo 50): envia sozinha o que o sw.js guardou
 // e mostra se deu certo. Quem lê o link ou a foto é a fila do servidor.
-import { esquecerCompartilhado, lerCompartilhado } from '@/lib/compartilhado';
+import { esquecerCompartilhado, lerCompartilhado, type Compartilhado } from '@/lib/compartilhado';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 const props = defineProps<{
     resultado: { situacao: 'recebida' | 'repetida'; livro: string } | null;
+    /** Pode ter vindo de outro site: mostra o que chegou e espera um toque. */
+    confirmar: boolean;
 }>();
 
-const situacao = ref<'enviando' | 'nada' | 'recusada' | 'sem-conexao'>('enviando');
+const situacao = ref<'enviando' | 'confirmar' | 'nada' | 'recusada' | 'sem-conexao'>('enviando');
 const motivo = ref('');
+const aConfirmar = ref<Compartilhado | null>(null);
 
 const enviar = async () => {
     situacao.value = 'enviando';
@@ -44,8 +47,25 @@ const naoChegou = (evento: Event) => {
 const pararDeOuvir = [router.on('exception', naoChegou), router.on('invalid', naoChegou)];
 onBeforeUnmount(() => pararDeOuvir.forEach((parar) => parar()));
 
-onMounted(() => {
-    if (!props.resultado) void enviar();
+onMounted(async () => {
+    if (props.resultado) return;
+    if (!props.confirmar) return enviar();
+
+    aConfirmar.value = await lerCompartilhado().catch(() => null);
+    situacao.value = aConfirmar.value ? 'confirmar' : 'nada';
+});
+
+const naoAdicionar = async () => {
+    await esquecerCompartilhado();
+    router.visit(route('receitas.index'));
+};
+
+const oQueChegou = computed(() => {
+    const chegou = aConfirmar.value;
+    if (!chegou) return '';
+    const textos = [chegou.link, chegou.texto, chegou.titulo].filter(Boolean).join(' ').slice(0, 300);
+    const fotos = chegou.fotos.length === 1 ? '1 foto' : chegou.fotos.length ? `${chegou.fotos.length} fotos` : '';
+    return [textos, fotos].filter(Boolean).join(' · ');
 });
 
 const destino = computed(() => (props.resultado?.livro === 'Meu livro' ? 'seu livro' : `livro ${props.resultado?.livro}`));
@@ -55,6 +75,7 @@ const tela = computed(() => {
         return { certo: true, titulo: 'Recebida!', texto: `Adicionando ao ${destino.value}. A receita aparece lá assim que for lida.` };
     }
     if (props.resultado) return { certo: true, titulo: 'Você já tem essa', texto: `Essa receita já está no ${destino.value}.` };
+    if (situacao.value === 'confirmar') return { certo: false, titulo: 'Adicionar esta receita?', texto: oQueChegou.value };
     if (situacao.value === 'recusada') return { certo: false, titulo: 'Não deu para adicionar', texto: motivo.value };
     if (situacao.value === 'sem-conexao') {
         return {
@@ -92,7 +113,23 @@ const tela = computed(() => {
                 </template>
             </div>
 
-            <div v-if="tela" class="grid gap-3">
+            <div v-if="tela && !resultado && situacao === 'confirmar'" class="grid gap-3">
+                <button
+                    type="button"
+                    class="flex h-12 w-full items-center justify-center rounded-xl bg-bb-botao text-base font-bold text-bb-botao-texto"
+                    @click="enviar"
+                >
+                    Adicionar
+                </button>
+                <button
+                    type="button"
+                    class="flex h-12 w-full items-center justify-center rounded-xl bg-bb-campo text-base font-bold"
+                    @click="naoAdicionar"
+                >
+                    Não adicionar
+                </button>
+            </div>
+            <div v-else-if="tela" class="grid gap-3">
                 <button
                     v-if="!resultado && situacao === 'sem-conexao'"
                     type="button"

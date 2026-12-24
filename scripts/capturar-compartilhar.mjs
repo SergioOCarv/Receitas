@@ -71,8 +71,11 @@ try {
   conferir(new URL(pagina.url()).pathname.endsWith('/login'), 'sem login, cai na tela de entrar');
   conferir(await guardados() > 0, 'sem login, o que foi compartilhado fica guardado no celular');
   await entrar();
+  await titulo('Adicionar esta receita?');
+  await fotografar('Confirmar');
+  await pagina.getByRole('button', { name: 'Adicionar', exact: true }).tap();
   await titulo('Recebida!');
-  conferir(true, 'depois de entrar, o envio continua sozinho');
+  conferir(true, 'depois de entrar, um toque envia');
   await pagina.waitForTimeout(300);
   conferir(await guardados() === 0, 'depois de enviado, nada fica guardado');
   await fotografar('Recebida');
@@ -105,6 +108,23 @@ try {
   await pagina.getByRole('button', { name: 'Tentar de novo' }).tap();
   await titulo('Recebida!');
   conferir(true, '"Tentar de novo" envia');
+
+  // Outro site manda um formulário para o app: nada é enviado sem um toque.
+  let enviados = 0;
+  pagina.on('request', (r) => (r.method() === 'POST' && r.url().endsWith('/importacoes') ? enviados++ : null));
+  await pagina.goto('http://127.0.0.1:8085/', { waitUntil: 'load' });
+  const veio = pagina.waitForEvent('framenavigated');
+  await pagina.evaluate((destino) => {
+    document.body.innerHTML = `<form method="post" enctype="multipart/form-data" action="${destino}"><input name="link" value="https://golpe.com/x"></form>`;
+    document.forms[0].submit();
+  }, `${base}/compartilhar`);
+  await veio;
+  await titulo('Adicionar esta receita?');
+  await pagina.waitForTimeout(500);
+  conferir(enviados === 0, 'o que vem de outro site não é enviado sozinho');
+  await pagina.getByRole('button', { name: 'Não adicionar' }).tap();
+  await pagina.waitForURL((u) => u.pathname.endsWith('/receitas/receitas'));
+  conferir(await guardados() === 0 && enviados === 0, '"Não adicionar" descarta sem enviar');
 
   // Guardado há mais de 1 hora: descartado.
   await pagina.evaluate(async () => {

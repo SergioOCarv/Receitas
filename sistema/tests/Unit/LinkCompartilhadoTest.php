@@ -45,6 +45,14 @@ class LinkCompartilhadoTest extends TestCase
         $this->assertNull(LinkCompartilhado::extrair('https://a.com/'.str_repeat('x', 2048)));
     }
 
+    public function test_texto_feito_para_travar_e_recusado_na_hora(): void
+    {
+        $inicio = microtime(true);
+
+        $this->assertNull(LinkCompartilhado::extrair('https://a.com/'.str_repeat(')', 100_000)));
+        $this->assertLessThan(0.5, microtime(true) - $inicio);
+    }
+
     /** @return array<string, array{string}> */
     public static function rastreios(): array
     {

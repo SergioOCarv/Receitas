@@ -973,7 +973,7 @@ Decisões minhas neste passo:
 - Criar: `app/Models/PedidoDeImportacao.php`, `app/Models/PaginaDoPedido.php`.
 - Criar: `app/Support/LinkCompartilhado.php`: acha o primeiro link `http`/`https` no texto, título ou campo de link; tira os parâmetros de rastreio (`igsh`, `si`, `utm_*`, `gclid`, `gbraid`, `gad_*`, `gclsrc`, `fbclid`) e a âncora; iguala as formas do YouTube (`youtu.be`, `shorts`, `watch`).
 - Modificar: `manifest.webmanifest` ganha o `share_target`: `POST`, `multipart/form-data`, com título, texto, link e fotos (`image/*`). Endereço relativo `./compartilhar`.
-- Modificar: `sw.js` intercepta **só** o `POST` de `compartilhar`: guarda o conteúdo no celular e abre `GET compartilhar`. A página lê o que foi guardado e envia pelo caminho normal do app, com a proteção CSRF. Assim, quem está sem login entra e o envio continua. O conteúdo guardado vale 1 hora e some depois do envio.
+- Modificar: `sw.js` intercepta **só** o `POST` de `compartilhar`: guarda o conteúdo no celular e abre `GET compartilhar`. A página lê o que foi guardado e envia pelo caminho normal do app, com a proteção CSRF. Assim, quem está sem login entra e o envio continua. O conteúdo guardado vale 1 hora e some depois do envio. O envio é automático quando vem do Android; vindo de outro site (`Sec-Fetch-Site`) ou depois do login, pede um toque, para outro site não criar pedidos na conta da pessoa.
 - Criar: `app/Http/Controllers/ImportacaoController.php`: `GET compartilhar` (a página que envia sozinha), `POST importacoes` (cria o pedido). Se o `POST compartilhar` chegar ao servidor sem o *service worker*, a tela pede para abrir o app e compartilhar de novo.
 - Criar: `pages/importacao/Compartilhar.vue`: "Recebida! Adicionando ao livro X", "Essa receita já está no livro X" ou "Não achei um link nem uma foto". Botão "Ver minhas receitas".
 - Modificar: `ExcluirConta` apaga os pedidos e os arquivos das páginas.
@@ -988,7 +988,7 @@ Decisões minhas neste passo:
 ### Passo 50a: 🙋 publicar e testar o Compartilhar no celular
 
 - [ ] Criar a pasta `C:\Receitas-producao\paginas` e publicar, com o OK do Sergio.
-- [ ] No celular: compartilhar um link do Instagram, um do YouTube, um site e uma foto da Galeria, e ver "Recebida!" em cada um. O Android demora para perceber o `manifest` novo: se o Bom Bocado não aparecer no menu, desinstalar e instalar de novo.
+- [ ] No celular: compartilhar um link do Instagram, um do YouTube, um site e uma foto da Galeria, e ver "Recebida!" em cada um, sem a pergunta "Adicionar esta receita?" (se ela aparecer, o Android não manda `Sec-Fetch-Site: none` e a regra precisa de ajuste). O Android demora para perceber o `manifest` novo: se o Bom Bocado não aparecer no menu, desinstalar e instalar de novo.
 - [ ] Conferir no banco que os 4 pedidos chegaram certos.
 
 ### Passo 51: leitura segura da página

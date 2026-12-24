@@ -17,7 +17,19 @@ class ImportacaoController extends Controller
     {
         return Inertia::render('importacao/Compartilhar', [
             'resultado' => $request->session()->get('resultado'),
+            'confirmar' => $this->precisaConfirmar($request),
         ]);
+    }
+
+    /**
+     * Outro site pode mandar um formulário para o endereço do Compartilhar, e o sw.js não tem como
+     * saber. O navegador conta a origem neste cabeçalho: o Android chega como "none". Depois do login
+     * a tela é aberta pelo próprio app (Inertia) e a origem se perdeu, então também confirma.
+     */
+    private function precisaConfirmar(Request $request): bool
+    {
+        return $request->hasHeader('X-Inertia')
+            || in_array($request->header('Sec-Fetch-Site'), ['cross-site', 'same-site'], true);
     }
 
     public function store(ImportacaoRequest $request, RegistrarPedido $registrar): RedirectResponse
