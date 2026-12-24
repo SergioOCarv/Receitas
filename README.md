@@ -4,7 +4,7 @@
 
 Um livro de receitas para o celular Android. Viu uma receita no Instagram, no YouTube ou num site? Toque em **Compartilhar → Bom Bocado** e pronto: o app lê o link, monta a receita com ingredientes e modo de preparo, escolhe os tipos (quente, gelado, assado, bebida…) e guarda no seu livro. Sem formulário e sem perguntas.
 
-> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias), favoritar, buscar por nome ou ingrediente e filtrar por tipo, favoritas e rascunhos. A tela fica ligada enquanto a receita está aberta. Também dá para criar livros compartilhados e pôr neles quem já tem conta. As receitas podem mudar de livro ou ser copiadas para um livro próprio. Testado em celular Android. A entrada de receitas pelo Compartilhar ainda não existe. O andamento está no [roteiro](#roteiro) abaixo.
+> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias), favoritar, buscar por nome ou ingrediente e filtrar por tipo, favoritas e rascunhos. A tela fica ligada enquanto a receita está aberta. Também dá para criar livros compartilhados e pôr neles quem já tem conta. As receitas podem mudar de livro ou ser copiadas para um livro próprio, e cada pessoa pode excluir a própria conta. Testado em celular Android. A entrada de receitas pelo Compartilhar ainda não existe. O andamento está no [roteiro](#roteiro) abaixo.
 
 ![Telas do Bom Bocado nos temas claro e escuro](docs/prototipos/telas-bom-bocado.png)
 
@@ -142,7 +142,7 @@ O trabalho está dividido em 12 fases e 77 passos pequenos, cada um feito e test
 | 3 | Contas: login, convites, esqueci a senha, foto de perfil | Concluída |
 | 4 | Receitas feitas à mão, com foto | Concluída |
 | 5 | Lista, busca e filtros | Concluída |
-| 6 | Livros compartilhados e exclusão de conta | Em andamento: falta a exclusão de conta |
+| 6 | Livros compartilhados e exclusão de conta | Concluída |
 | 7 | Adicionar receitas pelo Compartilhar do Android | |
 | 8 | Limites de uso da IA, avisos e indicações | |
 | 9 | Compartilhar a receita como imagem | |
