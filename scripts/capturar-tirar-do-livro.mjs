@@ -59,7 +59,7 @@ try {
   await daBia.first().tap();
   await botao('Mais opções').tap();
   await itemTirar.waitFor();
-  conferir(await pagina.getByRole('menuitem').count() === 1, 'na receita da Bia, o menu só tem "Tirar do livro"');
+  conferir(await pagina.getByRole('menuitem').count() === 2, 'na receita da Bia, o menu só tem "Copiar" e "Tirar do livro"');
   await fotografar('Menu');
 
   await itemTirar.tap();

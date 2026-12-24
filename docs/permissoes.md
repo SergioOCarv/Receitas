@@ -16,6 +16,7 @@ Nos exemplos, a **Ana** é dona do "Livro da família", a **Bia** é membro dele
 | Apagar (vai para a lixeira) | Quem responde pela receita, enquanto participa do livro | Os mesmos de "Editar" | os mesmos |
 | Tirar do livro (volta para o livro pessoal do autor) | Só o dono de um livro compartilhado, na receita de um membro | Os membros (403), quem não participa (404); o dono na receita dele mesmo (403: essa ele move) e na de autor removido (403: essa ele apaga); ninguém tira receita de um livro pessoal | `dono_do_livro_tira...`, `membro_nao_tira...`, `dono_nao_tira...`, `ninguem_tira...`; pelas telas, `TirarDoLivroTest` |
 | Mover para outro livro | Só o autor, para outro livro de que ele participa | Quem não é o autor; o autor, para um livro de que não participa ou para o mesmo livro | `o_autor_move...`, `mover_para_livro...`, `so_o_autor_move...`; pelas telas, `MoverTest` |
+| Copiar para um livro meu (cópia independente, de quem copiou) | Quem participa do livro da receita, para qualquer livro de que também participa | Quem não participa (404); ninguém copia para livro alheio (403) | `CopiarReceitaTest` |
 
 ## Lixeira ("Apagadas recentemente")
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Acoes\CopiarReceita;
 use App\Acoes\SalvarFotoReceita;
 use App\Acoes\SalvarReceita;
 use App\Consultas\ListaDeReceitas;
@@ -150,6 +151,8 @@ class ReceitaController extends Controller
         // O livro vem inteiro: as permissões abaixo usam o dono dele.
         $receita->load('tipos:id,slug,nome', 'ingredientes', 'passos', 'livro', 'autor:id,name');
 
+        $livros = $lista->livros($request->user());
+
         return Inertia::render('receitas/Receita', [
             'receita' => [
                 'id' => $receita->id,
@@ -174,7 +177,9 @@ class ReceitaController extends Controller
                 'tirarDoLivro' => Gate::allows('tirarDoLivro', $receita),
             ],
             // Vazio esconde "Mover para outro livro".
-            'livrosParaMover' => $this->livrosParaMover($request->user(), $receita, $lista),
+            'livrosParaMover' => $this->livrosParaMover($request->user(), $receita, $livros),
+            // Todos os da pessoa, para "Copiar para um livro meu".
+            'livros' => $livros,
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -182,32 +187,47 @@ class ReceitaController extends Controller
     /**
      * Só o autor move, para outro livro dele (a regra é a `ReceitaPolicy::mover`).
      *
+     * @param  list<array{id: int, nome: string}>  $livros  os da pessoa
      * @return list<array{id: int, nome: string}>
      */
-    private function livrosParaMover(User $usuario, Receita $receita, ListaDeReceitas $lista): array
+    private function livrosParaMover(User $usuario, Receita $receita, array $livros): array
     {
         if ((int) $receita->autor_id !== (int) $usuario->id) {
             return [];
         }
 
-        return array_values(array_filter($lista->livros($usuario), fn (array $livro) => $livro['id'] !== (int) $receita->livro_id));
+        return array_values(array_filter($livros, fn (array $livro) => $livro['id'] !== (int) $receita->livro_id));
     }
 
-    /**
-     * Leva a receita para outro livro (passo 47). Livro alheio e livro que não existe
-     * recebem a mesma recusa.
-     */
+    /** Leva a receita para outro livro (passo 47). */
     public function mover(Request $request, Receita $receita): RedirectResponse
+    {
+        $destino = $this->destinoAutorizado($request, 'mover', $receita);
+
+        $receita->forceFill(['livro_id' => $destino->id])->save();
+
+        return to_route('receitas.show', $receita)->with('status', "Receita movida para {$destino->nome}");
+    }
+
+    /** Cópia independente, de quem copiou (passo 47a). */
+    public function copiar(Request $request, Receita $receita, CopiarReceita $copiar): RedirectResponse
+    {
+        $destino = $this->destinoAutorizado($request, 'copiar', $receita);
+        $copia = $copiar->executar($receita, $destino, $request->user());
+
+        return to_route('receitas.show', $copia)->with('status', "Receita copiada para {$destino->nome}");
+    }
+
+    /** O livro escolhido. Livro alheio e livro que não existe recebem a mesma recusa. */
+    private function destinoAutorizado(Request $request, string $acao, Receita $receita): Livro
     {
         $request->validate(['livro_id' => ['required', 'integer']], LivroDaPessoa::mensagens('livro_id'));
 
         $destino = Livro::find($request->integer('livro_id'));
         abort_if($destino === null, 403);
-        Gate::authorize('mover', [$receita, $destino]);
+        Gate::authorize($acao, [$receita, $destino]);
 
-        $receita->forceFill(['livro_id' => $destino->id])->save();
-
-        return to_route('receitas.show', $receita)->with('status', "Receita movida para {$destino->nome}");
+        return $destino;
     }
 
     /** O formulário preenchido (passo 34). A permissão está na rota. */

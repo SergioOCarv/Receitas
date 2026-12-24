@@ -71,6 +71,12 @@ class ReceitaPolicy
             && $destino->temMembro($usuario);
     }
 
+    /** Quem vê a receita copia para qualquer livro de que participa, inclusive o mesmo (P55). */
+    public function copiar(User $usuario, Receita $receita, Livro $destino): bool
+    {
+        return $this->participa($usuario, $receita) && $destino->temMembro($usuario);
+    }
+
     /**
      * Lixeira (passo 34a): quem podia apagar. Não exige participar do livro ainda:
      * o autor que saiu recupera a receita no livro pessoal dele.

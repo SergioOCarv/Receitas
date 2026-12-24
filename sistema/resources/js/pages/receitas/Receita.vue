@@ -15,7 +15,7 @@ import { separarMedidas } from '@/lib/medidas';
 import { corDoTipo } from '@/lib/tipos';
 import type { LivroDaLista, ReceitaCompleta } from '@/types/receitas';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, BookX, FolderInput, EllipsisVertical, Pencil, Share2, Star, Trash2 } from 'lucide-vue-next';
+import { ArrowLeft, BookX, Copy, FolderInput, EllipsisVertical, Pencil, Share2, Star, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
@@ -23,6 +23,8 @@ const props = defineProps<{
     pode: { editar: boolean; apagar: boolean; tirarDoLivro: boolean };
     /** Vazio: não é o autor, ou só tem um livro. */
     livrosParaMover: LivroDaLista[];
+    /** Todos os livros da pessoa, para copiar. */
+    livros: LivroDaLista[];
     status?: string | null;
 }>();
 
@@ -35,6 +37,13 @@ const formMover = useForm({ livro_id: null as number | null });
 function mover(livro: number | null) {
     formMover.livro_id = livro;
     formMover.post(route('receitas.mover', props.receita.id), { onSuccess: () => (movendo.value = false) });
+}
+
+const copiando = ref(false);
+const formCopiar = useForm({ livro_id: null as number | null });
+function copiar(livro: number | null) {
+    formCopiar.livro_id = livro;
+    formCopiar.post(route('receitas.copiar', props.receita.id), { onSuccess: () => (copiando.value = false) });
 }
 
 // A estrela muda na hora. Ao terminar o envio ela volta ao que o servidor diz: se ele
@@ -106,7 +115,7 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                     <Share2 class="h-5 w-5" />
                 </button>
                 <!-- Sem :modal="false", fechar o menu trava os toques na folha que ele abre. -->
-                <DropdownMenu v-if="pode.editar || pode.apagar || pode.tirarDoLivro || livrosParaMover.length" :modal="false">
+                <DropdownMenu :modal="false">
                     <DropdownMenuTrigger :class="[botaoDoTopo, fundoDoBotao]" aria-label="Mais opções">
                         <EllipsisVertical class="h-5 w-5" />
                     </DropdownMenuTrigger>
@@ -116,6 +125,9 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                         </DropdownMenuItem>
                         <DropdownMenuItem v-if="livrosParaMover.length" :class="[itemDoMenu, 'focus:text-bb-texto']" @select="movendo = true">
                             <FolderInput /> Mover para outro livro
+                        </DropdownMenuItem>
+                        <DropdownMenuItem :class="[itemDoMenu, 'focus:text-bb-texto']" @select="copiando = true">
+                            <Copy /> Copiar para um livro meu
                         </DropdownMenuItem>
                         <DropdownMenuItem v-if="pode.apagar" as-child :class="[itemDoMenu, 'text-red-600 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400']">
                             <Link :href="route('receitas.confirmar-apagar', receita.id)"><Trash2 /> Apagar</Link>
@@ -199,6 +211,15 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
             :enviando="formMover.processing"
             :erro="formMover.errors.livro_id"
             @escolher="mover"
+        />
+        <FolhaDeLivros
+            v-model:aberta="copiando"
+            titulo="Copiar para"
+            explicacao="A cópia fica no seu nome. Mudar ou apagar a original não muda a cópia."
+            :livros="livros"
+            :enviando="formCopiar.processing"
+            :erro="formCopiar.errors.livro_id"
+            @escolher="copiar"
         />
         <FolhaTirarDoLivro v-if="pode.tirarDoLivro && receita.autor" v-model:aberta="tirando" :receita-id="receita.id" :autor="receita.autor" />
     </div>
