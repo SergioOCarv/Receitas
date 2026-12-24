@@ -107,7 +107,7 @@ Um livro de receitas no celular ou tablet Android. Quem vê uma receita no Insta
   - Na Administração, um campo para o Sergio **informar à mão o saldo real**, em dólares. O app guarda o valor com a data e a hora, e ele pode ser atualizado quando quiser (depois de uma recarga, por exemplo).
   - **Saldo estimado** = último saldo informado menos o custo estimado das chamadas feitas depois dele. A tela mostra sempre a palavra "estimado" e a data do último saldo informado. Gastos feitos fora do app com a mesma conta não entram na conta.
   - **Onde o saldo estimado aparecer, tocar nele abre no navegador a página oficial** (`https://platform.claude.com/spending/billing`), para o Sergio fazer login e ver o valor real. O app não guarda login nem chave de administrador da Anthropic.
-  - Aviso de saldo baixo pela caixa de avisos. O valor que dispara o aviso será decidido ao detalhar a Fase 8.
+  - Aviso pela caixa de avisos quando o saldo estimado ficar **abaixo de US$ 1** (decisão do Sergio, 2026-12-24).
   - Se a API recusar por falta de crédito, a receita entra como rascunho, com o motivo, e o administrador é avisado.
 
 ### 5.6 Tipos (lista fixa)
