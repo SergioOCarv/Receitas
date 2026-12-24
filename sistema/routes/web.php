@@ -28,6 +28,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/', 'update')->can('editar', 'receita')->name('receitas.update');
         Route::get('apagar', 'confirmarApagar')->can('apagar', 'receita')->name('receitas.confirmar-apagar');
         Route::delete('/', 'destroy')->can('apagar', 'receita')->name('receitas.destroy');
+        Route::post('tirar-do-livro', 'tirarDoLivro')->can('tirarDoLivro', 'receita')->name('receitas.tirar-do-livro');
     });
 
     Route::controller(FavoritoController::class)->prefix('receitas/{receita}/favorito')->whereNumber('receita')->group(function () {

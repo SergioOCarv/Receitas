@@ -84,7 +84,7 @@ class PermissoesTest extends TestCase
 
     public function test_quem_nao_participa_nao_ve_nem_favorita_e_recebe_404(): void
     {
-        foreach (['ver', 'favoritar', 'editar', 'apagar'] as $acao) {
+        foreach (['ver', 'favoritar', 'editar', 'apagar', 'tirarDoLivro'] as $acao) {
             $this->assertFalse($this->pode($this->caio, $acao, $this->daAna));
             $this->assertSame(404, $this->recusa($this->caio, $acao, $this->daAna), $acao);
         }

@@ -3,6 +3,7 @@
 // do fim da foto, etiquetas, ingredientes e modo de preparo. Sem a barra "Bom Bocado".
 // Editar e apagar ficam nos três pontos (passo 34) e a estrela favorita (35). Compartilhar: Fase 9.
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
+import FolhaTirarDoLivro from '@/components/receitas/FolhaTirarDoLivro.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import IconeMedida from '@/components/receitas/IconeMedida.vue';
 import IconeRendimento from '@/components/receitas/IconeRendimento.vue';
@@ -13,16 +14,18 @@ import { separarMedidas } from '@/lib/medidas';
 import { corDoTipo } from '@/lib/tipos';
 import type { ReceitaCompleta } from '@/types/receitas';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, EllipsisVertical, Pencil, Share2, Star, Trash2 } from 'lucide-vue-next';
+import { ArrowLeft, BookX, EllipsisVertical, Pencil, Share2, Star, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
     receita: ReceitaCompleta;
-    pode: { editar: boolean; apagar: boolean };
+    pode: { editar: boolean; apagar: boolean; tirarDoLivro: boolean };
     status?: string | null;
 }>();
 
 useTelaLigada();
+
+const tirando = ref(false);
 
 // A estrela muda na hora. Ao terminar o envio ela volta ao que o servidor diz: se ele
 // recusar (ou a rede cair), desfaz sozinha.
@@ -92,7 +95,8 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                 <button type="button" :class="botaoDoTopo" class="bg-bb-laranja text-white opacity-55" aria-label="Compartilhar (em breve)" disabled>
                     <Share2 class="h-5 w-5" />
                 </button>
-                <DropdownMenu v-if="pode.editar || pode.apagar">
+                <!-- Sem :modal="false", fechar o menu trava os toques na folha que ele abre. -->
+                <DropdownMenu v-if="pode.editar || pode.apagar || pode.tirarDoLivro" :modal="false">
                     <DropdownMenuTrigger :class="[botaoDoTopo, fundoDoBotao]" aria-label="Mais opções">
                         <EllipsisVertical class="h-5 w-5" />
                     </DropdownMenuTrigger>
@@ -102,6 +106,9 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                         </DropdownMenuItem>
                         <DropdownMenuItem v-if="pode.apagar" as-child :class="[itemDoMenu, 'text-red-600 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400']">
                             <Link :href="route('receitas.confirmar-apagar', receita.id)"><Trash2 /> Apagar</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem v-if="pode.tirarDoLivro" :class="[itemDoMenu, 'focus:text-bb-texto']" @select="tirando = true">
+                            <BookX /> Tirar do livro
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -170,5 +177,7 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                 </a>
             </div>
         </article>
+
+        <FolhaTirarDoLivro v-if="pode.tirarDoLivro && receita.autor" v-model:aberta="tirando" :receita-id="receita.id" :autor="receita.autor" />
     </div>
 </template>

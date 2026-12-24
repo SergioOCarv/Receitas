@@ -47,15 +47,18 @@ class ReceitaPolicy
      * livro pessoal do autor. A dele mesmo ele move; a de autor removido não tem para
      * onde voltar (ele apaga).
      */
-    public function tirarDoLivro(User $usuario, Receita $receita): bool
+    public function tirarDoLivro(User $usuario, Receita $receita): Response
     {
-        $livro = $receita->livro;
+        if (! $this->participa($usuario, $receita)) {
+            return Response::denyAsNotFound();
+        }
 
-        return ! $receita->trashed()
-            && ! $livro->e_pessoal
-            && $this->mesmaPessoa($livro->dono_id, $usuario)
+        $pode = ! $receita->livro->e_pessoal
+            && $this->mesmaPessoa($receita->livro->dono_id, $usuario)
             && $receita->autor_id !== null
             && ! $this->mesmaPessoa($receita->autor_id, $usuario);
+
+        return $pode ? Response::allow() : Response::denyWithStatus(403);
     }
 
     /** Só o autor, para outro livro de que ele participa. */

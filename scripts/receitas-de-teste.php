@@ -2,6 +2,7 @@
 // Cria ou apaga receitas de exemplo no livro do usuário de teste, para as capturas (só no banco de TESTES).
 // Uso: scripts/dc.sh php ../scripts/receitas-de-teste.php criar|apagar
 //      "criar livros" acrescenta o livro compartilhado "Família", para o seletor de livro.
+//      "criar dono" acrescenta o livro "Domingo", do usuário de teste, com uma receita da Bia (passo 46).
 // Antes: scripts/dc.sh php ../scripts/usuario-teste.php criar
 // As "fotos" são degradês gerados aqui, só para ver o tamanho e o corte das miniaturas.
 
@@ -39,6 +40,12 @@ Livro::whereIn('nome', ['Família (exemplo)', 'Domingo (exemplo)'])->get()->each
     Receita::withTrashed()->where('livro_id', $familia->id)->get()->each->forceDelete();
     $familia->delete();
 });
+
+// A receita tirada do "Domingo" vai parar no livro pessoal da Bia de Exemplo.
+$bia = User::where('email', 'bia@bombocado.local')->first();
+if ($bia) {
+    Receita::withTrashed()->where('livro_id', $bia->livroPessoal->id)->get()->each->forceDelete();
+}
 
 if ($acao === 'apagar') {
     exit("Receitas de exemplo apagadas.\n");
@@ -124,6 +131,18 @@ if (($argv[2] ?? '') === 'livros') {
         $receita->definirTipos([$tipo]);
     }
     echo "Livro compartilhado \"Família (exemplo)\" criado.\n";
+}
+
+if (($argv[2] ?? '') === 'dono') {
+    $bia ??= app(App\Acoes\CriarConta::class)->executar('Bia de Exemplo', 'bia@bombocado.local', null);
+    $domingo = new Livro(['nome' => 'Domingo (exemplo)', 'e_pessoal' => false]);
+    $domingo->forceFill(['dono_id' => $usuario->id])->save();
+    $domingo->membros()->attach($bia);
+    $receita = new Receita(['titulo' => 'Bolo de fubá da Bia', 'porcoes' => '8 porções', 'tempo' => '50 min']);
+    $receita->forceFill(['livro_id' => $domingo->id, 'autor_id' => $bia->id])->save();
+    $receita->definirTipos(['doce', 'assado']);
+    $receita->ingredientes()->create(['ordem' => 0, 'texto' => '2 xícaras de fubá', 'nome_busca' => TextoDeBusca::normalizar('2 xícaras de fubá')]);
+    echo "Livro \"Domingo (exemplo)\" criado, com uma receita da Bia.\n";
 }
 
 echo count($exemplos) . " receitas de exemplo criadas no livro de teste@bombocado.local.\n";

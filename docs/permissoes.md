@@ -14,7 +14,7 @@ Nos exemplos, a **Ana** é dona do "Livro da família", a **Bia** é membro dele
 | Favoritar | Quem participa do livro (cada pessoa tem as próprias estrelas) | Quem não participa | os mesmos |
 | Editar | Quem responde pela receita, enquanto participa do livro | Os outros membros, inclusive o dono do livro (se o autor existe) | `so_o_autor_edita...`, `membro_nao_edita...`, `dono_do_livro_nao_edita...`, `autor_removido...`, `autor_que_saiu...` |
 | Apagar (vai para a lixeira) | Quem responde pela receita, enquanto participa do livro | Os mesmos de "Editar" | os mesmos |
-| Tirar do livro (volta para o livro pessoal do autor) | Só o dono de um livro compartilhado, na receita de um membro | Os membros; o dono na receita dele mesmo (essa ele move) e na de autor removido (essa ele apaga); ninguém tira receita de um livro pessoal | `dono_do_livro_tira...`, `membro_nao_tira...`, `dono_nao_tira...`, `ninguem_tira...` |
+| Tirar do livro (volta para o livro pessoal do autor) | Só o dono de um livro compartilhado, na receita de um membro | Os membros (403), quem não participa (404); o dono na receita dele mesmo (403: essa ele move) e na de autor removido (403: essa ele apaga); ninguém tira receita de um livro pessoal | `dono_do_livro_tira...`, `membro_nao_tira...`, `dono_nao_tira...`, `ninguem_tira...`; pelas telas, `TirarDoLivroTest` |
 | Mover para outro livro | Só o autor, para outro livro de que ele participa | Quem não é o autor; o autor, para um livro de que não participa ou para o mesmo livro | `o_autor_move...`, `mover_para_livro...`, `so_o_autor_move...` |
 
 ## Lixeira ("Apagadas recentemente")

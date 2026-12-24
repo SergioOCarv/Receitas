@@ -151,6 +151,7 @@ class ReceitaController extends Controller
             'pode' => [
                 'editar' => Gate::allows('editar', $receita),
                 'apagar' => Gate::allows('apagar', $receita),
+                'tirarDoLivro' => Gate::allows('tirarDoLivro', $receita),
             ],
             'status' => $request->session()->get('status'),
         ]);
@@ -216,6 +217,14 @@ class ReceitaController extends Controller
         $receita->delete();
 
         return to_route('receitas.index')->with(['status' => 'Receita apagada', 'desfazer' => $receita->id]);
+    }
+
+    /** O dono do livro devolve a receita de um membro ao livro pessoal do autor (passo 46). */
+    public function tirarDoLivro(Receita $receita): RedirectResponse
+    {
+        $receita->forceFill(['livro_id' => $receita->autor->livroPessoal->id])->save();
+
+        return to_route('receitas.index')->with('status', 'Receita tirada do livro');
     }
 
     /** "Salvar rascunho" ou "Salvar como receita". O motivo do rascunho some quando ele vira receita. */
