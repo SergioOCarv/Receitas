@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Acoes\CriarReceitaDoPedido;
+use App\Acoes\PrepararPagina;
 use App\Acoes\SalvarFotoReceita;
 use App\Consultas\LinkNoLivro;
 use App\Ia\ExtratorDeReceita;
@@ -14,6 +15,7 @@ use App\Leitura\Leitor;
 use App\Leitura\LeitorComFala;
 use App\Leitura\Leitores;
 use App\Leitura\TextoLido;
+use App\Models\PaginaDoPedido;
 use App\Models\PedidoDeImportacao;
 use App\Models\User;
 use App\Support\LinkCompartilhado;
@@ -49,12 +51,9 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
         return (string) $this->pedido;
     }
 
-    /** Põe na fila, se já houver leitor para ele. */
     public static function enviar(PedidoDeImportacao $pedido): void
     {
-        if (app(Leitores::class)->para($pedido->link)) {
-            self::dispatch($pedido->id);
-        }
+        self::dispatch($pedido->id);
     }
 
     /** "Ler de novo" no rascunho (P60). Dois toques fazem uma leitura: só um consegue mudar a situação. */
@@ -71,10 +70,9 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
     public function handle(Leitores $leitores, ExtratorDeReceita $extrator, CriarReceitaDoPedido $criar): void
     {
         $pedido = PedidoDeImportacao::find($this->pedido);
-        $leitor = $leitores->para($pedido?->link);
 
         // A conta bloqueada espera: se voltar, o pedido é lido.
-        if (! $leitor || $pedido->usuario->estaBloqueado() || ! $this->comecar($pedido)) {
+        if (! $pedido || $pedido->usuario->estaBloqueado() || ! $this->comecar($pedido)) {
             return;
         }
 
@@ -82,6 +80,14 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
         try {
             $this->gastarLeitura($pedido->usuario);
 
+            if ($pedido->origem === PedidoDeImportacao::FOTO) {
+                $paginas = $pedido->paginas->map(fn (PaginaDoPedido $pagina) => app(PrepararPagina::class)->executar($pagina));
+                $criar->dasFotos($pedido, $extrator->dasPaginas($paginas->all()));
+
+                return;
+            }
+
+            $leitor = $leitores->para($pedido->link);
             $lido = $leitor->ler($pedido->link);
             $pedido->forceFill(['texto_lido' => $lido->texto])->save();
 

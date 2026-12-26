@@ -6,6 +6,7 @@ use Anthropic\Client;
 use App\Acoes\SalvarReceita;
 use App\Ia\ExtratorClaude;
 use App\Ia\ExtratorDeReceita;
+use App\Ia\LeituraDePaginas;
 use App\Ia\ReceitaExtraida;
 use App\Leitura\FalhaDeLeitura;
 use App\Support\Tipos;
@@ -248,5 +249,78 @@ class ExtratorClaudeTest extends TestCase
         config(['ia.chave' => '']);
         $this->expectExceptionObject(new FalhaDeLeitura('A leitura automática está parada. Avise quem cuida do app.'));
         app(ExtratorDeReceita::class)->doTexto('Bolo');
+    }
+
+    private const DA_PAGINA = [
+        'titulo' => 'Pavê', 'titulo_deduzido' => false, 'descricao' => '', 'porcoes' => '', 'tempo' => '', 'ingredientes' => ['3 gemas'],
+        'passos' => ['Gele.'], 'tipos' => ['doce'], 'idioma_original' => 'pt', 'trechos_duvidosos' => [],
+    ];
+
+    private function lerPaginas(string $situacao, array $receitas, string $explicacao = ''): LeituraDePaginas
+    {
+        return $this->extrator($this->mensagem(compact('situacao', 'explicacao', 'receitas')))->dasPaginas(['um', 'dois']);
+    }
+
+    public function test_as_paginas_vao_como_imagens_com_as_instrucoes_de_foto(): void
+    {
+        $leitura = $this->lerPaginas('ok', [[...self::DA_PAGINA, 'titulo_deduzido' => true, 'trechos_duvidosos' => ['? ovos', ' ']]]);
+
+        $this->assertSame([LeituraDePaginas::OK, ''], [$leitura->situacao, $leitura->explicacao]);
+        $this->assertSame('Pavê', $leitura->receitas[0]->titulo);
+        $this->assertSame(['titulo' => true, 'trechos' => ['? ovos']], $leitura->receitas[0]->duvidas());
+
+        $pedido = json_decode((string) $this->enviados[0]['request']->getBody(), true);
+        $conteudo = $pedido['messages'][0]['content'];
+        $this->assertSame(['image', 'image', 'text'], array_column($conteudo, 'type'));
+        $this->assertSame(['type' => 'base64', 'media_type' => 'image/jpeg', 'data' => base64_encode('um')], $conteudo[0]['source']);
+        $this->assertSame(LeituraDePaginas::formato(), $pedido['output_config']['format']['schema']);
+        $this->assertStringContainsString('manuscrita', json_encode($pedido['system']));
+        $this->assertStringContainsString('cru-salada = ', json_encode($pedido['system']));
+    }
+
+    public function test_das_paginas_ficam_ate_tres_receitas_e_as_cortadas_saem(): void
+    {
+        $cortada = [...self::DA_PAGINA, 'titulo' => 'Cortada', 'passos' => []];
+
+        $this->assertCount(3, $this->lerPaginas('ok', [$cortada, ...array_fill(0, 4, self::DA_PAGINA)])->receitas);
+        $this->assertSame(['Pavê'], array_column($this->lerPaginas('ok', [$cortada, self::DA_PAGINA])->receitas, 'titulo'));
+    }
+
+    public function test_ok_sem_receita_completa_vira_incompleta(): void
+    {
+        $leitura = $this->lerPaginas('ok', [[...self::DA_PAGINA, 'passos' => []]]);
+
+        $this->assertSame([LeituraDePaginas::INCOMPLETA, 'A receita está incompleta na foto.'], [$leitura->situacao, $leitura->explicacao]);
+        $this->assertCount(1, $leitura->receitas);
+    }
+
+    public function test_o_que_nao_da_para_ler_vem_com_motivo_e_sem_receita(): void
+    {
+        foreach (['ilegivel', 'manuscrita', 'sem_receita'] as $situacao) {
+            $leitura = $this->lerPaginas($situacao, [self::DA_PAGINA]);
+            $this->assertSame([$situacao, []], [$leitura->situacao, $leitura->receitas]);
+            $this->assertNotSame('', $leitura->explicacao);
+        }
+
+        $this->assertSame(250, mb_strlen($this->lerPaginas('ilegivel', [], str_repeat('ã', 400))->explicacao));
+    }
+
+    /** @return array<string, array{mixed}> */
+    public static function paginasRuins(): array
+    {
+        return [
+            'situação inventada' => [['situacao' => 'boa', 'explicacao' => '', 'receitas' => []]],
+            'sem as receitas' => [['situacao' => 'ok', 'explicacao' => '']],
+            'ok sem nada' => [['situacao' => 'ok', 'explicacao' => '', 'receitas' => []]],
+            'receita sem os campos' => [['situacao' => 'ok', 'explicacao' => '', 'receitas' => [['titulo' => 'Pavê']]]],
+            'não é json' => ['Aqui está'],
+        ];
+    }
+
+    #[DataProvider('paginasRuins')]
+    public function test_leitura_de_pagina_fora_do_formato_e_recusada(array|string $resposta): void
+    {
+        $this->expectExceptionObject(ReceitaExtraida::defeito());
+        $this->extrator($this->mensagem($resposta))->dasPaginas(['um']);
     }
 }

@@ -5,6 +5,7 @@ namespace Tests\Feature\Importacao;
 use App\Acoes\CriarConta;
 use App\Acoes\RegistrarPedido;
 use App\Ia\ExtratorDeReceita;
+use App\Ia\LeituraDePaginas;
 use App\Ia\ReceitaExtraida;
 use App\Jobs\LerPedido;
 use App\Leitura\FalhaDeLeitura;
@@ -46,6 +47,11 @@ class LerDeNovoTest extends TestCase
                     'eh_receita' => true, 'titulo' => 'Bolo de coco', 'descricao' => 'Fofo.', 'porcoes' => '8 fatias', 'tempo' => '1 h',
                     'ingredientes' => ['3 ovos'], 'passos' => ['Asse.'], 'tipos' => ['doce'], 'idioma_original' => 'pt',
                 ]);
+            }
+
+            public function dasPaginas(array $paginas): LeituraDePaginas
+            {
+                throw new \LogicException('Link não é foto.');
             }
         });
     }
@@ -267,8 +273,6 @@ class LerDeNovoTest extends TestCase
         $lendo(0);
         $pedido = $this->pedir();
         $this->pedir(link: 'https://site.com.br/bolo');
-        // Ainda não há quem leia fotos: contar deixaria o aviso aceso para sempre.
-        PedidoDeImportacao::forceCreate(['user_id' => $this->ana->id, 'livro_id' => $this->ana->livroPessoal->id, 'origem' => 'foto', 'envio' => (string) Str::uuid()]);
         $lendo(2);
         $lendo(0, $this->conta('Bia'));
 

@@ -2,22 +2,17 @@
 
 namespace App\Consultas;
 
-use App\Leitura\Leitores;
 use App\Models\PedidoDeImportacao;
 use App\Models\User;
 
 /** O que a pessoa mandou pelo Compartilhar e a lista precisa contar para ela (passo 57). */
 class Leituras
 {
-    public function __construct(private Leitores $leitores) {}
-
-    /** Quantos envios ainda vão virar receita. O que não tem leitor não conta: o aviso ficaria aceso para sempre. */
+    /** Quantos envios ainda vão virar receita. */
     public function emAndamento(User $usuario): int
     {
         return PedidoDeImportacao::where('user_id', $usuario->id)
             ->whereIn('situacao', PedidoDeImportacao::EM_ANDAMENTO)
-            ->pluck('link')
-            ->filter(fn (?string $link) => $this->leitores->para($link) !== null)
             ->count();
     }
 

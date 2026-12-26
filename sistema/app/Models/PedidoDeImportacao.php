@@ -48,10 +48,10 @@ class PedidoDeImportacao extends Model
         return $this->belongsTo(Livro::class);
     }
 
-    /** A receita ou o rascunho que saiu deste pedido, mesmo na lixeira. */
+    /** A receita ou o rascunho que saiu deste pedido, mesmo na lixeira. As fotos podem dar até 3: esta é a primeira. */
     public function receita(): HasOne
     {
-        return $this->hasOne(Receita::class, 'pedido_id')->withTrashed();
+        return $this->hasOne(Receita::class, 'pedido_id')->withTrashed()->orderBy('id');
     }
 
     /** Onde o rascunho já está; sem ele, o livro pedido; se este acabou ou a pessoa saiu dele, o pessoal. */

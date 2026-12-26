@@ -6,6 +6,7 @@ use App\Acoes\CriarConta;
 use App\Acoes\ExcluirConta;
 use App\Acoes\RegistrarPedido;
 use App\Ia\ExtratorDeReceita;
+use App\Ia\LeituraDePaginas;
 use App\Ia\ReceitaExtraida;
 use App\Jobs\LerPedido;
 use App\Leitura\BuscadorSeguro;
@@ -81,6 +82,11 @@ class LerPedidoTest extends TestCase
             {
                 return ($this->responder)();
             }
+
+            public function dasPaginas(array $paginas): LeituraDePaginas
+            {
+                throw new \LogicException('Link não é foto.');
+            }
         });
     }
 
@@ -105,11 +111,6 @@ class LerPedidoTest extends TestCase
     private function pedir(string $link = self::CURTO, ?Livro $livro = null): PedidoDeImportacao
     {
         return app(RegistrarPedido::class)->executar($this->ana, $livro ?? $this->ana->livroPessoal, (string) Str::uuid(), $link, []);
-    }
-
-    private function pedirFoto(): PedidoDeImportacao
-    {
-        return app(RegistrarPedido::class)->executar($this->ana, $this->ana->livroPessoal, (string) Str::uuid(), null, [UploadedFile::fake()->image('pagina.jpg')]);
     }
 
     /**
@@ -141,6 +142,11 @@ class LerPedidoTest extends TestCase
                     'ingredientes' => str_contains($texto, 'ovos') ? ['3 ovos'] : [], 'passos' => str_contains($texto, 'asse') ? ['Asse.'] : [],
                     'tipos' => ['doce'], 'idioma_original' => 'pt',
                 ]);
+            }
+
+            public function dasPaginas(array $paginas): LeituraDePaginas
+            {
+                throw new \LogicException('Link não é foto.');
             }
         });
 
@@ -365,23 +371,16 @@ class LerPedidoTest extends TestCase
         $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
-    public function test_o_envio_vai_para_a_fila_so_quando_ja_ha_leitor(): void
+    public function test_todo_link_vai_para_a_fila(): void
     {
         $pedido = $this->pedir();
         $site = $this->pedir('https://site.com.br/bolo');
         $video = $this->pedir('https://youtu.be/abcdefghijk');
-        $this->pedirFoto();
 
         Queue::assertPushedOn('importacao', LerPedido::class, fn (LerPedido $trabalho) => $trabalho->pedido === $pedido->id);
         Queue::assertPushedOn('importacao', LerPedido::class, fn (LerPedido $trabalho) => $trabalho->pedido === $site->id);
         Queue::assertPushedOn('importacao', LerPedido::class, fn (LerPedido $trabalho) => $trabalho->pedido === $video->id);
         Queue::assertPushed(LerPedido::class, 3);
-    }
-
-    public function test_foto_ainda_sem_leitor_continua_guardada(): void
-    {
-        $this->assertSame('recebido', $this->ler($this->pedirFoto())->situacao);
-        $this->assertSame(0, Receita::count());
     }
 
     public function test_retomar_reenvia_os_guardados_e_desiste_do_que_trava_tres_vezes(): void
@@ -390,7 +389,6 @@ class LerPedidoTest extends TestCase
         $lendo = $this->pedir('https://www.instagram.com/share/lendo');
         $preso = $this->pedir('https://www.instagram.com/share/preso');
         $perdido = $this->pedir('https://www.instagram.com/share/perdido');
-        $this->pedirFoto();
         $agora = PedidoDeImportacao::whereKey($lendo->id);
         $agora->update(['situacao' => 'lendo', 'tentativas' => 1]);
         PedidoDeImportacao::whereKey($preso->id)->toBase()->update(['situacao' => 'lendo', 'tentativas' => 1, 'updated_at' => now()->subMinutes(11)]);

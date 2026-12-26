@@ -17,6 +17,7 @@ final readonly class ReceitaExtraida
      * @param  list<string>  $ingredientes
      * @param  list<string>  $passos
      * @param  list<string>  $tipos  o primeiro é o principal, que dá a cor
+     * @param  list<string>  $trechosDuvidosos  o que não deu para ler direito na foto
      */
     private function __construct(
         public string $titulo,
@@ -27,15 +28,32 @@ final readonly class ReceitaExtraida
         public array $passos,
         public array $tipos,
         public ?string $idioma,
+        public bool $tituloDeduzido = false,
+        public array $trechosDuvidosos = [],
     ) {}
 
     /** Formato pedido à IA (JSON Schema). */
     public static function formato(): array
     {
+        return self::objeto(['eh_receita' => ['type' => 'boolean'], ...self::campos()]);
+    }
+
+    /** O de cada receita lida de uma foto (LeituraDePaginas). */
+    public static function formatoDaPagina(): array
+    {
+        return self::objeto([
+            ...self::campos(),
+            'titulo_deduzido' => ['type' => 'boolean'],
+            'trechos_duvidosos' => ['type' => 'array', 'items' => ['type' => 'string']],
+        ]);
+    }
+
+    private static function campos(): array
+    {
         $texto = ['type' => 'string'];
         $lista = ['type' => 'array', 'items' => $texto];
-        $campos = [
-            'eh_receita' => ['type' => 'boolean'],
+
+        return [
             'titulo' => $texto,
             'descricao' => $texto,
             'porcoes' => $texto,
@@ -45,32 +63,56 @@ final readonly class ReceitaExtraida
             'tipos' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => array_keys(Tipos::TODOS)]],
             'idioma_original' => $texto,
         ];
+    }
 
+    private static function objeto(array $campos): array
+    {
         return ['type' => 'object', 'properties' => $campos, 'required' => array_keys($campos), 'additionalProperties' => false];
     }
 
     /** @throws FalhaDeLeitura */
     public static function daResposta(mixed $resposta): self
     {
-        self::conferirFormato($resposta);
+        self::conferirFormato($resposta, self::formato());
+        $receita = $resposta['eh_receita'] ? self::montar($resposta) : null;
 
-        $ingredientes = self::linhas($resposta['ingredientes'], 100, 300);
-        $passos = self::linhas($resposta['passos'], 60, 2000);
-
-        if (! $resposta['eh_receita'] || ($ingredientes === [] && $passos === [])) {
+        if (! $receita?->ingredientes && ! $receita?->passos) {
             throw new SemReceita('O app não achou uma receita nesse link.');
         }
 
+        return $receita;
+    }
+
+    /** @throws FalhaDeLeitura */
+    public static function daPagina(mixed $resposta): self
+    {
+        self::conferirFormato($resposta, self::formatoDaPagina());
+
+        return self::montar($resposta, $resposta['titulo_deduzido'], self::linhas($resposta['trechos_duvidosos'], 10, 200));
+    }
+
+    private static function montar(array $resposta, bool $tituloDeduzido = false, array $trechosDuvidosos = []): self
+    {
         return new self(
             self::texto($resposta['titulo'], 120) ?? throw self::defeito(),
             self::texto($resposta['descricao'], 1000),
             self::texto($resposta['porcoes'], 40),
             self::texto($resposta['tempo'], 40),
-            $ingredientes,
-            $passos,
+            self::linhas($resposta['ingredientes'], 100, 300),
+            self::linhas($resposta['passos'], 60, 2000),
             array_slice(array_values(array_unique(array_intersect($resposta['tipos'], array_keys(Tipos::TODOS)))), 0, self::MAXIMO_DE_TIPOS),
             preg_match('/^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/D', $resposta['idioma_original']) ? $resposta['idioma_original'] : null,
+            $tituloDeduzido,
+            $trechosDuvidosos,
         );
+    }
+
+    /** Para o aviso de conferência; nulo quando a leitura não deixou dúvida. */
+    public function duvidas(): ?array
+    {
+        return $this->tituloDeduzido || $this->trechosDuvidosos
+            ? ['titulo' => $this->tituloDeduzido, 'trechos' => $this->trechosDuvidosos]
+            : null;
     }
 
     public static function defeito(): FalhaDeLeitura
@@ -92,9 +134,9 @@ final readonly class ReceitaExtraida
         ];
     }
 
-    private static function conferirFormato(mixed $resposta): void
+    private static function conferirFormato(mixed $resposta, array $formato): void
     {
-        foreach (self::formato()['properties'] as $campo => ['type' => $tipo]) {
+        foreach ($formato['properties'] as $campo => ['type' => $tipo]) {
             $valor = $resposta[$campo] ?? null;
             $certo = match ($tipo) {
                 'boolean' => is_bool($valor),
