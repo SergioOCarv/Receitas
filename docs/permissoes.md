@@ -47,6 +47,7 @@ Quem sai ou é removido leva as receitas que criou, inclusive as da lixeira, par
 
 | Ação | Quem pode | Quem não pode | Teste |
 |---|---|---|---|
+| Fotografar uma receita (até 4 fotos) | Quem entrou no app, para qualquer livro de que participa | Livro alheio é recusado sem guardar as fotos | `FotografarTest` |
 | Mandar um link ou até 4 fotos | Quem entrou no app; vai para o livro padrão da pessoa | Quem não entrou (cai no login, e o envio espera no celular por até 1 hora); outro site não envia pela pessoa: a tela pede um toque | `CompartilharTest` |
 | Ler de novo um rascunho que falhou | Quem pode editar a receita, enquanto o rascunho não tem ingredientes nem preparo e o link é o mesmo | Os membros (403), quem não participa (404); a cópia de um rascunho não tem o botão | `LerDeNovoTest` |
 

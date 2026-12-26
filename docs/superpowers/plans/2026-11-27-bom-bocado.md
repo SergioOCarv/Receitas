@@ -1074,13 +1074,14 @@ Decisões minhas neste passo:
 
 **Arquivos:**
 - **Antes do código:** opções em `docs/prototipos/fotografar-receita.png` (a folha do "+" e a tela das páginas).
-- Modificar: `BotaoNovaReceita.vue` abre uma folha com "Escrever" e "Fotografar receita".
+- Escolha do Sergio (2026-12-26): botões soltos da opção 3 no "+", tela da opção 1, com a miniatura abrindo em tela cheia.
+- Modificar: `BotaoNovaReceita.vue` abre botões soltos com "Escrever" e "Fotografar receita".
 - Criar: `pages/importacao/Fotografar.vue`: tirar foto ou escolher da galeria, até 4, com miniatura, remover e "Ler receita". Mostra uma dica curta: página inteira, boa luz, sem sombra.
 - Criar: `lib/reduzirFoto.ts`: reduz no celular antes de enviar (também no Compartilhar); se o navegador não abrir o formato (HEIC), manda a original.
 
-- [ ] Testes: 5 fotos são recusadas; o livro escolhido é respeitado e o alheio é recusado; os arquivos ficam na pasta privada; toque duplo cria um pedido; TypeScript do redutor.
-- [ ] Capturas claras e escuras da folha e da tela com 0, 1 e 4 fotos.
-- [ ] Commit: `Fotografar receita (passo 56a)`.
+- [x] Testes: 5 fotos são recusadas; o livro escolhido é respeitado e o alheio é recusado; os arquivos ficam na pasta privada; toque duplo cria um pedido; TypeScript do redutor.
+- [x] Capturas claras e escuras da folha e da tela com 0, 1 e 4 fotos.
+- [x] Commit: `Fotografar receita (passo 56a)`.
 
 ### Passo 56b: conferir a receita lida de uma foto
 

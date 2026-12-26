@@ -9,7 +9,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ### Fase 7 – Adicionar pelo Compartilhar
 - [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular (foto, Instagram e YouTube chegaram em 24/12, depois da correção `1acab1a`; falta enviar um site comum)
 - [ ] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, publicado em 2026-12-26; a foto enviada em 24/12 virou receita na produção; falta conferir com 3 fotos novas do Sergio: letra cursiva, tremida ou escura, e direto da câmera)
-- [ ] C-56a "Fotografar receita" no "+"
 - [ ] C-56b Conferir a receita lida de uma foto
 - [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
 
@@ -135,6 +134,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-54 Leitor do Instagram – 2026-12-26, `ef03058` (contêiner `leitor`), publicado
 - [x] C-55 Chamada ao Claude Haiku – 2026-12-26, `150b0d6` (10 textos reais conferidos, cerca de US$ 0,0007 cada)
 - [x] C-56 Tudo junto na fila – 2026-12-26, `07f572a` (links do Instagram; publicado; o post enviado em 24/12 virou receita na produção. Fotos: C-55a; YouTube: C-53)
+- [x] C-56a "Fotografar receita" no "+" – 2026-12-26, `e8eb2b3` (botões da opção 3, tela da opção 1; ainda não publicado)
 - [x] C-57 Aviso e conclusão de rascunhos – 2026-12-26, `f809dfe` (publicado em 2026-12-26)
 - [x] C-114 Corte do `nome_busca` em 300 caracteres – 2026-12-26, `07f572a`
 - [x] C-117 Pacotes com avisos de segurança atualizados – 2026-12-26, `e3fdf4e` (`composer audit` limpo; no npm sobram 12 avisos moderados, só em ferramentas de desenvolvimento), publicado

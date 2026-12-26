@@ -74,6 +74,7 @@ node scripts/capturar-excluir-conta.mjs        # EXCLUI o usuário de teste (ant
 node scripts/capturar-compartilhar.mjs         # menu Compartilhar, com o service worker (antes: o mesmo do capturar-receita)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/capturar-rascunho.mjs             # rascunho, "Ler de novo" e leituras em andamento (antes: usuario-teste.php criar; no Git Bash)
+node scripts/capturar-fotografar.mjs           # "Fotografar receita" (antes: o mesmo do capturar-livros, com o usuário recém-criado)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -108,6 +109,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - IA: só pela interface `App\Ia\ExtratorDeReceita` (`ExtratorClaude`, SDK oficial PHP, `config/ia.php`). A resposta é conferida de novo em `ReceitaExtraida`, e `dados()` já sai no formato do `SalvarReceita`. Toda falha é `FalhaDeLeitura` com o motivo. Mexeu nas instruções: `scripts/conferir-ia.php <texto>...` (gasta da API; os textos de exemplo são `pesquisa/saida/*.entrada.txt`) e comparar quantidade por quantidade.
 - Fila da importação: `App\Jobs\LerPedido` (enviar só por `LerPedido::enviar`), que grava pela `App\Acoes\CriarReceitaDoPedido`. Leitor de link novo entra em `App\Leitura\Leitores::para`. O `bombocado:retomar-importacoes` (a cada 10 min) relê o que ficou parado. O `retry_after` da fila (240) tem de ser maior que o `--timeout` (180). Do link à receita, de verdade: `scripts/ensaio-importacao.sh <link>...` (gasta da API). Nos testes, `Queue::fake()` em quem cria pedido; `Http::preventStrayRequests()` vale para todos.
 - Foto de página (passo 55a): `LerPedido` prepara cada página com `App\Acoes\PrepararPagina` (em pé, até 2000 px, JPEG; troca a original no disco) e chama `ExtratorDeReceita::dasPaginas`, que devolve `App\Ia\LeituraDePaginas`. Um pedido de foto pode dar até 3 receitas, com `a_conferir` e `duvidas` (título deduzido e trechos), que a tela só mostra a partir do 56b. Conferir de verdade: `scripts/dc.sh php ../scripts/conferir-ia.php <foto>[,<foto>]...` (gasta da API; fotos com nomes simples em `pesquisa/privado/teste`).
+- Fotografar receita (passo 56a): o "+" (`BotaoNovaReceita.vue`) abre "Escrever" e "Fotografar receita"; a tela é `pages/importacao/Fotografar.vue` e envia para a mesma rota do Compartilhar, com `livro_id` (é ele que faz voltar para a lista). Toda foto de página passa por `lib/reduzirFoto.ts` (2000 px) antes do envio; HEIC que o navegador não abre vai original.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Excluir a conta: só pela `App\Acoes\ExcluirConta`. Depois de apagar o usuário, usar `logoutCurrentDevice()`: o `logout()` comum grava um token no usuário que já não existe. Tabela nova com dado pessoal precisa entrar nela.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
@@ -155,8 +157,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-56a "Fotografar receita" no "+" (esperando a escolha do layout)
-- Situação: publicado até o C-55a em 2026-12-26 (`bc96af2`); a foto de 24/12 virou "Pavê moça" na produção. Opções do C-56a em `docs/prototipos/fotografar-receita.png`.
-- Próximo passo: o Sergio escolhe a opção (recomendada: 1, com a miniatura abrindo em tela cheia); depois, o código do C-56a. Quando chegarem as 3 fotos do C-55a, conferir com o `conferir-ia.php`.
+- Item: C-56a "Fotografar receita" no "+" (pronto; falta publicar)
+- Situação: publicado até o C-55a em 2026-12-26 (`bc96af2`). O C-56a (`e8eb2b3`) está testado, sem enviar nem publicar.
+- Próximo passo: publicar o C-56a (com o OK do Sergio); depois, C-56b (opções de layout antes do código). Quando chegarem as 3 fotos do C-55a, conferir com o `conferir-ia.php`.
 - Bloqueio: faltam as 3 fotos em `pesquisa/privado/fotos` (cursiva, tremida ou escura, e direto da câmera). No C-50a falta ele enviar um site comum.
 - Prazos: chave da API vence em 01/07/2027.
