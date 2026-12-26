@@ -161,8 +161,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-62 Tela de administração
-- Situação: C-61 pronto em `633ef72`, ainda não enviado nem publicado. No ar está o C-60 (`5c4375f`).
-- Próximo passo: com o OK do Sergio, enviar e publicar; depois as opções de layout do C-62 em `docs/prototipos/administracao.png`, já com o saldo (62a) e as indicações (63a).
-- Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
+- Item: C-62 Tela de administração (esperando a escolha do layout)
+- Situação: publicado até o C-61 (`1bd8f9b`). Opções do C-62 em `docs/prototipos/administracao.png`.
+- Próximo passo: o Sergio escolhe a opção (recomendada: 1); depois, o código do C-62. Atenção: `uso_ia` conta chamadas, e a tela mostra leituras.
+- Bloqueio: do Sergio: o layout; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.

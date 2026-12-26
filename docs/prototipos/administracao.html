@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Administração: consumo, saldo, limites, pessoas, convites e indicações</title>
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/dm-sans/400.css">
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/dm-sans/700.css">
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/unbounded/700.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; color: #121212; }
+  #montagem { display: flex; gap: 28px; padding: 22px; width: max-content; background: #d9d9de; }
+  .coluna { width: 340px; display: flex; flex-direction: column; gap: 12px; }
+  h2 { margin: 0; font-size: 18px; text-align: center; }
+  .legenda { margin: 0; font-size: 13px; text-align: center; color: #44444a; }
+  .tela { height: 690px; border-radius: 22px; background: #fff; overflow: hidden; padding: 0 18px; position: relative; }
+  .topo { display: flex; align-items: center; gap: 8px; height: 58px; margin-left: -6px; } .topo b { font: 700 20px Unbounded, sans-serif; letter-spacing: -.02em; }
+  h3 { font: 700 14px Unbounded, sans-serif; margin: 20px 0 6px; }
+  svg { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; width: 20px; height: 20px; flex: none; }
+  .suave { color: #6b6b70; font-size: 13px; }
+  .cartao { background: #f1f1f1; border-radius: 16px; padding: 14px 16px; }
+  .grande { font: 700 22px Unbounded, sans-serif; margin: 2px 0; }
+  .barra { height: 9px; border-radius: 9px; background: #dcdce0; margin: 9px 0 7px; overflow: hidden; } .barra i { display: block; height: 100%; width: 31%; border-radius: 9px; background: #ff6b2c; }
+  .linha { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eee; padding: 14px 0; font-weight: 700; font-size: 15.5px; } .linha span { flex: 1; min-width: 0; } .linha small { font-weight: 400; color: #6b6b70; font-size: 13px; display: block; }
+  .valor { font-weight: 400; color: #6b6b70; font-size: 14px; }
+  .selo { background: #ff6b2c; color: #fff; border-radius: 20px; min-width: 22px; height: 22px; padding: 0 7px; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; }
+  .bola { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; flex: none; }
+  .botao { height: 38px; border-radius: 11px; padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13.5px; background: #f1f1f1; } .forte { background: #121212; color: #fff; }
+  .dois { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .campo { height: 44px; border-radius: 12px; background: #f1f1f1; display: flex; align-items: center; padding: 0 14px; font-size: 15px; margin-top: 5px; } label { font-size: 13px; font-weight: 700; }
+  .abas { display: flex; background: #f1f1f1; border-radius: 13px; padding: 4px; } .abas b { flex: 1; height: 38px; border-radius: 10px; display: flex; gap: 6px; align-items: center; justify-content: center; font-size: 14px; } .abas .ativa { background: #121212; color: #fff; }
+  .bloq { opacity: .55; } .mini { padding: 9px 0; }
+</style>
+</head>
+<body>
+<div id="montagem"></div>
+<script>
+  const s = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+  const ic = { volta: s('<path d="m15 18-6-6 6-6"/>'), vai: s('<path d="m9 18 6-6-6-6"/>'), fora: s('<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'),
+    pessoas: s('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6"/>'), carta: s('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7L22 7"/>'),
+    limite: s('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'), mao: s('<path d="M12 5v14M5 12h14"/>') };
+  const topo = (t) => `<div class="topo">${ic.volta}<b>${t}</b></div>`;
+  const pessoas = [['Ana', '#ff6fa5', '42 leituras · US$ 0,04'], ['Bruno', '#4fb3ff', '118 leituras · US$ 0,13'], ['Carla', '#2bb673', '9 leituras · US$ 0,01'], ['Davi', '#9b6cff', 'Bloqueado em 12/12', 1]];
+  const lista = (n = 4, mini = '') => pessoas.slice(0, n).map(([p, c, t, b]) => `<div class="linha ${mini}"><div class="bola ${b ? 'bloq' : ''}" style="background:${c}">${p[0]}</div><span>${p}<small>${t}</small></span><div class="botao ${b ? 'forte' : ''}">${b ? 'Desbloquear' : 'Bloquear'}</div></div>`).join('');
+  const gasto = `<div class="suave">Gasto estimado em janeiro</div><div class="grande">US$ 0,62</div><div class="barra"><i></i></div><div class="suave">31% do teto de US$ 2,00 · 169 leituras</div>`;
+  const saldo = `<div class="linha" style="padding:12px 0 0;border:0;align-items:flex-end"><span>Saldo estimado: US$ 4,18<small>Informado em 03/01: US$ 4,80</small></span>${ic.fora}</div>`;
+  const limites = `<div class="dois"><div><label>Leituras por dia</label><div class="campo">30</div></div><div><label>Teto do mês (US$)</label><div class="campo">2,00</div></div></div>`;
+  const indicacao = `<div class="linha"><span>Elisa<small>Indicada por Ana</small></span><div class="botao">Recusar</div><div class="botao forte">Convidar</div></div>`;
+  const abas = (a) => `<div class="abas">${['Uso', 'Pessoas', 'Convites'].map((t, i) => `<b class="${i === a ? 'ativa' : ''}">${t}${i === 2 ? '<span class="selo" style="height:19px;min-width:19px;padding:0 5px">1</span>' : ''}</b>`).join('')}</div>`;
+  const opcoes = [
+    ['Opção 1 · resumo e menu',
+      `${topo('Administração')}<div class="cartao">${gasto}<div style="border-top:1px solid #dcdce0;margin-top:12px">${saldo}</div></div><div style="margin-top:10px"><div class="linha">${ic.pessoas}<span>Pessoas</span><i class="valor" style="font-style:normal">4</i>${ic.vai}</div><div class="linha">${ic.carta}<span>Convites e indicações</span><div class="selo">1</div>${ic.vai}</div><div class="linha">${ic.limite}<span>Limites e saldo</span><i class="valor" style="font-style:normal">30/dia · US$ 2</i>${ic.vai}</div></div>`,
+      'Ao tocar em "Pessoas"', `${topo('Pessoas')}<p class="suave" style="margin:0 0 4px">Leituras e gasto estimado em janeiro.</p>${lista()}`],
+    ['Opção 2 · tudo numa página',
+      `${topo('Administração')}<div class="cartao">${gasto}</div><h3>Saldo da API</h3>${saldo}<h3>Limites</h3>${limites}<div class="botao forte" style="width:100%;height:44px;margin-top:10px">Salvar limites</div><h3>Pessoas</h3>${lista(3, 'mini')}`,
+      'Rolando para baixo', `<div style="height:14px"></div>${lista(4, 'mini')}<h3>Indicações</h3>${indicacao}<h3>Convidar pessoa</h3><label>Nome</label><div class="campo"></div><div style="height:10px"></div><label>E-mail</label><div class="campo"></div><div class="botao forte" style="width:100%;height:44px;margin-top:12px">Enviar convite</div><h3>Aguardando</h3><div class="linha"><span>Fábio<small>Vale até 20/01</small></span><div class="botao">Reenviar</div></div>`],
+    ['Opção 3 · abas',
+      `${topo('Administração')}${abas(0)}<div class="cartao" style="margin-top:14px">${gasto}</div><h3>Saldo da API</h3>${saldo}<div class="botao" style="margin-top:12px;width:100%;height:44px">Informar o saldo real</div><h3>Limites</h3>${limites}<div class="botao forte" style="width:100%;height:44px;margin-top:10px">Salvar limites</div>`,
+      'Ao tocar na aba "Pessoas"', `${topo('Administração')}${abas(1)}<p class="suave" style="margin:14px 0 2px">Leituras e gasto estimado em janeiro.</p>${lista()}`],
+  ];
+  document.getElementById('montagem').innerHTML = opcoes.map(([n, a, t, b]) => `<div class="coluna"><h2>${n}</h2><p class="legenda">Ao abrir</p><div class="tela">${a}</div><p class="legenda">${t}</p><div class="tela">${b}</div></div>`).join('');
+</script>
+</body>
+</html>
