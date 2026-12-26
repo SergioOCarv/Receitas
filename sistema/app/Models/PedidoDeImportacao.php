@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /** Um link ou um conjunto de fotos que a pessoa mandou para virar receita (passo 50). */
 class PedidoDeImportacao extends Model
@@ -80,5 +82,25 @@ class PedidoDeImportacao extends Model
     public function paginas(): HasMany
     {
         return $this->hasMany(PaginaDoPedido::class, 'pedido_id')->orderBy('ordem');
+    }
+
+    /**
+     * As fotos das páginas ficam enquanto alguma receita do envio, mesmo na lixeira, for rascunho ou
+     * estiver por conferir (P58). Quem muda isso chama aqui.
+     */
+    public function apagarPaginasSemUso(): void
+    {
+        $emUso = in_array($this->situacao, self::EM_ANDAMENTO, true) || Receita::withTrashed()
+            ->where('pedido_id', $this->id)
+            ->where(fn ($receitas) => $receitas->where('a_conferir', true)->orWhere('situacao', Receita::RASCUNHO))
+            ->exists();
+        if ($emUso) {
+            return;
+        }
+
+        $arquivos = $this->paginas()->pluck('arquivo')->all();
+        $this->paginas()->delete();
+        // Só depois de o banco confirmar: arquivo apagado não volta.
+        DB::afterCommit(fn () => Storage::disk('local')->delete($arquivos));
     }
 }

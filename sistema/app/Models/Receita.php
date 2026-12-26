@@ -54,6 +54,8 @@ class Receita extends Model
                 $receita->titulo_busca = mb_substr(TextoDeBusca::normalizar($receita->titulo), 0, 120);
             }
         });
+
+        static::forceDeleted(fn (Receita $receita) => $receita->pedido?->apagarPaginasSemUso());
     }
 
     public function livro(): BelongsTo
@@ -85,6 +87,7 @@ class Receita extends Model
     {
         return $this->pedido?->situacao === PedidoDeImportacao::RASCUNHO
             && $this->link_origem === $this->pedido->link
+            && ($this->pedido->origem !== 'foto' || $this->pedido->paginas()->exists()) // a foto já pode ter sido apagada
             && $this->esperaLeitura();
     }
 

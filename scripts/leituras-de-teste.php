@@ -2,7 +2,8 @@
 
 // Envios do Compartilhar do usuário de teste, sem internet nem IA, para o capturar-rascunho.mjs (só no banco de TESTES).
 // Uso: scripts/dc.sh php ../scripts/leituras-de-teste.php criar|terminar
-//      criar: um rascunho cuja leitura falhou e um link ainda sendo lido. terminar: conclui o que estiver sendo lido.
+//      criar: um rascunho cuja leitura falhou e um link ainda sendo lido. terminar: conclui o que estiver sendo lido,
+//      links e fotos (as fotos são mandadas pela tela: ver capturar-conferir.mjs).
 // Antes: usuario-teste.php criar e receitas-de-teste.php criar (que também apaga o que este cria).
 require __DIR__.'/../sistema/vendor/autoload.php';
 (require __DIR__.'/../sistema/bootstrap/app.php')->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -32,6 +33,17 @@ if (($argv[1] ?? '') === 'criar') {
 } else {
     foreach (PedidoDeImportacao::where('user_id', $usuario->id)->whereIn('situacao', PedidoDeImportacao::EM_ANDAMENTO)->get() as $pedido) {
         $pedido->forceFill(['situacao' => 'lendo'])->save();
+        if ($pedido->origem === 'foto') {
+            $pedido->paginas->each(fn ($pagina) => app(App\Acoes\PrepararPagina::class)->executar($pagina));
+            $criar->dasFotos($pedido, App\Ia\LeituraDePaginas::daResposta(['situacao' => 'ok', 'explicacao' => '', 'receitas' => [[
+                'titulo' => 'Bolo de fubá', 'titulo_deduzido' => true, 'descricao' => 'Bolo simples de fubá.', 'porcoes' => '10 fatias', 'tempo' => '50 min',
+                'ingredientes' => ['3 ovos', '2 xícaras de fubá', '1 xícara de açúcar', '½ xícara de óleo', '1 copo de leite'],
+                'passos' => ['Bata tudo no liquidificador.', 'Junte o fermento e asse em forno médio por 40 minutos.'],
+                'tipos' => ['doce', 'assado'], 'idioma_original' => 'pt', 'trechos_duvidosos' => ['½ xícara de óleo'],
+            ]]]));
+
+            continue;
+        }
         $criar->pronta($pedido, ReceitaExtraida::daResposta([
             'eh_receita' => true, 'titulo' => 'Bolo de coco', 'descricao' => 'Bolo fofinho de coco.', 'porcoes' => '8 fatias', 'tempo' => '50 min',
             'ingredientes' => ['3 ovos', '1 coco ralado'], 'passos' => ['Bata tudo.', 'Asse por 40 minutos.'], 'tipos' => ['doce', 'assado'], 'idioma_original' => 'pt',

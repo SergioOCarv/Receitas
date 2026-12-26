@@ -2,10 +2,12 @@
 // Tela da receita (passo 33, protótipo C): foto em cima sumindo para baixo, título por cima
 // do fim da foto, etiquetas, ingredientes e modo de preparo. Sem a barra "Bom Bocado".
 // Editar e apagar ficam nos três pontos (passo 34) e a estrela favorita (35). Compartilhar: Fase 9.
+import AvisoDeConferencia from '@/components/receitas/AvisoDeConferencia.vue';
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
 import FolhaTirarDoLivro from '@/components/receitas/FolhaTirarDoLivro.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
+import PaginasDaReceita from '@/components/receitas/PaginasDaReceita.vue';
 import IconeMedida from '@/components/receitas/IconeMedida.vue';
 import IconeRendimento from '@/components/receitas/IconeRendimento.vue';
 import { enderecoDaLista } from '@/lib/enderecoDaLista';
@@ -15,12 +17,14 @@ import { separarMedidas } from '@/lib/medidas';
 import { corDoTipo } from '@/lib/tipos';
 import type { LivroDaLista, ReceitaCompleta } from '@/types/receitas';
 import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
-import { ArrowLeft, BookX, Copy, FolderInput, EllipsisVertical, LoaderCircle, Pencil, RotateCw, Share2, Star, Trash2 } from 'lucide-vue-next';
+import { ArrowLeft, BookX, Copy, FolderInput, EllipsisVertical, FileText, LoaderCircle, Pencil, RotateCw, Share2, Star, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
     receita: ReceitaCompleta;
     pode: { editar: boolean; lerDeNovo: boolean; apagar: boolean; tirarDoLivro: boolean };
+    /** Fotos das páginas de que ela foi lida; só para quem pode editar. */
+    paginas: string[];
     /** Vazio: não é o autor, ou só tem um livro. */
     livrosParaMover: LivroDaLista[];
     /** Todos os livros da pessoa, para copiar. */
@@ -38,6 +42,17 @@ watch(
     (lendo) => (lendo ? perguntar() : pararDePerguntar()),
     { immediate: true },
 );
+
+// "Conferi" (passo 56b): o aviso some e as fotos das páginas são apagadas.
+const vendoPaginas = ref(false);
+const formConferir = useForm({});
+function conferir() {
+    formConferir.post(route('receitas.conferir', props.receita.id), {
+        preserveScroll: true,
+        replace: true,
+        onSuccess: () => (vendoPaginas.value = false),
+    });
+}
 
 const tirando = ref(false);
 
@@ -181,6 +196,14 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                             <Pencil class="h-[18px] w-[18px]" aria-hidden="true" /> Completar rascunho
                         </Link>
                         <button
+                            v-if="paginas.length"
+                            type="button"
+                            class="flex h-12 items-center justify-center gap-2 rounded-xl bg-bb-campo text-[15px] font-bold"
+                            @click="vendoPaginas = true"
+                        >
+                            <FileText class="h-[18px] w-[18px]" aria-hidden="true" /> Ver a página
+                        </button>
+                        <button
                             v-if="pode.lerDeNovo"
                             type="button"
                             class="flex h-12 items-center justify-center gap-2 rounded-xl bg-bb-campo text-[15px] font-bold disabled:opacity-60"
@@ -191,6 +214,16 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                         </button>
                     </div>
                 </section>
+
+                <AvisoDeConferencia
+                    v-if="receita.conferir"
+                    :duvidas="receita.conferir"
+                    :pode="pode.editar"
+                    :tem-pagina="paginas.length > 0"
+                    :enviando="formConferir.processing"
+                    @ver="vendoPaginas = true"
+                    @conferi="conferir"
+                />
 
                 <div v-if="rendimento.length" class="mt-2.5 flex flex-wrap gap-x-[18px] gap-y-1.5 text-[14px] font-bold text-bb-texto-suave">
                     <span v-for="item in rendimento" :key="item.nome" class="flex min-w-0 items-center gap-1.5">
@@ -258,6 +291,14 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
             :enviando="formCopiar.processing"
             :erro="formCopiar.errors.livro_id"
             @escolher="copiar"
+        />
+        <PaginasDaReceita
+            v-if="paginas.length"
+            v-model:aberta="vendoPaginas"
+            :paginas="paginas"
+            :receita="receita"
+            :enviando="formConferir.processing"
+            @conferi="conferir"
         />
         <FolhaTirarDoLivro v-if="pode.tirarDoLivro && receita.autor" v-model:aberta="tirando" :receita-id="receita.id" :autor="receita.autor" />
     </div>

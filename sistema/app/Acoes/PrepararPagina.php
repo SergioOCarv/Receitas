@@ -17,8 +17,6 @@ class PrepararPagina
 {
     private const LADO = 2000;
 
-    private const PRONTA = '-pronta.jpg';
-
     public function __construct(private LeitorDeImagem $leitor) {}
 
     /**
@@ -33,12 +31,12 @@ class PrepararPagina
         if (! $disco->exists($original)) {
             throw new FalhaDeLeitura('A foto deste envio não está mais guardada. Mande de novo.');
         }
-        if (str_ends_with($original, self::PRONTA)) {
+        if ($pagina->pronta()) {
             return $disco->get($original);
         }
 
         $jpeg = $this->jpeg($disco->path($original));
-        $nova = dirname($original).'/'.Str::random(40).self::PRONTA;
+        $nova = dirname($original).'/'.Str::random(40).PaginaDoPedido::PRONTA;
         $disco->put($nova, $jpeg);
 
         // Se a conta foi excluída enquanto isso, a página não existe mais: a foto nova não pode sobrar.

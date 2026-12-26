@@ -9,6 +9,7 @@ use App\Consultas\Leituras;
 use App\Consultas\ListaDeReceitas;
 use App\Http\Requests\ReceitaRequest;
 use App\Models\Livro;
+use App\Models\PaginaDoPedido;
 use App\Models\PedidoDeImportacao;
 use App\Models\Receita;
 use App\Models\Tipo;
@@ -161,6 +162,8 @@ class ReceitaController extends Controller
                 'rascunho' => $receita->situacao === Receita::RASCUNHO,
                 'motivo' => $receita->situacao === Receita::RASCUNHO ? $receita->motivo_rascunho : null,
                 'lendo' => $receita->situacao === Receita::RASCUNHO && in_array($receita->pedido?->situacao, PedidoDeImportacao::EM_ANDAMENTO, true),
+                // Lida de uma foto e ainda não conferida (P58). No rascunho, espera a pessoa completar.
+                'conferir' => $receita->a_conferir && $receita->situacao === Receita::PRONTA ? $receita->duvidas ?? ['titulo' => false, 'trechos' => []] : null,
                 'tipos' => $this->tiposDe($receita),
                 'ingredientes' => $receita->ingredientes->pluck('texto')->all(),
                 'passos' => $receita->passos->pluck('texto')->all(),
@@ -171,12 +174,25 @@ class ReceitaController extends Controller
                 'apagar' => Gate::allows('apagar', $receita),
                 'tirarDoLivro' => Gate::allows('tirarDoLivro', $receita),
             ],
+            'paginas' => Gate::allows('conferir', $receita) ? $this->paginasDe($receita) : [],
             // Vazio esconde "Mover para outro livro".
             'livrosParaMover' => $this->livrosParaMover($request->user(), $receita, $livros),
             // Todos os da pessoa, para "Copiar para um livro meu".
             'livros' => $livros,
             'status' => $request->session()->get('status'),
         ]);
+    }
+
+    /** @return list<string> os endereços das fotos de que ela foi lida; some depois do "Conferi" */
+    private function paginasDe(Receita $receita): array
+    {
+        if (! $receita->a_conferir && $receita->situacao !== Receita::RASCUNHO) {
+            return [];
+        }
+
+        return $receita->pedido?->paginas->filter->pronta()
+            ->map(fn (PaginaDoPedido $pagina) => route('receitas.pagina', [$receita, $pagina]))
+            ->values()->all() ?? [];
     }
 
     /**
@@ -262,6 +278,7 @@ class ReceitaController extends Controller
         } elseif ($request->boolean('tirar_foto')) {
             $salvarFoto->tirar($receita);
         }
+        $receita->pedido?->apagarPaginasSemUso(); // o rascunho de uma foto virou receita
 
         return to_route('receitas.show', $receita)->with('status', $request->boolean('rascunho') ? 'Rascunho salvo.' : 'Alterações salvas.');
     }

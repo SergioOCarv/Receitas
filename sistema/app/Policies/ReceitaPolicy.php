@@ -37,6 +37,12 @@ class ReceitaPolicy
         return $this->responde($usuario, $receita) ? Response::allow() : Response::denyWithStatus(403);
     }
 
+    /** Ver a foto da página de que ela foi lida e tocar em "Conferi" (P58). */
+    public function conferir(User $usuario, Receita $receita): Response
+    {
+        return $this->editar($usuario, $receita);
+    }
+
     public function apagar(User $usuario, Receita $receita): Response
     {
         return $this->editar($usuario, $receita);

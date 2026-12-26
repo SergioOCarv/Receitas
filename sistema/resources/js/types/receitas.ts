@@ -36,6 +36,8 @@ export interface ReceitaCompleta {
     motivo: string | null;
     /** O rascunho está sendo lido de novo. */
     lendo: boolean;
+    /** Lida de uma foto e ainda não conferida: o que ficou em dúvida. */
+    conferir: { titulo: boolean; trechos: string[] } | null;
     tipos: TipoDaReceita[];
     ingredientes: string[];
     passos: string[];

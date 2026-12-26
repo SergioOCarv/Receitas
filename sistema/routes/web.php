@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ConferenciaController;
 use App\Http\Controllers\FavoritoController;
 use App\Http\Controllers\ImportacaoController;
 use App\Http\Controllers\LivroController;
@@ -41,6 +42,8 @@ Route::middleware('auth')->group(function () {
         Route::post('mover', 'mover')->can('ver', 'receita')->name('receitas.mover');
         Route::post('copiar', 'copiar')->can('ver', 'receita')->name('receitas.copiar');
         Route::post('ler-de-novo', [ImportacaoController::class, 'lerDeNovo'])->can('editar', 'receita')->name('receitas.ler-de-novo');
+        Route::get('paginas/{pagina}', [ConferenciaController::class, 'pagina'])->can('conferir', 'receita')->name('receitas.pagina');
+        Route::post('conferir', [ConferenciaController::class, 'conferir'])->can('conferir', 'receita')->name('receitas.conferir');
         Route::post('tirar-do-livro', 'tirarDoLivro')->can('tirarDoLivro', 'receita')->name('receitas.tirar-do-livro');
     });
 
