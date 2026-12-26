@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Compartilhar como imagem: o que vai escrito na imagem 9:16</title>
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/dm-sans/400.css">
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/dm-sans/700.css">
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/unbounded/700.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'DM Sans', system-ui, sans-serif; color: #121212; }
+  #montagem { padding: 24px; width: max-content; background: #d9d9de; display: flex; gap: 40px; }
+  .opcao { display: grid; gap: 12px; align-content: start; }
+  h1 { font: 700 18px Unbounded, sans-serif; } .legenda { font-size: 15px; color: #44444a; max-width: 560px; min-height: 42px; }
+  h2 { font-size: 15px; margin-top: 8px; } .fila { display: flex; gap: 12px; }
+  .imagem { width: 324px; height: 576px; background: #ff6b2c; color: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .foto { height: 46%; flex: none; border-radius: 0 0 0 58px; background: #c8873a center/cover; display: grid; place-items: center; }
+  .miolo { flex: 1; min-height: 0; padding: 14px 19px 0; overflow: hidden; } .rodape { font: 700 13px Unbounded, sans-serif; padding: 10px 19px 16px; display: flex; justify-content: space-between; }
+  .imagem h3 { font: 700 22px/1.08 Unbounded, sans-serif; letter-spacing: -.02em; margin-bottom: 9px; } .baixa .foto { height: 30%; }
+  .texto { line-height: 1.38; } .texto p { margin-bottom: .55em; } .texto ul, .texto ol { padding: 0; list-style: none; margin-bottom: .6em; }
+  .texto h4 { font: 700 1.02em Unbounded, sans-serif; margin: 0 0 .3em; } .texto li { padding: .14em 0; }
+  .texto ol li { padding-left: 1.7em; position: relative; margin-bottom: .25em; } .texto ol li b { position: absolute; left: 0; }
+</style>
+</head>
+<body>
+<div id="montagem"></div>
+<script>
+  const curta = { t: 'Panquecas americanas', foto: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=700&q=70',
+    i: ['1½ xícara de farinha de trigo', '2 colheres (sopa) de açúcar', '1 colher (sopa) de fermento em pó', '1 pitada de sal', '1¼ xícara de leite', '1 ovo'],
+    r: 'farinha de trigo, açúcar, fermento em pó, sal, leite e ovo.', rp: 'misture a farinha, o açúcar, o fermento e o sal numa tigela. Em outra, bata o leite e o ovo…',
+    p: ['Misture a farinha, o açúcar, o fermento e o sal.', 'Em outra tigela, bata o leite e o ovo.', 'Junte tudo e doure ¼ de xícara por vez na frigideira untada.'] };
+  const longa = { t: 'Lasanha à bolonhesa', foto: '',
+    i: ['500 g de massa para lasanha', '500 g de carne moída', '2 latas de molho de tomate', '1 cebola picada', '3 dentes de alho', '2 colheres (sopa) de azeite', '300 g de presunto', '400 g de muçarela', '2 colheres (sopa) de manteiga', '2 colheres (sopa) de farinha de trigo', '500 ml de leite', '1 pitada de noz-moscada', 'Sal e pimenta a gosto', '50 g de parmesão ralado'],
+    r: 'massa para lasanha, carne moída, molho de tomate, cebola, alho, azeite, presunto, muçarela, manteiga, farinha de trigo, leite, noz-moscada, sal, pimenta e parmesão.', rp: 'aqueça o azeite e doure a cebola e o alho. Junte a carne e refogue até secar a água…',
+    p: ['Aqueça o azeite e doure a cebola e o alho.', 'Junte a carne e refogue até secar a água. Tempere com sal e pimenta.', 'Acrescente o molho de tomate e cozinhe por 15 minutos em fogo baixo.', 'Em outra panela, derreta a manteiga e misture a farinha até dourar.', 'Despeje o leite aos poucos, mexendo sem parar, até engrossar. Tempere com a noz-moscada.', 'Cozinhe a massa conforme a embalagem e escorra.', 'Num refratário, alterne camadas de molho, massa, presunto, muçarela e molho branco.', 'Termine com muçarela e parmesão.', 'Asse em forno a 200 °C por 30 minutos, até dourar.', 'Espere 10 minutos antes de cortar.'] };
+  const rosquinha = `<svg viewBox="0 0 100 100" width="62%"><mask id="m"><rect width="100" height="100" fill="#fff"/><circle cx="80" cy="30" r="11"/><circle cx="88" cy="46" r="9"/><circle cx="70" cy="19" r="9"/><ellipse cx="50" cy="50" rx="9" ry="7"/></mask><g mask="url(#m)" transform="rotate(-18 50 50)" fill="#fff"><ellipse cx="50" cy="54" rx="34" ry="29"/><circle cx="31" cy="72" r="5"/><circle cx="46" cy="80" r="4.5"/><circle cx="63" cy="76" r="5"/></g></svg>`;
+  const lista = { ing: (r) => `<h4>Ingredientes</h4><ul>${r.i.map((x) => `<li>${x}</li>`).join('')}</ul>`, pre: (r) => `<h4>Modo de preparo</h4><ol>${r.p.map((x, n) => `<li><b>${n + 1}</b>${x}</li>`).join('')}</ol>` };
+  const corrido = { ing: (r) => `<p><b>Ingredientes:</b> ${r.i.join('; ')}.</p>`, pre: (r) => `<p><b>Preparo:</b> ${r.p.join(' ')}</p>` };
+  const imagem = (r, texto, { pag = '', semFoto = false, baixa = false } = {}) => `<div class="imagem ${baixa ? 'baixa' : ''}">${semFoto ? '<div style="height:12px"></div>' : `<div class="foto" ${r.foto ? `style="background-image:url(${r.foto})"` : ''}>${r.foto ? '' : rosquinha}</div>`}<div class="miolo"><h3>${r.t}</h3><div class="texto">${texto}</div></div><div class="rodape"><span>Bom Bocado</span><span>${pag}</span></div></div>`;
+  const opcoes = [
+    ['Opção 1 · resumo', 'Como no protótipo: ingredientes sem quantidade e o começo do preparo. Sempre uma imagem.',
+      [imagem(curta, `<p><b>Ingredientes:</b> ${curta.r}</p><p><b>Preparo:</b> ${curta.rp}</p>`)], [imagem(longa, `<p><b>Ingredientes:</b> ${longa.r}</p><p><b>Preparo:</b> ${longa.rp}</p>`)]],
+    ['Opção 2 · completa, texto corrido', 'Quantidades e preparo inteiro, no formato de texto do protótipo.',
+      [imagem(curta, corrido.ing(curta) + corrido.pre(curta))], [imagem(longa, corrido.ing(longa), { pag: '1/2' }), imagem(longa, corrido.pre(longa), { pag: '2/2', semFoto: true })]],
+    ['Opção 3 · completa, em lista', 'Um ingrediente por linha e passos numerados, como na tela da receita.',
+      [imagem(curta, lista.ing(curta) + lista.pre(curta), { baixa: true })], [imagem(longa, lista.ing(longa), { pag: '1/2', baixa: true }), imagem(longa, lista.pre(longa), { pag: '2/2', semFoto: true })]],
+  ];
+  document.getElementById('montagem').innerHTML = opcoes.map(([n, l, c, g]) => `<div class="opcao"><h1>${n}</h1><p class="legenda">${l}</p><h2>Receita curta, com foto</h2><div class="fila">${c.join('')}</div><h2>Receita longa, sem foto</h2><div class="fila">${g.join('')}</div></div>`).join('');
+  document.fonts.ready.then(() => { // a letra diminui até caber
+    document.querySelectorAll('.miolo').forEach((m) => { const t = m.querySelector('.texto'); let f = 16; do { t.style.fontSize = `${f}px`; f -= 0.25; } while (m.scrollHeight > m.clientHeight && f > 8); t.title = f + 0.25; console.log(m.querySelector('h3').textContent, f + 0.25); });
+    document.body.dataset.pronto = '1';
+  });
+</script>
+</body>
+</html>

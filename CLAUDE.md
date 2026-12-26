@@ -167,8 +167,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-63a Indicar alguém
-- Situação: C-63a pronto em `bfd2b53`, ainda não enviado nem publicado. No ar está o C-63 (`b064e7b`), com a tarefa `\Claude\Bom Bocado - Avisos` ligada.
-- Próximo passo: com o OK do Sergio, enviar e publicar o C-63a (tem migração, que o `publicar.ps1` aplica). Depois, o C-64.
+- Item: C-64 Imagem 9:16 da receita
+- Situação: C-63a no ar (`0e0aaa8`). Do C-64 só existem as opções do que vai escrito na imagem (`docs/prototipos/imagem-compartilhar.png`), sem código.
+- Próximo passo: o Sergio escolhe a opção (1, 2 ou 3); depois, detalhar a Fase 9 no plano e escrever o desenho em canvas.
 - Bloqueio: do Sergio: informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.
