@@ -14,3 +14,6 @@ Schedule::command('model:prune')->daily();
 
 // Envios do Compartilhar guardados ou parados no meio (passo 56).
 Schedule::command('bombocado:retomar-importacoes')->everyTenMinutes();
+
+// Limite, saldo e chave da IA (passo 63). Quem envia o e-mail é a tarefa do notebook.
+Schedule::command('bombocado:conferir-avisos')->everyTenMinutes();

@@ -70,7 +70,7 @@ function Gravar-Utf8SemBom([string]$Caminho, [string]$Texto) {
 }
 
 # 1. pastas e segredos
-foreach ($pasta in @($Raiz, $Segredos, (Join-Path $Raiz 'backup'), (Join-Path $Raiz 'fotos'), (Join-Path $Raiz 'paginas'))) {
+foreach ($pasta in @($Raiz, $Segredos, (Join-Path $Raiz 'backup'), (Join-Path $Raiz 'fotos'), (Join-Path $Raiz 'paginas'), (Join-Path $Raiz 'avisos'))) {
   if (-not (Test-Path $pasta)) { throw "Pasta $pasta nao existe. Veja producao\LEIA-ME.md (Primeira publicacao)." }
 }
 $ArqEnv = Join-Path $Segredos '.env'

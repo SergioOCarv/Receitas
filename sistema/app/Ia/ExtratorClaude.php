@@ -6,6 +6,7 @@ use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Messages\Message;
+use App\Avisos\AvisosDeIa;
 use App\Leitura\FalhaDeLeitura;
 use App\Models\UsoDeIa;
 use Illuminate\Support\Facades\Context;
@@ -193,6 +194,7 @@ class ExtratorClaude implements ExtratorDeReceita
 
         if ($erro instanceof APIStatusException && $this->semCredito($erro)) {
             Log::error('IA sem crédito: confira o saldo e o limite de gasto no console da Anthropic.', ['status' => $status]);
+            app(AvisosDeIa::class)->semCredito();
 
             return new FalhaDeLeitura('A leitura automática está fora do ar por enquanto. Tente de novo mais tarde.');
         }

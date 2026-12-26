@@ -5,6 +5,9 @@ return [
     // Console da Anthropic > API Keys. Sem ela, os envios viram rascunho com o motivo.
     'chave' => env('ANTHROPIC_API_KEY'),
 
+    // Data em que a chave vence (AAAA-MM-DD): o administrador é avisado 30 dias antes. Vazia, não avisa.
+    'chave_vence_em' => env('IA_CHAVE_VENCE_EM'),
+
     'modelo' => 'claude-haiku-5-5',
 
     // Preço desse modelo em centavos de dólar por milhão de tokens (platform.claude.com, 2026-12-26).

@@ -20,6 +20,7 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -248,6 +249,7 @@ class ExtratorClaudeTest extends TestCase
     #[DataProvider('semCredito')]
     public function test_falta_de_credito_tem_motivo_proprio_sem_falar_de_dinheiro(int $status, array $erro): void
     {
+        Storage::fake('local');
         $registros = [];
         Event::listen(MessageLogged::class, function (MessageLogged $registro) use (&$registros) {
             $registros[] = $registro->message;
@@ -257,6 +259,7 @@ class ExtratorClaudeTest extends TestCase
             new Response($status, ['Content-Type' => 'application/json'], json_encode(['type' => 'error', 'error' => $erro])));
 
         $this->assertSame(['IA sem crédito: confira o saldo e o limite de gasto no console da Anthropic.'], $registros);
+        $this->assertCount(1, Storage::disk('local')->files('avisos')); // o administrador é avisado (passo 63)
     }
 
     public function test_tempo_esgotado(): void

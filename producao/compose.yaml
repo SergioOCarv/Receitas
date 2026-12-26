@@ -16,6 +16,8 @@ x-app: &app
     - /mnt/c/Receitas-producao/fotos:/app/sistema/storage/app/public
     # Fotos das paginas impressas, a espera da leitura e da conferencia: privadas, fora da pasta publica.
     - /mnt/c/Receitas-producao/paginas:/app/sistema/storage/app/private/paginas
+    # Avisos ao administrador: a tarefa do notebook envia (enviar-avisos.sh).
+    - /mnt/c/Receitas-producao/avisos:/app/sistema/storage/app/private/avisos
   depends_on:
     banco:
       condition: service_healthy

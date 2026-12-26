@@ -13,6 +13,12 @@ class Dolar
         return (int) round((float) str_replace(',', '.', $digitado) * 100) * 10_000;
     }
 
+    /** "US$ 1,61", para textos. Corta os centavos em vez de arredondar: 0,999 não vira 1,00. */
+    public static function porExtenso(int $microdolares): string
+    {
+        return 'US$ '.number_format(intdiv($microdolares, 10_000) / 100, 2, ',', '.');
+    }
+
     public static function paraCampo(int $microdolares): string
     {
         return number_format($microdolares / 1_000_000, 2, ',', '');
