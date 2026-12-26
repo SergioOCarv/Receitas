@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Um link ou um conjunto de fotos que a pessoa mandou para virar receita (passo 50). */
 class PedidoDeImportacao extends Model
@@ -47,9 +48,19 @@ class PedidoDeImportacao extends Model
         return $this->belongsTo(Livro::class);
     }
 
-    /** O livro pedido; se ele acabou ou a pessoa saiu dele, o pessoal. */
+    /** A receita ou o rascunho que saiu deste pedido, mesmo na lixeira. */
+    public function receita(): HasOne
+    {
+        return $this->hasOne(Receita::class, 'pedido_id')->withTrashed();
+    }
+
+    /** Onde o rascunho já está; sem ele, o livro pedido; se este acabou ou a pessoa saiu dele, o pessoal. */
     public function destino(): Livro
     {
+        if ($rascunho = $this->receita()->first()) {
+            return $rascunho->livro;
+        }
+
         $livro = $this->livro()->first();
 
         return $livro?->temMembro($this->usuario) ? $livro : $this->usuario->livroPessoal;

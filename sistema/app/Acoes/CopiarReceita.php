@@ -23,7 +23,8 @@ class CopiarReceita
 
         try {
             return DB::transaction(function () use ($original, $destino, $quem, &$criados) {
-                $copia = $original->replicate(['foto', 'foto_miniatura']);
+                // Sem o pedido: "Ler de novo" preenche o rascunho original, não a cópia.
+                $copia = $original->replicate(['foto', 'foto_miniatura', 'pedido_id']);
                 $copia->setRelations([]);
                 $copia->forceFill(['livro_id' => $destino->id, 'autor_id' => $quem->id])->save();
 

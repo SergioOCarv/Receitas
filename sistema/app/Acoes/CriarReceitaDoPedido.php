@@ -33,11 +33,21 @@ class CriarReceitaDoPedido
                 return null;
             }
 
-            $receita = new Receita;
-            $receita->forceFill([
+            $receita = $atual->receita()->lockForUpdate()->first();
+            if ($receita && ! $receita->esperaLeitura()) {
+                // Lida de novo, mas a pessoa já completou ou apagou o rascunho: fica como ela deixou.
+                $atual->forceFill(['situacao' => $receita->situacao === Receita::PRONTA ? PedidoDeImportacao::PRONTO : PedidoDeImportacao::RASCUNHO])->save();
+
+                return null;
+            }
+
+            $dados = $receita ? $this->semTrocar($receita, $atual, $dados) : $dados;
+            $receita ??= (new Receita)->forceFill([
                 'livro_id' => $atual->destino()->id,
                 'autor_id' => $atual->user_id,
                 'pedido_id' => $atual->id,
+            ]);
+            $receita->forceFill([
                 'situacao' => $situacao === PedidoDeImportacao::PRONTO ? Receita::PRONTA : Receita::RASCUNHO,
                 'motivo_rascunho' => $motivo,
                 'idioma_original' => $idioma,
@@ -49,8 +59,22 @@ class CriarReceitaDoPedido
             return $receita;
         });
 
-        if ($receita && $capa) {
+        if ($receita && $capa && ! $receita->foto) {
             $this->salvarFoto->gravar($receita, $capa);
         }
+    }
+
+    /** O que a pessoa já escreveu no rascunho vale mais que a leitura. */
+    private function semTrocar(Receita $rascunho, PedidoDeImportacao $pedido, array $dados): array
+    {
+        $escritos = array_filter($rascunho->only(['descricao', 'porcoes', 'tempo']));
+        if ($rascunho->titulo !== $pedido->nomeProvisorio()) {
+            $escritos['titulo'] = $rascunho->titulo;
+        }
+        if ($tipos = $rascunho->tipos()->pluck('slug')->all()) {
+            $escritos['tipos'] = $tipos;
+        }
+
+        return [...$dados, ...$escritos];
     }
 }

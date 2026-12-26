@@ -57,6 +57,17 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
         }
     }
 
+    /** "Ler de novo" no rascunho (P60). Dois toques fazem uma leitura: só um consegue mudar a situação. */
+    public static function reenviar(PedidoDeImportacao $pedido): void
+    {
+        $mudou = PedidoDeImportacao::whereKey($pedido->id)->where('situacao', PedidoDeImportacao::RASCUNHO)
+            ->update(['situacao' => PedidoDeImportacao::RECEBIDO, 'tentativas' => 0]);
+
+        if ($mudou === 1) {
+            self::enviar($pedido);
+        }
+    }
+
     public function handle(Leitores $leitores, ExtratorDeReceita $extrator, CriarReceitaDoPedido $criar): void
     {
         $pedido = PedidoDeImportacao::find($this->pedido);
@@ -76,6 +87,9 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
 
             // O link curto só mostra de que post é depois de lido.
             if (LinkNoLivro::existe($pedido->destino(), $lido->endereco, $pedido)) {
+                if ($pedido->receita()->exists()) {
+                    throw new FalhaDeLeitura('Esta receita já está no livro.');
+                }
                 $pedido->forceFill(['situacao' => PedidoDeImportacao::REPETIDO])->save();
 
                 return;

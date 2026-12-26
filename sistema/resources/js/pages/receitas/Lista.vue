@@ -10,7 +10,8 @@ import SeletorDeLivro from '@/components/receitas/SeletorDeLivro.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { enderecoDaLista } from '@/lib/enderecoDaLista';
 import type { FiltrosDeChip, ItemDaLista, LivroDaLista, TipoDaReceita } from '@/types/receitas';
-import { Head, router, usePage } from '@inertiajs/vue3';
+import { Head, router, usePage, usePoll } from '@inertiajs/vue3';
+import { LoaderCircle } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 const props = defineProps<{
@@ -18,9 +19,11 @@ const props = defineProps<{
     proxima: number | null;
     filtros: FiltrosDeChip & { busca: string; livro: number | null };
     livros: LivroDaLista[];
-    chips: { tipos: TipoDaReceita[]; rascunhos: boolean };
-    /** "Ana pôs você no livro Família.": cada um aparece uma vez só. */
-    avisosDeLivro: string[];
+    chips: { tipos: TipoDaReceita[]; rascunhos: number };
+    /** "Ana pôs você no livro Família.": o servidor manda cada um uma vez só. */
+    avisos: string[];
+    /** Quantos envios do Compartilhar ainda estão virando receita. */
+    lendo: number;
     status?: string | null;
     desfazer?: number | null;
 }>();
@@ -129,6 +132,28 @@ function verTodas() {
     mudarChips({ tipo: '', favoritas: false, rascunhos: false });
 }
 
+// Enquanto houver envio sendo lido, pergunta de tempos em tempos só o número; quando um termina, traz a lista.
+const { start: perguntar, stop: pararDePerguntar } = usePoll(4000, { only: ['lendo'] }, { autoStart: false });
+watch(
+    () => props.lendo,
+    (agora, antes) => {
+        if (agora) perguntar();
+        else pararDePerguntar();
+        if (antes !== undefined && agora < antes) {
+            // Sem o reset, as receitas seriam emendadas no fim da lista.
+            router.reload({ only: ['receitas', 'proxima', 'chips', 'avisos'], reset: ['receitas'], data: { page: 1 } });
+        }
+    },
+    { immediate: true },
+);
+
+// Os avisos chegam uma vez só: ficam na tela mesmo quando a lista se atualiza.
+const avisosNaTela = ref([...props.avisos]);
+watch(
+    () => props.avisos,
+    (novos) => avisosNaTela.value.push(...novos.filter((novo) => !avisosNaTela.value.includes(novo))),
+);
+
 const temChip = computed(() => !!(props.filtros.tipo || props.filtros.favoritas || props.filtros.rascunhos));
 
 // Quem ainda não tem receita nenhuma vê o convite para criar, sem busca, seletor nem chips.
@@ -151,15 +176,20 @@ function desfazerApagar(id: number) {
             </button>
         </div>
 
-        <p v-for="aviso in avisosDeLivro" :key="aviso" role="status" class="mx-[18px] mt-2 break-words rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">
+        <p v-for="aviso in avisosNaTela" :key="aviso" role="status" class="mx-[18px] mt-2 break-words rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">
             {{ aviso }}
+        </p>
+
+        <p v-if="lendo" role="status" class="mx-[18px] mt-2 flex items-center gap-3 rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">
+            <LoaderCircle class="h-5 w-5 flex-none animate-spin" aria-hidden="true" />
+            {{ lendo === 1 ? 'Lendo 1 receita…' : `Lendo ${lendo} receitas…` }}
         </p>
 
         <div v-if="!semNenhumaReceita" class="px-[18px] pt-2.5">
             <CampoDeBusca :model-value="busca" @update:model-value="esperarEBuscar" @buscar="buscar" />
         </div>
         <SeletorDeLivro v-if="!semNenhumaReceita && livros.length > 1" :livros="livros" :escolhido="livro" @escolher="mudarLivro" />
-        <ChipsDeFiltro v-if="!semNenhumaReceita" :tipos="props.chips.tipos" :tem-rascunho="props.chips.rascunhos" :filtros="chips" @mudar="mudarChips" />
+        <ChipsDeFiltro v-if="!semNenhumaReceita" :tipos="props.chips.tipos" :rascunhos="props.chips.rascunhos" :filtros="chips" @mudar="mudarChips" />
 
         <div v-if="semNenhumaReceita" class="flex flex-col items-center px-8 pt-[18vh] text-center">
             <LogoBomBocado class="mb-5 h-[72px] w-[72px] opacity-90" />

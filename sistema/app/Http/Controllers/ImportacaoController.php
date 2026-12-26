@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Acoes\RegistrarPedido;
 use App\Http\Requests\ImportacaoRequest;
+use App\Jobs\LerPedido;
+use App\Models\Receita;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -49,6 +51,16 @@ class ImportacaoController extends Controller
             'situacao' => $pedido ? 'recebida' : 'repetida',
             'livro' => $livro->e_pessoal ? 'Meu livro' : $livro->nome,
         ]);
+    }
+
+    /** "Ler de novo" no rascunho (passo 57). A permissão está na rota. */
+    public function lerDeNovo(Receita $receita): RedirectResponse
+    {
+        if ($receita->podeSerLidaDeNovo()) {
+            LerPedido::reenviar($receita->pedido);
+        }
+
+        return to_route('receitas.show', $receita);
     }
 
     /**

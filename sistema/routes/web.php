@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
         // Mover e copiar: o resto da regra depende do livro de destino e é conferido no controlador.
         Route::post('mover', 'mover')->can('ver', 'receita')->name('receitas.mover');
         Route::post('copiar', 'copiar')->can('ver', 'receita')->name('receitas.copiar');
+        Route::post('ler-de-novo', [ImportacaoController::class, 'lerDeNovo'])->can('editar', 'receita')->name('receitas.ler-de-novo');
         Route::post('tirar-do-livro', 'tirarDoLivro')->can('tirarDoLivro', 'receita')->name('receitas.tirar-do-livro');
     });
 

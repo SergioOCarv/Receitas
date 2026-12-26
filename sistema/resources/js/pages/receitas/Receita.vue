@@ -14,13 +14,13 @@ import { useTelaLigada } from '@/composables/useTelaLigada';
 import { separarMedidas } from '@/lib/medidas';
 import { corDoTipo } from '@/lib/tipos';
 import type { LivroDaLista, ReceitaCompleta } from '@/types/receitas';
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, BookX, Copy, FolderInput, EllipsisVertical, Pencil, Share2, Star, Trash2 } from 'lucide-vue-next';
+import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
+import { ArrowLeft, BookX, Copy, FolderInput, EllipsisVertical, LoaderCircle, Pencil, RotateCw, Share2, Star, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
     receita: ReceitaCompleta;
-    pode: { editar: boolean; apagar: boolean; tirarDoLivro: boolean };
+    pode: { editar: boolean; lerDeNovo: boolean; apagar: boolean; tirarDoLivro: boolean };
     /** Vazio: não é o autor, ou só tem um livro. */
     livrosParaMover: LivroDaLista[];
     /** Todos os livros da pessoa, para copiar. */
@@ -29,6 +29,15 @@ const props = defineProps<{
 }>();
 
 useTelaLigada();
+
+// "Ler de novo" (passo 57): enquanto a leitura não termina, a tela pergunta de tempos em tempos.
+const formLer = useForm({});
+const { start: perguntar, stop: pararDePerguntar } = usePoll(4000, { only: ['receita', 'pode'] }, { autoStart: false });
+watch(
+    () => props.receita.lendo,
+    (lendo) => (lendo ? perguntar() : pararDePerguntar()),
+    { immediate: true },
+);
 
 const tirando = ref(false);
 
@@ -153,6 +162,35 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                     </span>
                     <EtiquetaTipo v-for="tipo in receita.tipos" :key="tipo.slug" :slug="tipo.slug" :nome="tipo.nome" />
                 </div>
+
+                <section
+                    v-if="receita.rascunho && (receita.motivo || receita.lendo || pode.editar)"
+                    class="mt-3.5 rounded-xl border-[1.5px] border-dashed border-bb-texto p-4"
+                >
+                    <div role="status">
+                        <p v-if="receita.lendo" class="flex items-center gap-3 text-[15px] font-medium">
+                            <LoaderCircle class="h-5 w-5 flex-none animate-spin" aria-hidden="true" /> Lendo a receita de novo…
+                        </p>
+                        <p v-else class="break-words text-[15px] font-medium leading-snug">{{ receita.motivo ?? 'Esta receita ainda não está pronta.' }}</p>
+                    </div>
+                    <div v-if="pode.editar && !receita.lendo" class="mt-3.5 flex flex-col gap-2">
+                        <Link
+                            :href="route('receitas.edit', receita.id)"
+                            class="flex h-12 items-center justify-center gap-2 rounded-xl bg-bb-texto text-[15px] font-bold text-bb-fundo"
+                        >
+                            <Pencil class="h-[18px] w-[18px]" aria-hidden="true" /> Completar rascunho
+                        </Link>
+                        <button
+                            v-if="pode.lerDeNovo"
+                            type="button"
+                            class="flex h-12 items-center justify-center gap-2 rounded-xl bg-bb-campo text-[15px] font-bold disabled:opacity-60"
+                            :disabled="formLer.processing"
+                            @click="formLer.post(route('receitas.ler-de-novo', receita.id), { preserveScroll: true, replace: true })"
+                        >
+                            <RotateCw class="h-[18px] w-[18px]" aria-hidden="true" /> Ler de novo
+                        </button>
+                    </div>
+                </section>
 
                 <div v-if="rendimento.length" class="mt-2.5 flex flex-wrap gap-x-[18px] gap-y-1.5 text-[14px] font-bold text-bb-texto-suave">
                     <span v-for="item in rendimento" :key="item.nome" class="flex min-w-0 items-center gap-1.5">

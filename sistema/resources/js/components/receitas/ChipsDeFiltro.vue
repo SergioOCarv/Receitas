@@ -6,7 +6,8 @@ import { onMounted, ref } from 'vue';
 
 const props = defineProps<{
     tipos: TipoDaReceita[];
-    temRascunho: boolean;
+    /** Quantos rascunhos existem. */
+    rascunhos: number;
     filtros: FiltrosDeChip;
 }>();
 
@@ -49,13 +50,13 @@ const cheio = 'border-bb-texto bg-bb-texto text-bb-fundo';
             <span aria-hidden="true">★</span> Favoritas
         </button>
         <button
-            v-if="temRascunho || filtros.rascunhos"
+            v-if="rascunhos || filtros.rascunhos"
             type="button"
             :class="[chip, filtros.rascunhos ? cheio : 'border-dashed border-bb-texto']"
             :aria-pressed="filtros.rascunhos"
             @click="mudar({ rascunhos: !filtros.rascunhos })"
         >
-            Rascunhos
+            Rascunhos <span v-if="rascunhos" class="tabular-nums">{{ rascunhos }}</span>
         </button>
         <button
             v-for="tipo in tipos"

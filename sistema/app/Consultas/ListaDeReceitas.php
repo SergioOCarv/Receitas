@@ -66,9 +66,9 @@ final class ListaDeReceitas
 
     /**
      * O que há para filtrar: os tipos com alguma receita, na ordem da lista fixa (P50), e
-     * se existe rascunho. Não muda com o que já está filtrado.
+     * quantos rascunhos existem. Não muda com o que já está filtrado.
      *
-     * @return array{tipos: list<array{slug: string, nome: string}>, rascunhos: bool}
+     * @return array{tipos: list<array{slug: string, nome: string}>, rascunhos: int}
      */
     public function chips(User $usuario, ?int $livro = null): array
     {
@@ -78,7 +78,7 @@ final class ListaDeReceitas
 
         return [
             'tipos' => Tipo::query()->whereIn('id', $emUso)->orderBy('ordem')->get(['slug', 'nome'])->toArray(),
-            'rascunhos' => $this->visiveis($usuario, $livro)->where('situacao', Receita::RASCUNHO)->exists(),
+            'rascunhos' => $this->visiveis($usuario, $livro)->where('situacao', Receita::RASCUNHO)->count(),
         ];
     }
 

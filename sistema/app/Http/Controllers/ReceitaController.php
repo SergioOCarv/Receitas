@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Acoes\CopiarReceita;
 use App\Acoes\SalvarFotoReceita;
 use App\Acoes\SalvarReceita;
+use App\Consultas\Leituras;
 use App\Consultas\ListaDeReceitas;
 use App\Http\Requests\ReceitaRequest;
 use App\Models\Livro;
+use App\Models\PedidoDeImportacao;
 use App\Models\Receita;
 use App\Models\Tipo;
 use App\Models\User;
@@ -29,7 +31,7 @@ class ReceitaController extends Controller
      * Lista das receitas dos livros de que a pessoa participa, a mais recente primeiro
      * (passo 31). "Ver mais" pede a página seguinte, que o Inertia junta ao fim da lista.
      */
-    public function index(Request $request, ListaDeReceitas $lista): Response
+    public function index(Request $request, ListaDeReceitas $lista, Leituras $leituras): Response
     {
         $livros = $lista->livros($request->user());
         $filtros = $this->filtrosDaLista($request, $livros);
@@ -42,7 +44,9 @@ class ReceitaController extends Controller
             'chips' => $lista->chips($request->user(), $filtros['livro']),
             'livros' => $livros,
             // Função: o "Ver mais" não pede este item, e o aviso não se gasta sem aparecer.
-            'avisosDeLivro' => fn () => $this->avisosDeLivro($request->user()),
+            'avisos' => fn () => [...$this->avisosDeLivro($request->user()), ...$leituras->avisosDeRepetidos($request->user())],
+            // A tela pergunta de novo enquanto houver alguma.
+            'lendo' => fn () => $leituras->emAndamento($request->user()),
             'status' => $request->session()->get('status'),
             // Logo depois de apagar, o aviso oferece "Desfazer".
             'desfazer' => $request->session()->get('desfazer'),
@@ -167,12 +171,15 @@ class ReceitaController extends Controller
                 'autor' => $receita->autor?->name,
                 'favorita' => $receita->favoritadaPor()->whereKey($request->user()->id)->exists(),
                 'rascunho' => $receita->situacao === Receita::RASCUNHO,
+                'motivo' => $receita->situacao === Receita::RASCUNHO ? $receita->motivo_rascunho : null,
+                'lendo' => $receita->situacao === Receita::RASCUNHO && in_array($receita->pedido?->situacao, PedidoDeImportacao::EM_ANDAMENTO, true),
                 'tipos' => $this->tiposDe($receita),
                 'ingredientes' => $receita->ingredientes->pluck('texto')->all(),
                 'passos' => $receita->passos->pluck('texto')->all(),
             ],
             'pode' => [
-                'editar' => Gate::allows('editar', $receita),
+                'editar' => $editar = Gate::allows('editar', $receita),
+                'lerDeNovo' => $editar && $receita->podeSerLidaDeNovo(),
                 'apagar' => Gate::allows('apagar', $receita),
                 'tirarDoLivro' => Gate::allows('tirarDoLivro', $receita),
             ],

@@ -228,7 +228,7 @@ class MembrosTest extends TestCase
 
     public function test_o_aviso_aparece_uma_vez_so(): void
     {
-        $avisos = fn (array $esperados) => fn (Assert $pagina) => $pagina->where('avisosDeLivro', $esperados);
+        $avisos = fn (array $esperados) => fn (Assert $pagina) => $pagina->where('avisos', $esperados);
 
         $this->actingAs($this->bia)->get(route('receitas.index'))->assertInertia($avisos(['Ana pôs você no livro Família.']));
         $this->get(route('receitas.index'))->assertInertia($avisos([]));
@@ -245,9 +245,9 @@ class MembrosTest extends TestCase
             'X-Inertia-Version' => (string) $versao,
             'X-Inertia-Partial-Component' => 'receitas/Lista',
             'X-Inertia-Partial-Data' => 'receitas,proxima',
-        ])->assertOk()->assertJsonMissingPath('props.avisosDeLivro');
+        ])->assertOk()->assertJsonMissingPath('props.avisos');
 
-        $this->get(route('receitas.index'))->assertInertia(fn (Assert $pagina) => $pagina->has('avisosDeLivro', 1));
+        $this->get(route('receitas.index'))->assertInertia(fn (Assert $pagina) => $pagina->has('avisos', 1));
     }
 
     public function test_quem_volta_ao_livro_e_avisado_de_novo(): void
@@ -258,6 +258,6 @@ class MembrosTest extends TestCase
         $this->actingAs($this->ana);
         $this->adicionar('bia@example.com');
 
-        $this->actingAs($this->bia)->get(route('receitas.index'))->assertInertia(fn (Assert $pagina) => $pagina->has('avisosDeLivro', 1));
+        $this->actingAs($this->bia)->get(route('receitas.index'))->assertInertia(fn (Assert $pagina) => $pagina->has('avisos', 1));
     }
 }

@@ -77,7 +77,7 @@ class SeletorDeLivroTest extends TestCase
             $this->lista(['livro' => $livro])->assertInertia(fn (Assert $pagina) => $pagina
                 ->where('filtros.livro', null)
                 ->where('chips.tipos', [['slug' => 'doce', 'nome' => 'Doce']])
-                ->where('chips.rascunhos', false));
+                ->where('chips.rascunhos', 0));
         }
     }
 
@@ -116,7 +116,7 @@ class SeletorDeLivroTest extends TestCase
 
         $this->lista(['livro' => $this->familia->id])->assertInertia(fn (Assert $pagina) => $pagina
             ->where('chips.tipos', [['slug' => 'assado', 'nome' => 'Assado']])
-            ->where('chips.rascunhos', false));
+            ->where('chips.rascunhos', 0));
     }
 
     public function test_livro_tipo_e_busca_somam(): void

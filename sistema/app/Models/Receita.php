@@ -67,6 +67,27 @@ class Receita extends Model
         return $this->belongsTo(User::class, 'autor_id');
     }
 
+    /** O envio do Compartilhar de que ela veio; nulo nas escritas à mão e nas cópias. */
+    public function pedido(): BelongsTo
+    {
+        return $this->belongsTo(PedidoDeImportacao::class);
+    }
+
+    /** Rascunho sem ingredientes nem preparo: a leitura pode preencher sem apagar o que a pessoa escreveu. */
+    public function esperaLeitura(): bool
+    {
+        return $this->situacao === self::RASCUNHO && ! $this->trashed()
+            && $this->ingredientes()->doesntExist() && $this->passos()->doesntExist();
+    }
+
+    /** "Ler de novo" (P60). Quem trocou o link no rascunho não quer mais a leitura do antigo. */
+    public function podeSerLidaDeNovo(): bool
+    {
+        return $this->pedido?->situacao === PedidoDeImportacao::RASCUNHO
+            && $this->link_origem === $this->pedido->link
+            && $this->esperaLeitura();
+    }
+
     public function ingredientes(): HasMany
     {
         return $this->hasMany(Ingrediente::class)->orderBy('ordem');

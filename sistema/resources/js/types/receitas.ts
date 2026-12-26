@@ -32,6 +32,10 @@ export interface ReceitaCompleta {
     autor: string | null;
     favorita: boolean;
     rascunho: boolean;
+    /** Por que a leitura não deu certo; nulo no rascunho escrito à mão. */
+    motivo: string | null;
+    /** O rascunho está sendo lido de novo. */
+    lendo: boolean;
     tipos: TipoDaReceita[];
     ingredientes: string[];
     passos: string[];

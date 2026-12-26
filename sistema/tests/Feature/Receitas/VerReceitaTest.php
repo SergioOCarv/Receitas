@@ -96,9 +96,9 @@ class VerReceitaTest extends TestCase
 
         $this->actingAs($this->beto)->get(route('receitas.show', $receita))
             ->assertOk()
-            ->assertInertia(fn (Assert $pagina) => $pagina->where('pode', ['editar' => false, 'apagar' => false, 'tirarDoLivro' => false]));
+            ->assertInertia(fn (Assert $pagina) => $pagina->where('pode', ['editar' => false, 'lerDeNovo' => false, 'lerDeNovo' => false, 'apagar' => false, 'tirarDoLivro' => false]));
         $this->actingAs($this->ana)->get(route('receitas.show', $receita))
-            ->assertInertia(fn (Assert $pagina) => $pagina->where('pode', ['editar' => true, 'apagar' => true, 'tirarDoLivro' => false]));
+            ->assertInertia(fn (Assert $pagina) => $pagina->where('pode', ['editar' => true, 'lerDeNovo' => false, 'lerDeNovo' => false, 'apagar' => true, 'tirarDoLivro' => false]));
     }
 
     public function test_quem_nao_participa_recebe_404(): void

@@ -140,13 +140,13 @@ class FiltrosTest extends TestCase
 
         $this->lista()->assertInertia(fn (Assert $pagina) => $pagina
             ->where('chips.tipos', $chips)
-            ->where('chips.rascunhos', false));
+            ->where('chips.rascunhos', 0));
 
         // Os chips não mudam com o que está filtrado.
         $this->lista(['tipo' => 'doce', 'busca' => 'pudim'])->assertInertia(fn (Assert $pagina) => $pagina->where('chips.tipos', $chips));
 
         $this->receita('Pela metade', rascunho: true);
-        $this->lista()->assertInertia(fn (Assert $pagina) => $pagina->where('chips.rascunhos', true));
+        $this->lista()->assertInertia(fn (Assert $pagina) => $pagina->where('chips.rascunhos', 1));
     }
 
     public function test_ver_mais_continua_filtrado(): void
