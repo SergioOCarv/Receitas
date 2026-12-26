@@ -118,7 +118,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Conferir a receita de foto (passo 56b): `ConferenciaController`, `AvisoDeConferencia.vue` e `PaginasDaReceita.vue`. As fotos das páginas ficam enquanto alguma receita do envio, mesmo na lixeira, for rascunho ou estiver por conferir; só o `PedidoDeImportacao::apagarPaginasSemUso()` decide, e quem muda isso o chama. Só a página já preparada (`pronta()`) sai para a tela.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Excluir a conta: só pela `App\Acoes\ExcluirConta`. Depois de apagar o usuário, usar `logoutCurrentDevice()`: o `logout()` comum grava um token no usuário que já não existe. Tabela nova com dado pessoal precisa entrar nela.
-- Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Administração (passo 62, opção 1 de `docs/prototipos/administracao.png`): `/admin` com resumo e menu; pessoas, limites e convites em telas próprias. O consumo vem só do `ConsumoDeIa`; `uso_ia.leitura` é um código sorteado que junta as chamadas da mesma leitura. Valor em dólar na tela: `lib/dolar.ts`.
+- Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Administração (passo 62, opção 1 de `docs/prototipos/administracao.png`): `/admin` com resumo e menu; pessoas, limites e convites em telas próprias. O consumo vem só do `ConsumoDeIa`; `uso_ia.leitura` é um código sorteado que junta as chamadas da mesma leitura. Valor em dólar na tela: `lib/dolar.ts`; digitado: `App\Support\Dolar`. Saldo (passo 62a): `SaldoDeIa::atual()->estimado()`, o último valor informado menos o gasto depois dele. A falta de crédito é reconhecida em `ExtratorClaude::semCredito` (a API não documenta o erro do pré-pago: conferir se um dia acontecer).
 
 ## Para a Fase 7 (resultado da Fase 0)
 
@@ -164,8 +164,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-62a Saldo estimado da API
-- Situação: C-62 pronto em `fcd204e`, ainda não enviado nem publicado. No ar está o C-61 (`1bd8f9b`).
-- Próximo passo: com o OK do Sergio, enviar e publicar; depois o C-62a, com o saldo no cartão do resumo (já desenhado na opção 1).
-- Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
+- Item: C-63 Caixa de avisos pela `agentes@`
+- Situação: C-62a pronto em `b7713c2`, ainda não enviado nem publicado. No ar está o C-62 (`13f834d`).
+- Próximo passo: com o OK do Sergio, enviar e publicar; depois o C-63, começando pelos textos dos avisos para ele aprovar (skill `emails`).
+- Bloqueio: do Sergio: informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.

@@ -68,7 +68,7 @@ Ao excluir a conta: o livro pessoal e a lixeira da pessoa somem, com as fotos; a
 
 | Ação | Quem pode | Quem não pode | Teste |
 |---|---|---|---|
-| Ver o consumo da IA, ajustar os limites, convidar | Só o administrador | Todos os outros (403) | `so_o_administrador_entra` (`PainelTest`), `ConvitesTest` |
+| Ver o consumo e o saldo da IA, ajustar os limites, informar o saldo, convidar | Só o administrador | Todos os outros (403) | `so_o_administrador_entra` (`PainelTest`), `ConvitesTest` |
 | Bloquear e desbloquear alguém | Só o administrador, menos a si mesmo (403) | Todos os outros (403) | `bloquear_tira...`, `ninguem_bloqueia...` (`PainelTest`) |
 
 A tela mostra o nome, o e-mail, o número de leituras e o gasto de cada pessoa, nunca o que ela leu (`pessoas_mostra_o_uso...`). Quem é bloqueado sai de todos os aparelhos; as receitas ficam nos livros, e os envios esperam o desbloqueio.

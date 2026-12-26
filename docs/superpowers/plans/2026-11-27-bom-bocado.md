@@ -1172,9 +1172,9 @@ Preço do Haiku 5.5, conferido na página oficial em 2026-12-26: US$ 0,10 por mi
 - Saldo estimado = último valor informado menos o custo registrado depois dele. A tela diz sempre "estimado" e a data do valor informado; tocar abre `https://platform.claude.com/spending/billing` no navegador.
 - Modificar: `ExtratorClaude::falhaDaApi` separa a falta de crédito ou o limite de gasto dos outros erros 4xx. A documentação traz `402 billing_error` e `400` com `enforced_spend_limit_reached`, mas não diz qual vem quando o crédito pré-pago acaba. Os dois contam, e também o `400` cuja mensagem fala do saldo. O motivo para a pessoa não cita dinheiro.
 
-- [ ] Testes: a conta do saldo; valor novo recomeça a conta; aceita vírgula e recusa negativo; sem valor informado, a tela pede um; cada forma de erro de crédito vira rascunho com o motivo certo; 403 a quem não é administrador.
-- [ ] Capturas claras e escuras.
-- [ ] Commit: `Saldo estimado da API (passo 62a)`.
+- [x] Testes: a conta do saldo; valor novo recomeça a conta; aceita vírgula e recusa negativo; sem valor informado, a tela pede um; cada forma de erro de crédito vira rascunho com o motivo certo; 403 a quem não é administrador.
+- [x] Capturas claras e escuras.
+- [x] Commit: `Saldo estimado da API (passo 62a)`.
 
 ### Passo 63: caixa de avisos pela `agentes@`
 
