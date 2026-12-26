@@ -1232,3 +1232,5 @@ Decisões minhas neste passo:
 - Modificar: `pages/receitas/Receita.vue`: o botão laranja gera as imagens e chama o `navigator.share` com os arquivos. Sem suporte, baixa as imagens. Cancelar não é erro.
 - O Android só abre o compartilhamento logo depois de um toque: se a geração demorar demais, a tela pede outro toque.
 - Rascunho sem ingredientes nem preparo não tem o que compartilhar: o botão não aparece.
+- [x] Testes em `tests/js/compartilharImagens.test.ts` e, com o Compartilhar simulado, `scripts/capturar-compartilhar-imagem.mjs`.
+- [x] Commit: `Botão de compartilhar a receita como imagem (passo 65)`.
