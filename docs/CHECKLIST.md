@@ -139,4 +139,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-60 Registro de uso – 2026-12-26, `211655b` (conferido com uma leitura real; publicado em 2026-12-26)
 - [x] C-61 Cota diária e teto mensal – 2026-12-26, `633ef72` (30 por dia e US$ 2 por mês; publicado em 2026-12-26)
 - [x] C-62 Tela de administração – 2026-12-26, `fcd204e` (opção 1; publicado em 2026-12-26)
-- [x] C-62a Saldo estimado da API – 2026-12-26, `b7713c2` (falta publicar e o Sergio informar o saldo real)
+- [x] C-62a Saldo estimado da API – 2026-12-26, `b7713c2` (publicado em 2026-12-26; falta o Sergio informar o saldo real)
