@@ -59,6 +59,12 @@ class Convite extends Model
         };
     }
 
+    /** Os que ainda valem. */
+    public function scopePendentes(Builder $consulta): void
+    {
+        $consulta->abertos()->where('expira_em', '>', now());
+    }
+
     /** Pendentes e vencidos: os que ainda podem ser reenviados ou cancelados. */
     public function scopeAbertos(Builder $consulta): void
     {

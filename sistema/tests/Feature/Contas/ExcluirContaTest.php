@@ -4,6 +4,7 @@ namespace Tests\Feature\Contas;
 
 use App\Acoes\CriarConta;
 use App\Models\Convite;
+use App\Models\Indicacao;
 use App\Models\Livro;
 use App\Models\PedidoDeImportacao;
 use App\Models\Receita;
@@ -226,6 +227,17 @@ class ExcluirContaTest extends TestCase
 
         $this->assertSame([$outro->id], Convite::pluck('id')->all());
         $this->assertSame(0, DB::table('password_reset_tokens')->count());
+    }
+
+    public function test_as_indicacoes_dela_e_as_que_tem_o_email_dela_somem(): void
+    {
+        Indicacao::factory()->for($this->ana, 'indicadoPor')->create();
+        Indicacao::factory()->create(['email' => 'ana@example.com', 'situacao' => Indicacao::CONVIDADA]);
+        $outra = Indicacao::factory()->for($this->bia, 'indicadoPor')->create();
+
+        $this->excluir()->assertSessionHasNoErrors();
+
+        $this->assertSame([$outra->id], Indicacao::pluck('id')->all());
     }
 
     public function test_o_unico_administrador_nao_se_exclui(): void

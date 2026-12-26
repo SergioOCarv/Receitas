@@ -6,6 +6,7 @@ use App\Consultas\ConsumoDeIa;
 use App\Http\Controllers\Controller;
 use App\Models\Configuracao;
 use App\Models\Convite;
+use App\Models\Indicacao;
 use App\Models\SaldoDeIa;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class PainelController extends Controller
             ] : null,
             'pessoas' => User::count(),
             'convites' => Convite::abertos()->count(),
+            'indicacoes' => Indicacao::pendentes()->count(),
             'status' => $request->session()->get('status'),
         ]);
     }

@@ -1,12 +1,13 @@
 <?php
 
-// Pessoas, consumo e um convite inventados para o capturar-administracao.mjs (só no banco de TESTES).
+// Pessoas, consumo, um convite e uma indicação inventados para o capturar-administracao.mjs e o capturar-indicar.mjs (só no banco de TESTES).
 // Uso: scripts/dc.sh php ../scripts/administracao-de-teste.php criar|apagar
 // O "criar" faz do usuário de teste um administrador (antes: usuario-teste.php criar).
 require __DIR__.'/../sistema/vendor/autoload.php';
 (require __DIR__.'/../sistema/bootstrap/app.php')->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 use App\Models\Convite;
+use App\Models\Indicacao;
 use App\Models\UsoDeIa;
 use App\Models\User;
 use Illuminate\Support\Str;
@@ -20,6 +21,10 @@ $email = fn (string $nome) => Str::slug($nome).'@admin.bombocado.local';
 // Refaz do zero: os exemplos anteriores saem antes.
 UsoDeIa::where('modelo', 'exemplo')->delete();
 App\Models\SaldoDeIa::query()->delete(); // no banco de testes, só este script e a captura informam saldo
+foreach (Indicacao::where('email', 'like', '%@admin.bombocado.local')->pluck('id') as $id) {
+    Illuminate\Support\Facades\Storage::disk('local')->delete("avisos/indicacao-{$id}.txt");
+    Indicacao::whereKey($id)->delete();
+}
 Convite::where('email', 'like', '%@admin.bombocado.local')->delete();
 User::where('email', 'like', '%@admin.bombocado.local')->get()->each(fn (User $pessoa) => app(App\Acoes\ExcluirConta::class)->executar($pessoa));
 
@@ -33,5 +38,9 @@ if (($argv[1] ?? '') === 'criar') {
         }
     }
     Convite::factory()->create(['nome' => 'Davi (exemplo)', 'email' => 'davi@admin.bombocado.local', 'convidado_por_id' => $chefe->id]);
+}
+if (($argv[1] ?? '') === 'criar') {
+    Indicacao::factory()->for(User::where('email', $email('Bruno (exemplo)'))->sole(), 'indicadoPor')
+        ->create(['nome' => 'Fábio (exemplo)', 'email' => 'fabio.oliveira.de.sobrenome.comprido@admin.bombocado.local']);
 }
 echo "Pronto.\n";

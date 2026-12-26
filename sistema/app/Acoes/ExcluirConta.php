@@ -3,6 +3,7 @@
 namespace App\Acoes;
 
 use App\Models\Convite;
+use App\Models\Indicacao;
 use App\Models\Livro;
 use App\Models\PaginaDoPedido;
 use App\Models\PedidoDeImportacao;
@@ -46,6 +47,7 @@ class ExcluirConta
             PedidoDeImportacao::whereKey($pedidos)->delete();
 
             $this->tirarDosConvites($usuario);
+            Indicacao::where('indicado_por_id', $usuario->id)->orWhere('email', $usuario->email)->delete();
             DB::table('password_reset_tokens')->where('email', $usuario->email)->delete();
             $this->encerrar->executar($usuario);
 

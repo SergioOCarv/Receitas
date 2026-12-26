@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ContaController;
+use App\Http\Controllers\IndicacaoController;
 use App\Http\Controllers\LixeiraController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,8 @@ Route::middleware('auth')->group(function () {
     Route::get('conta', [ContaController::class, 'opcoes'])->name('conta');
     Route::patch('conta/nome', [ContaController::class, 'atualizarNome'])->name('conta.nome');
     Route::patch('conta/livro-padrao', [ContaController::class, 'atualizarLivroPadrao'])->name('conta.livro-padrao');
+    Route::get('conta/indicar', [IndicacaoController::class, 'create'])->name('conta.indicar');
+    Route::post('conta/indicar', [IndicacaoController::class, 'store'])->name('conta.indicar.enviar');
     Route::get('conta/apagadas', [LixeiraController::class, 'index'])->name('conta.apagadas');
     Route::get('conta/senha', [ContaController::class, 'senha'])->name('conta.senha');
     Route::put('conta/senha', [ContaController::class, 'atualizarSenha'])->name('conta.senha.atualizar');

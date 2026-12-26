@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Acoes\EnviarConvite;
 use App\Http\Controllers\Controller;
 use App\Models\Convite;
+use App\Models\Indicacao;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -13,20 +14,25 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ConviteController extends Controller
 {
+    use EnviaConvites;
+
     private const FUSO = 'America/Sao_Paulo';
 
     private const TEM_CONTA = 'Já existe uma conta com este e-mail.';
 
-    private const FALHA_NO_ENVIO = 'Não consegui enviar o e-mail. Tente de novo daqui a pouco.';
-
-    /** Convites pendentes e vencidos (P46). */
+    /** Indicações pendentes (63a) e convites pendentes e vencidos (P46). */
     public function index(Request $request): Response
     {
         return Inertia::render('admin/Convites', [
+            'indicacoes' => Indicacao::pendentes()->with('indicadoPor:id,name')->oldest('id')->get()->map(fn (Indicacao $i) => [
+                'id' => $i->id,
+                'nome' => $i->nome,
+                'email' => $i->email,
+                'por' => $i->indicadoPor->name,
+            ]),
             'convites' => Convite::abertos()->latest()->latest('id')->get()->map(fn (Convite $c) => [
                 'id' => $c->id,
                 'nome' => $c->nome,
@@ -49,7 +55,7 @@ class ConviteController extends Controller
                 function (string $campo, string $email, Closure $recusar) {
                     if (User::where('email', $email)->exists()) {
                         $recusar(self::TEM_CONTA);
-                    } elseif (Convite::abertos()->where('email', $email)->where('expira_em', '>', now())->exists()) {
+                    } elseif (Convite::pendentes()->where('email', $email)->exists()) {
                         $recusar('Já existe um convite pendente para este e-mail. Use "Reenviar" na lista.');
                     }
                 },
@@ -87,17 +93,5 @@ class ConviteController extends Controller
     private function exigirAberto(Convite $convite): void
     {
         abort_if(in_array($convite->situacao(), ['aceito', 'cancelado'], true), 404);
-    }
-
-    /** Falha do servidor de e-mail vira aviso na tela, e o erro vai para o log. */
-    private function comEnvio(Closure $acao): void
-    {
-        try {
-            $acao();
-        } catch (TransportExceptionInterface $erro) {
-            report($erro);
-
-            throw ValidationException::withMessages(['envio' => self::FALHA_NO_ENVIO]);
-        }
     }
 }

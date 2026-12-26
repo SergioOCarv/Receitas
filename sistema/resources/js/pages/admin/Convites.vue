@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Convites do administrador (passo 21): convidar por nome e e-mail, reenviar e cancelar.
+// No alto, as indicações pendentes (passo 63a), lista A de docs/prototipos/indicar.png.
 import InputError from '@/components/InputError.vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { ChevronLeft, LoaderCircle } from 'lucide-vue-next';
@@ -13,7 +14,15 @@ interface Convite {
     validade: string;
 }
 
+interface Indicacao {
+    id: number;
+    nome: string;
+    email: string;
+    por: string;
+}
+
 defineProps<{
+    indicacoes: Indicacao[];
     convites: Convite[];
     status?: string;
 }>();
@@ -22,8 +31,8 @@ const form = useForm({ nome: '', email: '' });
 
 const erroDeEnvio = computed(() => (usePage().props.errors as Record<string, string>).envio);
 
-// Convite com ação em andamento: trava os botões para não mandar o e-mail duas vezes.
-const ocupado = ref<number | null>(null);
+// Convite ou indicação com ação em andamento: trava os botões para não mandar o e-mail duas vezes.
+const ocupado = ref<string | null>(null);
 
 const convidar = () => {
     form.post(route('admin.convites.store'), {
@@ -32,19 +41,23 @@ const convidar = () => {
     });
 };
 
-const opcoes = (id: number) => ({
+const opcoes = (id: string) => ({
     preserveScroll: true,
     onStart: () => (ocupado.value = id),
     onFinish: () => (ocupado.value = null),
 });
 
 const reenviar = (convite: Convite) => {
-    router.post(route('admin.convites.reenviar', convite.id), {}, opcoes(convite.id));
+    router.post(route('admin.convites.reenviar', convite.id), {}, opcoes(`convite-${convite.id}`));
+};
+
+const responder = (indicacao: Indicacao, acao: 'convidar' | 'recusar') => {
+    router.post(route(`admin.indicacoes.${acao}`, indicacao.id), {}, opcoes(`indicacao-${indicacao.id}`));
 };
 
 const cancelar = (convite: Convite) => {
     if (window.confirm(`Cancelar o convite de ${convite.nome}? O link enviado deixa de valer.`)) {
-        router.delete(route('admin.convites.destroy', convite.id), opcoes(convite.id));
+        router.delete(route('admin.convites.destroy', convite.id), opcoes(`convite-${convite.id}`));
     }
 };
 
@@ -68,6 +81,38 @@ const campo =
             <p v-if="erroDeEnvio" role="alert" class="mb-4 rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium text-red-600 dark:text-red-400">
                 {{ erroDeEnvio }}
             </p>
+
+            <section v-if="indicacoes.length" class="mb-9">
+                <h2 class="mb-1 font-titulo text-base">Indicações</h2>
+                <ul>
+                    <li v-for="indicacao in indicacoes" :key="indicacao.id" class="border-b border-bb-divisoria py-3.5">
+                        <b class="block break-words text-base leading-tight">{{ indicacao.nome }}</b>
+                        <span class="block break-all text-sm text-bb-texto-suave">{{ indicacao.email }}</span>
+                        <span class="block break-words text-sm text-bb-texto-suave">Indicação de {{ indicacao.por }}</span>
+                        <div class="mt-2.5 flex gap-2">
+                            <button
+                                type="button"
+                                :disabled="ocupado !== null"
+                                :aria-label="`Convidar ${indicacao.nome}`"
+                                @click="responder(indicacao, 'convidar')"
+                                class="flex h-10 items-center gap-2 rounded-xl bg-bb-botao px-4 text-sm font-bold text-bb-botao-texto disabled:opacity-60"
+                            >
+                                <LoaderCircle v-if="ocupado === `indicacao-${indicacao.id}`" class="h-4 w-4 animate-spin" />
+                                Convidar
+                            </button>
+                            <button
+                                type="button"
+                                :disabled="ocupado !== null"
+                                :aria-label="`Recusar ${indicacao.nome}`"
+                                @click="responder(indicacao, 'recusar')"
+                                class="h-10 rounded-xl bg-bb-campo px-4 text-sm font-bold disabled:opacity-60"
+                            >
+                                Recusar
+                            </button>
+                        </div>
+                    </li>
+                </ul>
+            </section>
 
             <section>
                 <h2 class="mb-3 font-titulo text-base">Convidar pessoa</h2>
@@ -129,7 +174,7 @@ const campo =
                                 @click="reenviar(convite)"
                                 class="flex h-10 items-center gap-2 rounded-xl bg-bb-botao px-4 text-sm font-bold text-bb-botao-texto disabled:opacity-60"
                             >
-                                <LoaderCircle v-if="ocupado === convite.id" class="h-4 w-4 animate-spin" />
+                                <LoaderCircle v-if="ocupado === `convite-${convite.id}`" class="h-4 w-4 animate-spin" />
                                 Reenviar
                             </button>
                             <button

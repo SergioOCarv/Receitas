@@ -3,6 +3,7 @@
 namespace App\Acoes;
 
 use App\Models\Convite;
+use App\Models\Indicacao;
 use App\Models\User;
 use App\Notifications\ConviteNotification;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,9 @@ class EnviarConvite
             'token_hash' => Convite::hashDo($token),
             'expira_em' => now()->addDays(Convite::DIAS_DE_VALIDADE),
         ])->save();
+
+        // Quem recebe um convite, por qualquer caminho, sai das indicações pendentes.
+        Indicacao::pendentes()->where('email', $convite->email)->update(['situacao' => Indicacao::CONVIDADA]);
 
         Notification::route('mail', $convite->email)
             ->notifyNow(new ConviteNotification($token, $convite->nome, $admin->name));

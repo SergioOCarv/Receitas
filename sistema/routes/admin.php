@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ConviteController;
+use App\Http\Controllers\Admin\IndicacaoController;
 use App\Http\Controllers\Admin\LimiteController;
 use App\Http\Controllers\Admin\PainelController;
 use App\Http\Controllers\Admin\PessoaController;
@@ -21,4 +22,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('convites', [ConviteController::class, 'store'])->name('convites.store');
     Route::post('convites/{convite}/reenviar', [ConviteController::class, 'reenviar'])->name('convites.reenviar');
     Route::delete('convites/{convite}', [ConviteController::class, 'destroy'])->name('convites.destroy');
+
+    Route::post('indicacoes/{indicacao}/convidar', [IndicacaoController::class, 'convidar'])->whereNumber('indicacao')->name('indicacoes.convidar');
+    Route::post('indicacoes/{indicacao}/recusar', [IndicacaoController::class, 'recusar'])->whereNumber('indicacao')->name('indicacoes.recusar');
 });

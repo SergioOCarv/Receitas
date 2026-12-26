@@ -6,7 +6,7 @@ import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
 import type { LivroDaLista } from '@/types/receitas';
 import type { SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { BookMarked, BookOpen, Camera, ChevronLeft,ChevronRight, KeyRound, LoaderCircle, LogOut, ShieldCheck, Trash2, UserX } from 'lucide-vue-next';
+import { BookMarked, BookOpen, Camera, ChevronLeft,ChevronRight, KeyRound, LoaderCircle, LogOut, ShieldCheck, Trash2, UserPlus, UserX } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const props = defineProps<{
@@ -158,6 +158,11 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
                     <span class="min-w-0 flex-1 truncate text-right text-[15px] font-medium text-bb-texto-suave">{{ nomeDoPadrao }}</span>
                     <ChevronRight class="h-5 w-5 flex-none text-bb-texto-suave" />
                 </button>
+                <Link :href="route('conta.indicar')" :class="item">
+                    <UserPlus class="h-5 w-5" />
+                    <span class="flex-1">Indicar alguém</span>
+                    <ChevronRight class="h-5 w-5 text-bb-texto-suave" />
+                </Link>
                 <Link :href="route('conta.senha')" :class="item">
                     <KeyRound class="h-5 w-5" />
                     <span class="flex-1">Mudar a senha</span>

@@ -17,6 +17,7 @@ const props = defineProps<{
     saldo: { estimado: number; informado: number; em: string } | null;
     pessoas: number;
     convites: number;
+    indicacoes: number;
     status?: string;
 }>();
 
@@ -89,8 +90,11 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
                 </Link>
                 <Link :href="route('admin.convites.index')" :class="item">
                     <Mail class="h-5 w-5 flex-none" />
-                    <span class="flex-1">Convites</span>
-                    <span v-if="convites" class="text-[15px] font-medium text-bb-texto-suave">{{ convites }} aguardando</span>
+                    <span class="flex-1">Convites e indicações</span>
+                    <span v-if="indicacoes" class="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-bb-laranja px-1.5 text-[13px] font-bold text-white">
+                        {{ indicacoes }}<span class="sr-only">{{ indicacoes === 1 ? ' indicação pendente' : ' indicações pendentes' }}</span>
+                    </span>
+                    <span v-else-if="convites" class="text-[15px] font-medium text-bb-texto-suave">{{ convites }} aguardando</span>
                     <ChevronRight class="h-5 w-5 flex-none text-bb-texto-suave" />
                 </Link>
                 <Link :href="route('admin.limites')" :class="item">
