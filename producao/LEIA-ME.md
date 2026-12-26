@@ -14,8 +14,9 @@ Modelo: `C:\Projetos AI\Empresas\IPSim\ERP-IPSim\producao\`.
 | `fila` | `queue:work`: trabalhos em segundo plano (leitura de links e IA, a partir da Fase 7) |
 | `agendador` | `schedule:work`: limites de uso e backup (Fases 8 e 11) |
 | `banco` | MariaDB 11.4, dados no volume `dados-banco` (dentro do WSL) |
+| `leitor` | Chromium sem tela que abre posts do Instagram (o `yt-dlp` do YouTube entra no passo 53). Rede só com a `fila`, sem porta, sem banco e sem segredos |
 
-O leitor de links (Chromium sem tela + `yt-dlp`) vira mais um contêiner na Fase 7.
+A primeira publicação com o `leitor` demora mais: a imagem tem cerca de 1,3 GB.
 
 ## Pastas fora do Git (`C:\Receitas-producao\`)
 

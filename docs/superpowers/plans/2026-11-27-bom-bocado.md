@@ -1028,9 +1028,9 @@ Decisões minhas neste passo:
 - Modificar: `producao/leitor/`: abre o post no Chromium sem tela e devolve `og:description`, `og:url` e `og:image`. O navegador só carrega endereços do Instagram e dos servidores de imagem dele. Sem login e sem disfarce.
 - Criar: `app/Leitura/LeitorDoInstagram.php`: tira o "N likes, N comments" do começo e refaz a conferência de link repetido com o endereço final (os links `/share/` só se resolvem aqui).
 
-- [ ] Testes: legenda limpa; post privado, apagado ou com pedido de login vira motivo claro; o `/share/` que leva a um post já guardado dá `repetido`.
-- [ ] Conferência com os 3 posts do passo 1.
-- [ ] Commit: `Leitor do Instagram (passo 54)`.
+- [x] Testes: legenda limpa; post privado, apagado ou com pedido de login vira motivo claro; o `/share/` que leva a um post já guardado dá `repetido`.
+- [x] Conferência com os 3 posts do passo 1.
+- [x] Commit: `Leitor do Instagram (passo 54)`.
 
 ### Passo 55: chamada ao Claude Haiku (texto)
 
