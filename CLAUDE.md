@@ -155,8 +155,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-55a Leitura de foto de página impressa (código pronto; faltam as fotos do Sergio)
-- Situação: publicado até o C-57 em 2026-12-26 (`20edcca`). O código do C-55a (`0e1d8a4`) está testado, sem enviar nem publicar. Ao publicar, o pedido da foto de 24/12 será lido sozinho.
-- Próximo passo: com o OK do Sergio, enviar e publicar; conferir as 3 fotos dele com o `conferir-ia.php`; depois, C-56a (opções de layout antes do código).
+- Item: C-56a "Fotografar receita" no "+" (esperando a escolha do layout)
+- Situação: publicado até o C-55a em 2026-12-26 (`bc96af2`); a foto de 24/12 virou "Pavê moça" na produção. Opções do C-56a em `docs/prototipos/fotografar-receita.png`.
+- Próximo passo: o Sergio escolhe a opção (recomendada: 1, com a miniatura abrindo em tela cheia); depois, o código do C-56a. Quando chegarem as 3 fotos do C-55a, conferir com o `conferir-ia.php`.
 - Bloqueio: faltam as 3 fotos em `pesquisa/privado/fotos` (cursiva, tremida ou escura, e direto da câmera). No C-50a falta ele enviar um site comum.
 - Prazos: chave da API vence em 01/07/2027.

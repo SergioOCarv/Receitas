@@ -8,7 +8,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fase 7 – Adicionar pelo Compartilhar
 - [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular (foto, Instagram e YouTube chegaram em 24/12, depois da correção `1acab1a`; falta enviar um site comum)
-- [ ] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, 2026-12-26, não publicado; falta conferir com 3 fotos novas do Sergio: letra cursiva, tremida ou escura, e direto da câmera)
+- [ ] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, publicado em 2026-12-26; a foto enviada em 24/12 virou receita na produção; falta conferir com 3 fotos novas do Sergio: letra cursiva, tremida ou escura, e direto da câmera)
 - [ ] C-56a "Fotografar receita" no "+"
 - [ ] C-56b Conferir a receita lida de uma foto
 - [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
