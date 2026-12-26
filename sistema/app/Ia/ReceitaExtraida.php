@@ -58,7 +58,7 @@ final readonly class ReceitaExtraida
         $passos = self::linhas($resposta['passos'], 60, 2000);
 
         if (! $resposta['eh_receita'] || ($ingredientes === [] && $passos === [])) {
-            throw new FalhaDeLeitura('O app não achou uma receita nesse link.');
+            throw new SemReceita('O app não achou uma receita nesse link.');
         }
 
         return new self(

@@ -6,8 +6,12 @@ use App\Acoes\CriarReceitaDoPedido;
 use App\Acoes\SalvarFotoReceita;
 use App\Consultas\LinkNoLivro;
 use App\Ia\ExtratorDeReceita;
+use App\Ia\ReceitaExtraida;
+use App\Ia\SemReceita;
 use App\Leitura\BuscadorSeguro;
 use App\Leitura\FalhaDeLeitura;
+use App\Leitura\Leitor;
+use App\Leitura\LeitorComFala;
 use App\Leitura\Leitores;
 use App\Leitura\TextoLido;
 use App\Models\PedidoDeImportacao;
@@ -78,9 +82,36 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
             }
             $pedido->forceFill(['link' => $lido->endereco, 'link_chave' => LinkCompartilhado::chave($lido->endereco)])->save();
 
-            $criar->pronta($pedido, $extrator->doTexto($lido->texto), $this->capa($lido));
+            $criar->pronta($pedido, $this->extrair($pedido, $leitor, $extrator, $lido), $this->capa($lido));
         } catch (FalhaDeLeitura $falha) {
             $criar->rascunho($pedido, $falha->getMessage(), $this->capa($lido));
+        }
+    }
+
+    /** No vídeo, a receita costuma estar na descrição; a fala só é pedida quando falta receita ou preparo. */
+    private function extrair(PedidoDeImportacao $pedido, Leitor $leitor, ExtratorDeReceita $extrator, TextoLido $lido): ReceitaExtraida
+    {
+        $receita = null;
+        try {
+            $receita = $extrator->doTexto($lido->texto);
+        } catch (SemReceita $falha) {
+            if (! $leitor instanceof LeitorComFala) {
+                throw $falha;
+            }
+        }
+
+        if (! $leitor instanceof LeitorComFala || $receita?->passos) {
+            return $receita;
+        }
+
+        try {
+            $comFala = $leitor->comFala($lido);
+            $pedido->forceFill(['texto_lido' => $comFala->texto])->save();
+
+            return $extrator->doTexto($comFala->texto);
+        } catch (FalhaDeLeitura $falha) {
+            // Os ingredientes da descrição valem mais que um rascunho vazio.
+            return $receita ?? throw $falha;
         }
     }
 

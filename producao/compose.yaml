@@ -41,9 +41,9 @@ services:
     networks: [default, leitura]
     command: ["php", "artisan", "queue:work", "--queue=default,importacao", "--tries=1", "--timeout=180"]
 
-  # Abre posts do Instagram num Chromium sem tela. Le paginas de fora: por isso fica numa rede so com a
-  # fila, sem ver o banco, os segredos nem as fotos, e sem porta publicada.
-  # As mesmas travas estao em scripts/conferir-leitor.sh: mudou aqui, mude la.
+  # Abre posts do Instagram num Chromium sem tela e le a fala dos videos do YouTube (yt-dlp). Le paginas de
+  # fora: por isso fica numa rede sem internet, so com a fila e o porteiro, sem ver o banco, os segredos nem
+  # as fotos, e sem porta publicada.
   leitor:
     build: ./leitor
     image: receitas-leitor:latest
@@ -60,7 +60,24 @@ services:
     pids_limit: 300
     environment:
       TZ: America/Sao_Paulo
+      HTTPS_PROXY: http://porteiro:3128
+      NODE_USE_ENV_PROXY: "1"
     networks: [leitura]
+
+  # A unica saida do leitor para a internet: so os sites da lista em leitor/porteiro.mjs.
+  porteiro:
+    image: receitas-leitor:latest
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 50
+    depends_on: [leitor]
+    command: ["node", "porteiro.mjs"]
+    networks: [leitura, saida]
 
   agendador:
     <<: *app
@@ -88,7 +105,12 @@ services:
       retries: 10
 
 networks:
+  # Sem internet e sem endereco do proprio notebook.
   leitura:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  saida:
 
 volumes:
   dados-banco:

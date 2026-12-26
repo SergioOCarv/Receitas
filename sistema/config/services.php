@@ -35,7 +35,7 @@ return [
         ],
     ],
 
-    // Contêiner que abre o Instagram num navegador sem tela (producao/leitor).
+    // Contêiner que lê os posts do Instagram e a fala dos vídeos do YouTube (producao/leitor).
     'leitor' => [
         'url' => env('LEITOR_URL', 'http://leitor:8080'),
     ],

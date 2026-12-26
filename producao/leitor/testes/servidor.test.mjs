@@ -15,7 +15,7 @@ const lerInstagram = async (endereco) => {
 };
 
 before(async () => {
-    servidor = criarServidor({ lerInstagram, avisar: () => {} });
+    servidor = criarServidor({ lerInstagram, lerYoutube: async (endereco) => ({ fala: endereco }), avisar: () => {} });
     await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
     base = `http://127.0.0.1:${servidor.address().port}`;
 });
@@ -28,6 +28,14 @@ const pedir = async (corpo, caminho = '/instagram') => {
 
 test('lê o endereço pedido', async () => {
     assert.deepEqual(await pedir({ endereco: 'https://www.instagram.com/p/a/' }), [200, { legenda: 'https://www.instagram.com/p/a/' }]);
+});
+
+test('cada caminho só aceita o próprio site', async () => {
+    const video = 'https://www.youtube.com/watch?v=T1wIU_EYhS4';
+    assert.deepEqual(await pedir({ endereco: video }, '/youtube'), [200, { fala: video }]);
+    assert.equal((await pedir({ endereco: video }))[0], 422);
+    assert.equal((await pedir({ endereco: 'https://www.instagram.com/p/a/' }, '/youtube'))[0], 422);
+    assert.equal((await pedir({}, '/toString'))[0], 404);
 });
 
 test('recusa endereço de outro site', async () => {

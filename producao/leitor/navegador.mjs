@@ -4,12 +4,13 @@ import { interpretar } from './instagram.mjs';
 
 const LIMITE = 30_000;
 
-// O navegador só acha estes nomes na rede. Vale também para redirecionamentos e para o que a página carrega.
-const REDE = 'MAP * ~NOTFOUND, EXCLUDE instagram.com, EXCLUDE *.instagram.com, EXCLUDE *.cdninstagram.com, EXCLUDE *.fbcdn.net';
+// Tudo passa pelo porteiro, que só abre os sites da lista dele. O navegador não acha nenhum outro nome.
+const PORTEIRO = 'http://porteiro:3128';
+const REDE = 'MAP * ~NOTFOUND, EXCLUDE porteiro';
 
 export async function abrirNavegador() {
     // A trava do próprio Chromium precisa do seccomp.json no contêiner; sem ele, o navegador nem abre.
-    return chromium.launch({ chromiumSandbox: true, args: [`--host-resolver-rules=${REDE}`], timeout: LIMITE });
+    return chromium.launch({ chromiumSandbox: true, proxy: { server: PORTEIRO }, args: [`--host-resolver-rules=${REDE}`], timeout: LIMITE });
 }
 
 export async function lerInstagram(endereco) {

@@ -31,4 +31,6 @@ foreach (App\Models\PedidoDeImportacao::all() as $p) {
 foreach (App\Models\Receita::with('ingredientes', 'passos', 'tipos')->get() as $r) {
     echo "receita: {$r->titulo} | {$r->situacao} | {$r->link_origem} | foto: ".($r->foto ? 'sim' : 'não')
         ." | {$r->ingredientes->count()} ingredientes, {$r->passos->count()} passos | ".$r->tipos->pluck('nome')->implode(', ').PHP_EOL;
+    echo '   ', $r->ingredientes->pluck('texto')->implode(' ; '), PHP_EOL;
+    echo '   ', $r->passos->pluck('texto')->implode(' / '), PHP_EOL;
 }

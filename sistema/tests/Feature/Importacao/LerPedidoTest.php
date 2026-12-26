@@ -10,7 +10,9 @@ use App\Ia\ReceitaExtraida;
 use App\Jobs\LerPedido;
 use App\Leitura\BuscadorSeguro;
 use App\Leitura\FalhaDeLeitura;
+use App\Leitura\LeitorDoYoutube;
 use App\Leitura\RespostaHttp;
+use App\Leitura\TextoLido;
 use App\Models\Livro;
 use App\Models\PedidoDeImportacao;
 use App\Models\Receita;
@@ -103,6 +105,80 @@ class LerPedidoTest extends TestCase
     private function pedir(string $link = self::CURTO, ?Livro $livro = null): PedidoDeImportacao
     {
         return app(RegistrarPedido::class)->executar($this->ana, $livro ?? $this->ana->livroPessoal, (string) Str::uuid(), $link, []);
+    }
+
+    private function pedirFoto(): PedidoDeImportacao
+    {
+        return app(RegistrarPedido::class)->executar($this->ana, $this->ana->livroPessoal, (string) Str::uuid(), null, [UploadedFile::fake()->image('pagina.jpg')]);
+    }
+
+    /**
+     * Um vídeo com a descrição e a fala dadas (nula = sem legenda). A IA de mentira acha os ingredientes
+     * onde houver "ovos" e o preparo onde houver "asse".
+     */
+    private function lerVideo(string $descricao, ?string $fala): PedidoDeImportacao
+    {
+        $this->instagram($fala === null ? ['erro' => 'sem_legenda'] : ['fala' => $fala]);
+        $this->app->instance(LeitorDoYoutube::class, new class($descricao) extends LeitorDoYoutube
+        {
+            public function __construct(private string $descricao) {}
+
+            public function ler(string $link): TextoLido
+            {
+                return new TextoLido($this->descricao, $link, null);
+            }
+        });
+        $this->app->instance(ExtratorDeReceita::class, new class(fn () => $this->chamadasDaIa++) implements ExtratorDeReceita
+        {
+            public function __construct(private \Closure $contar) {}
+
+            public function doTexto(string $texto): ReceitaExtraida
+            {
+                ($this->contar)();
+
+                return ReceitaExtraida::daResposta([
+                    'eh_receita' => str_contains($texto, 'ovos'), 'titulo' => 'Bolo', 'descricao' => '', 'porcoes' => '', 'tempo' => '',
+                    'ingredientes' => str_contains($texto, 'ovos') ? ['3 ovos'] : [], 'passos' => str_contains($texto, 'asse') ? ['Asse.'] : [],
+                    'tipos' => ['doce'], 'idioma_original' => 'pt',
+                ]);
+            }
+        });
+
+        return $this->ler($this->pedir('https://youtu.be/abcdefghijk'));
+    }
+
+    public function test_video_com_a_receita_na_descricao_nao_pede_a_fala(): void
+    {
+        $this->assertSame('pronto', $this->lerVideo('3 ovos, asse', 'nada')->situacao);
+        Http::assertNothingSent();
+        $this->assertSame(1, $this->chamadasDaIa);
+    }
+
+    public function test_video_sem_preparo_ou_sem_receita_na_descricao_usa_a_fala(): void
+    {
+        $pedido = $this->lerVideo('3 ovos', 'agora asse');
+
+        $this->assertSame('pronto', $pedido->situacao);
+        $this->assertSame("3 ovos\nTranscrição da fala:\nagora asse", $pedido->texto_lido);
+        $this->assertSame(['Asse.'], Receita::sole()->passos->pluck('texto')->all());
+        $this->assertSame(2, $this->chamadasDaIa);
+
+        Receita::sole()->forceDelete();
+        $this->assertSame('pronto', $this->lerVideo('Olá, pessoal!', '3 ovos, asse')->situacao);
+    }
+
+    public function test_video_sem_fala_fica_com_os_ingredientes_da_descricao(): void
+    {
+        $this->assertSame('pronto', $this->lerVideo('3 ovos', null)->situacao);
+        $this->assertSame(['3 ovos'], Receita::sole()->ingredientes->pluck('texto')->all());
+    }
+
+    public function test_video_sem_receita_nenhuma_vira_rascunho(): void
+    {
+        $this->assertSame('A descrição do vídeo não tem a receita, e ele não tem legenda para o app ler.', $this->lerVideo('Olá!', null)->motivo);
+
+        Receita::sole()->forceDelete();
+        $this->assertSame('O app não achou uma receita nesse link.', $this->lerVideo('Olá!', 'conversa')->motivo);
     }
 
     /** Direto, porque o Queue::fake segura também o dispatch_sync. */
@@ -293,17 +369,18 @@ class LerPedidoTest extends TestCase
     {
         $pedido = $this->pedir();
         $site = $this->pedir('https://site.com.br/bolo');
-        $this->pedir('https://www.youtube.com/watch?v=abcdefghijk');
-        app(RegistrarPedido::class)->executar($this->ana, $this->ana->livroPessoal, (string) Str::uuid(), null, [UploadedFile::fake()->image('pagina.jpg')]);
+        $video = $this->pedir('https://youtu.be/abcdefghijk');
+        $this->pedirFoto();
 
         Queue::assertPushedOn('importacao', LerPedido::class, fn (LerPedido $trabalho) => $trabalho->pedido === $pedido->id);
         Queue::assertPushedOn('importacao', LerPedido::class, fn (LerPedido $trabalho) => $trabalho->pedido === $site->id);
-        Queue::assertPushed(LerPedido::class, 2);
+        Queue::assertPushedOn('importacao', LerPedido::class, fn (LerPedido $trabalho) => $trabalho->pedido === $video->id);
+        Queue::assertPushed(LerPedido::class, 3);
     }
 
-    public function test_link_sem_leitor_continua_guardado(): void
+    public function test_foto_ainda_sem_leitor_continua_guardada(): void
     {
-        $this->assertSame('recebido', $this->ler($this->pedir('https://youtu.be/abcdefghijk'))->situacao);
+        $this->assertSame('recebido', $this->ler($this->pedirFoto())->situacao);
         $this->assertSame(0, Receita::count());
     }
 
@@ -313,7 +390,7 @@ class LerPedidoTest extends TestCase
         $lendo = $this->pedir('https://www.instagram.com/share/lendo');
         $preso = $this->pedir('https://www.instagram.com/share/preso');
         $perdido = $this->pedir('https://www.instagram.com/share/perdido');
-        $this->pedir('https://youtu.be/abcdefghijk');
+        $this->pedirFoto();
         $agora = PedidoDeImportacao::whereKey($lendo->id);
         $agora->update(['situacao' => 'lendo', 'tentativas' => 1]);
         PedidoDeImportacao::whereKey($preso->id)->toBase()->update(['situacao' => 'lendo', 'tentativas' => 1, 'updated_at' => now()->subMinutes(11)]);

@@ -2,10 +2,15 @@
 // Não tem porta publicada, nem acesso ao banco, aos segredos ou às fotos.
 import { createServer } from 'node:http';
 import { enderecoDoInstagram } from './instagram.mjs';
+import { enderecoDoYoutube } from './youtube.mjs';
 
 const CORPO_MAXIMO = 10_000;
 
-export function criarServidor({ lerInstagram, avisar = console.error }) {
+export function criarServidor({ lerInstagram, lerYoutube, avisar = console.error }) {
+    const caminhos = {
+        '/instagram': [enderecoDoInstagram, lerInstagram],
+        '/youtube': [enderecoDoYoutube, lerYoutube],
+    };
     let vez = Promise.resolve();
 
     // Uma leitura por vez: a memória do notebook não aguenta vários navegadores.
@@ -20,7 +25,8 @@ export function criarServidor({ lerInstagram, avisar = console.error }) {
             resposta.writeHead(status, { 'Content-Type': 'application/json', Connection: 'close' }).end(JSON.stringify(corpo));
         };
 
-        if (pedido.method !== 'POST' || pedido.url !== '/instagram') return responder(404, { erro: 'caminho' });
+        const [conferir, ler] = (pedido.method === 'POST' && Object.hasOwn(caminhos, pedido.url) && caminhos[pedido.url]) || [];
+        if (!ler) return responder(404, { erro: 'caminho' });
 
         try {
             let corpo = '';
@@ -29,11 +35,11 @@ export function criarServidor({ lerInstagram, avisar = console.error }) {
             }
             if (corpo.length > CORPO_MAXIMO) return responder(413, { erro: 'grande' });
 
-            const endereco = enderecoDoInstagram(lerJson(corpo)?.endereco);
+            const endereco = conferir(lerJson(corpo)?.endereco);
             if (!endereco) return responder(422, { erro: 'endereco' });
 
             // Quem pediu pode ter desistido enquanto esperava a vez.
-            responder(200, await naVez(() => (resposta.destroyed ? null : lerInstagram(endereco))));
+            responder(200, await naVez(() => (resposta.destroyed ? null : ler(endereco))));
         } catch (erro) {
             avisar('Falha na leitura:', erro.message.split('\n')[0]);
             responder(500, { erro: 'falha' });
@@ -51,6 +57,7 @@ function lerJson(texto) {
 
 if (import.meta.main) {
     const { lerInstagram } = await import('./navegador.mjs');
-    criarServidor({ lerInstagram }).listen(8080, () => console.log('Leitor no ar.'));
+    const { lerYoutube } = await import('./ytdlp.mjs');
+    criarServidor({ lerInstagram, lerYoutube }).listen(8080, () => console.log('Leitor no ar.'));
     process.on('SIGTERM', () => process.exit(0));
 }
