@@ -165,8 +165,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-63 Caixa de avisos pela `agentes@`
-- Situação: pronto em `3cfd237`, ainda não enviado nem publicado. A tarefa `\Claude\Bom Bocado - Avisos` está criada, **desligada**. No ar está o C-62a (`3481cdf`).
-- Próximo passo: com o OK do Sergio, enviar; pôr `IA_CHAVE_VENCE_EM=2027-07-01` no `.env` de produção; publicar; ligar a tarefa e conferir uma rodada (código 0). Depois o C-63a, começando pelas opções de layout.
+- Item: C-63a Indicar alguém
+- Situação: C-63 no ar (`b064e7b`), com a tarefa `\Claude\Bom Bocado - Avisos` ligada. Do C-63a só existem as opções de layout (`docs/prototipos/indicar.png`), sem código.
+- Próximo passo: o Sergio escolhe o formulário (1, 2 ou 3) e a lista (A ou B) e aprova o texto do aviso; depois, o código do C-63a pelo plano.
 - Bloqueio: do Sergio: informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.
