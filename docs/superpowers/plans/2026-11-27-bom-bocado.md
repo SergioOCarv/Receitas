@@ -1039,9 +1039,9 @@ Decisões minhas neste passo:
 - Criar: `app/Ia/ExtratorDeReceita.php` (interface), `app/Ia/ExtratorClaude.php`, `app/Ia/ReceitaExtraida.php`. Instruções e formato partem de `pesquisa/extrair-ia.mjs`, com as mudanças aprendidas: no máximo 4 tipos; "prato principal" é só refeição; micro-ondas não é "assado"; porções e tempo em texto de até 40 caracteres (P48), e o tempo só quando a página o anuncia.
 - Tratar como falha com motivo: resposta cortada (`max_tokens`), recusa (`refusal`), saída fora do formato, chave inválida, limite de uso e tempo esgotado. O registro de erros nunca leva a chave nem o texto inteiro.
 
-- [ ] Testes (com dublê): cada falha acima; tipo fora da lista é descartado; textos compridos são cortados sem quebrar acento; "não é receita" vira rascunho.
-- [ ] Conferência com os 9 links do passo 1 e um em inglês, comparando com o `relatorio-ia.md`.
-- [ ] Commit: `Extração da receita pelo Claude Haiku (passo 55)`.
+- [x] Testes (com dublê): cada falha acima; tipo fora da lista é descartado; textos compridos são cortados sem quebrar acento; "não é receita" vira rascunho.
+- [x] Conferência com os 9 links do passo 1 e um em inglês, comparando com o `relatorio-ia.md`.
+- [x] Commit: `Extração da receita pelo Claude Haiku (passo 55)`.
 
 ### Passo 55a: leitura de foto pela IA
 

@@ -101,6 +101,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Compartilhar (passo 50): o `sw.js` guarda o envio do Android no Cache do celular (até 1 hora), e `pages/importacao/Compartilhar.vue` o manda para `importacoes`; os nomes do Cache são os mesmos em `sw.js` e `lib/compartilhado.ts`. Vira um `PedidoDeImportacao` pela `App\Acoes\RegistrarPedido`. Link: achar, limpar e comparar só por `App\Support\LinkCompartilhado`. Fotos das páginas no disco `local` (privado).
 - Abrir link de fora: só pelo `App\Leitura\BuscadorSeguro` (recusa a rede de casa e conecta no IP conferido), nunca `Http::get` nem `file_get_contents`. A falha é `FalhaDeLeitura`, com o motivo pronto para o rascunho. Conferir com `scripts/conferir-buscador.php <link>`.
 - Instagram: `App\Leitura\LeitorDoInstagram` pede a legenda ao contêiner `leitor` (`producao/leitor/`: Node + Chromium sem tela, só acha endereços do Instagram, rede só com a `fila`). Testes: `npm test` em `producao/leitor`; posts reais: `scripts/conferir-leitor.sh <link>...` (sobe e remove um leitor próprio; não rodar junto com o `testes.sh`, porque o WSL não responde a tempo). Link repetido: `App\Consultas\LinkNoLivro`, com o endereço final do post.
+- IA: só pela interface `App\Ia\ExtratorDeReceita` (`ExtratorClaude`, SDK oficial PHP, `config/ia.php`). A resposta é conferida de novo em `ReceitaExtraida`, e `dados()` já sai no formato do `SalvarReceita`. Toda falha é `FalhaDeLeitura` com o motivo. Mexeu nas instruções: `scripts/conferir-ia.php <texto>...` (gasta da API; os textos de exemplo são `pesquisa/saida/*.entrada.txt`) e comparar quantidade por quantidade.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Excluir a conta: só pela `App\Acoes\ExcluirConta`. Depois de apagar o usuário, usar `logoutCurrentDevice()`: o `logout()` comum grava um token no usuário que já não existe. Tabela nova com dado pessoal precisa entrar nela.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
@@ -148,8 +149,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-55 Chamada ao Claude Haiku (texto)
-- Situação: C-51 e C-54 prontos e testados com posts reais, ainda sem publicar. Na produção há 3 pedidos em `recebido` (foto, Instagram, YouTube) à espera do C-56; é esperado que não apareçam na lista. No C-50a falta só um envio de site comum.
-- Próximo passo: C-55, depois C-56 (que publica o contêiner `leitor`); C-52 e C-53 em seguida (pedido do Sergio: Instagram primeiro).
-- Bloqueio: nenhum
+- Item: C-56 Tudo junto na fila
+- Situação: C-51, C-54 e C-55 prontos e testados com posts e textos reais, ainda sem publicar. Na produção há 3 pedidos em `recebido` (foto, Instagram, YouTube) à espera do C-56. No C-50a falta só um envio de site comum.
+- Próximo passo: C-56 (junto, o C-114: ingrediente comprido com "½" estoura o `nome_busca`); C-52 e C-53 em seguida (pedido do Sergio: Instagram primeiro).
+- Bloqueio: nenhum. Decidir quando fazer o C-117 (pacotes com avisos de segurança).
 - Prazos: chave da API vence em 01/07/2027.
