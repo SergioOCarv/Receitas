@@ -18,6 +18,9 @@ class ExtratorClaude implements ExtratorDeReceita
     /** De quem é a leitura: o LerPedido põe no Context (escondido: não vai para o log). */
     public const USUARIO = 'ia_usuario';
 
+    /** Código sorteado que junta as chamadas da mesma leitura. */
+    public const LEITURA = 'ia_leitura';
+
     /** Resposta mais o raciocínio da IA, que conta junto. */
     private const MAXIMO_DA_RESPOSTA = 16_000;
 
@@ -150,6 +153,7 @@ class ExtratorClaude implements ExtratorDeReceita
 
             UsoDeIa::create([
                 'user_id' => Context::getHidden(self::USUARIO),
+                'leitura' => Context::getHidden(self::LEITURA),
                 'modelo' => $this->modelo,
                 'tokens_entrada' => $entrada,
                 'tokens_saida' => $uso->outputTokens,

@@ -13,7 +13,7 @@ class UsoDeIa extends Model
 
     protected $table = 'uso_ia';
 
-    protected $fillable = ['user_id', 'modelo', 'tokens_entrada', 'tokens_saida', 'custo_microdolares'];
+    protected $fillable = ['user_id', 'leitura', 'modelo', 'tokens_entrada', 'tokens_saida', 'custo_microdolares'];
 
     protected function casts(): array
     {

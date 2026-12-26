@@ -1,0 +1,36 @@
+<?php
+
+// Pessoas, consumo e um convite inventados para o capturar-administracao.mjs (só no banco de TESTES).
+// Uso: scripts/dc.sh php ../scripts/administracao-de-teste.php criar|apagar
+// O "criar" faz do usuário de teste um administrador (antes: usuario-teste.php criar).
+require __DIR__.'/../sistema/vendor/autoload.php';
+(require __DIR__.'/../sistema/bootstrap/app.php')->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+use App\Models\Convite;
+use App\Models\UsoDeIa;
+use App\Models\User;
+use Illuminate\Support\Str;
+
+if (app()->environment('production')) {
+    exit("Recusado: este script só roda fora da produção.\n");
+}
+$contas = ['Ana Beatriz (exemplo)' => 42, 'Bruno (exemplo)' => 118, 'Carla (exemplo)' => 0];
+$email = fn (string $nome) => Str::slug($nome).'@admin.bombocado.local';
+
+// Refaz do zero: os exemplos anteriores saem antes.
+UsoDeIa::where('modelo', 'exemplo')->delete();
+Convite::where('email', 'like', '%@admin.bombocado.local')->delete();
+User::where('email', 'like', '%@admin.bombocado.local')->get()->each(fn (User $pessoa) => app(App\Acoes\ExcluirConta::class)->executar($pessoa));
+
+if (($argv[1] ?? '') === 'criar') {
+    $chefe = User::where('email', 'teste@bombocado.local')->firstOrFail();
+    $chefe->forceFill(['e_admin' => true])->save();
+    foreach ($contas as $nome => $leituras) {
+        $pessoa = app(App\Acoes\CriarConta::class)->executar($nome, $email($nome), null);
+        for ($n = 0; $n < $leituras; $n++) {
+            UsoDeIa::create(['user_id' => $pessoa->id, 'leitura' => (string) Str::uuid(), 'modelo' => 'exemplo', 'tokens_entrada' => 3000, 'tokens_saida' => 1200, 'custo_microdolares' => 3800]);
+        }
+    }
+    Convite::factory()->create(['nome' => 'Davi (exemplo)', 'email' => 'davi@admin.bombocado.local', 'convidado_por_id' => $chefe->id]);
+}
+echo "Pronto.\n";

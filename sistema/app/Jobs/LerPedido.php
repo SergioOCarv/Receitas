@@ -25,6 +25,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -74,7 +75,7 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        Context::addHidden(ExtratorClaude::USUARIO, $pedido->user_id);
+        Context::addHidden([ExtratorClaude::USUARIO => $pedido->user_id, ExtratorClaude::LEITURA => (string) Str::uuid()]);
         $lido = null;
         try {
             Limites::gastarLeitura($pedido->usuario);

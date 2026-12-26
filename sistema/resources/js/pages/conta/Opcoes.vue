@@ -141,7 +141,7 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
             </form>
 
             <nav class="mt-8 border-t border-bb-divisoria">
-                <Link v-if="usuario.e_admin" :href="route('admin.convites.index')" :class="item">
+                <Link v-if="usuario.e_admin" :href="route('admin.painel')" :class="item">
                     <ShieldCheck class="h-5 w-5" />
                     <span class="flex-1">Administração</span>
                     <ChevronRight class="h-5 w-5 text-bb-texto-suave" />

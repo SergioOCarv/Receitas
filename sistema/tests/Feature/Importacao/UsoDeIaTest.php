@@ -130,6 +130,12 @@ class UsoDeIaTest extends TestCase
         $this->assertSame([$this->ana->id, $this->ana->id], $usos->pluck('user_id')->all());
         $this->assertSame('claude-haiku-5-5', $usos[0]->modelo);
         $this->assertSame(2000, ConsumoDeIa::doMes());
+        $this->assertSame(1, ConsumoDeIa::leiturasDoMes()); // duas chamadas, uma leitura
+
+        Receita::sole()->forceDelete();
+        $this->ia($this->mensagem());
+        $this->lerVideo();
+        $this->assertSame(2, ConsumoDeIa::leiturasDoMes());
     }
 
     public function test_resposta_cortada_recusada_ou_com_defeito_tambem_custa(): void
