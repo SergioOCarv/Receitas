@@ -31,3 +31,25 @@ export const TIPOS: Tipo[] = [
 export function corDoTipo(slug: string): string {
     return `var(--tipo-${slug})`;
 }
+
+/** As cores do tema claro, para a imagem compartilhada, que é igual nos dois temas. Um teste as confere com o tema.css. */
+export const CORES_DA_IMAGEM: Record<string, string> = {
+    quente: '#ff6b2c',
+    frio: '#2bb673',
+    gelado: '#4fb3ff',
+    assado: '#c8873a',
+    frito: '#c98500',
+    cozido: '#d9534f',
+    'cru-salada': '#5f9e2f',
+    bebida: '#9b6cff',
+    doce: '#ff6fa5',
+    salgado: '#6b7280',
+    sobremesa: '#d6458c',
+    lanche: '#e07b2a',
+    'cafe-da-manha': '#8b5a2b',
+    'prato-principal': '#121212',
+    acompanhamento: '#7b8794',
+    molho: '#b5362b',
+    'pao-massa': '#b8864b',
+    vegetariano: '#3d9140',
+};
