@@ -25,6 +25,11 @@ class LeitorDeSite implements Leitor
     /** Páginas comuns têm poucos milhares. Muito mais que isso prende a fila ou esgota a memória. */
     private const MAXIMO_DE_MARCAS = 50_000;
 
+    /** Somando os blocos da página. Os de verdade têm poucas dezenas de KB. */
+    private const MAXIMO_DO_JSON = 512 * 1024;
+
+    private const PROFUNDIDADE_DO_JSON = 64;
+
     private const FORA_DO_TEXTO = 'head, script, style, noscript, template, svg, iframe, nav, footer, button, select, textarea, dialog';
 
     private const QUEBRAM_LINHA = 'address, article, aside, blockquote, br, dd, div, dl, dt, figcaption, figure, form, h1, h2, h3, h4, h5, h6, header, hr, li, main, ol, p, section, table, td, th, tr, ul';
@@ -90,10 +95,16 @@ class LeitorDeSite implements Leitor
     {
         $melhor = null;
         $tamanho = 0;
+        $resta = self::MAXIMO_DO_JSON;
 
         foreach ($pagina->querySelectorAll('script[type="application/ld+json" i]') as $bloco) {
+            $json = $bloco->textContent;
+            if (($resta -= strlen($json)) < 0) {
+                break;
+            }
+
             // Quebra de linha solta dentro de um texto é o erro mais comum desses blocos.
-            $dados = json_decode(preg_replace('/[\x00-\x1F]+/', ' ', $bloco->textContent), true);
+            $dados = json_decode(preg_replace('/[\x00-\x1F]+/', ' ', $json), true, self::PROFUNDIDADE_DO_JSON);
 
             foreach (is_array($dados) ? $this->receitas($dados) : [] as $receita) {
                 $itens = count($this->ingredientes($receita)) + count($this->passos($receita['recipeInstructions'] ?? null));
@@ -184,8 +195,8 @@ class LeitorDeSite implements Leitor
             if (! is_string($texto) && ! is_int($texto) && ! is_float($texto)) {
                 continue;
             }
-            // Só o que parece marca: "< 5 g" não é.
-            $texto = preg_replace('~</?[a-z][^>]*>~i', "\n", (string) $texto);
+            // Só o que parece marca: "< 5 g" não é. Parar no "<" seguinte evita uma busca sem fim.
+            $texto = preg_replace('~</?[a-z][^<>]*>~i', "\n", (string) $texto);
             foreach (explode("\n", html_entity_decode($texto, ENT_QUOTES | ENT_HTML5)) as $linha) {
                 $linhas[] = self::linha($linha);
             }

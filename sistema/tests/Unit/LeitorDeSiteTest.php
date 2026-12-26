@@ -128,6 +128,27 @@ class LeitorDeSiteTest extends TestCase
         $this->assertStringNotContainsString('Dados estruturados', $this->ler($this->comDados($quebrado))->texto);
     }
 
+    /** O "<" escrito como \u003c não aparece na conta de marcações da página. */
+    public function test_dados_feitos_para_travar_nao_prendem_a_fila(): void
+    {
+        $inicio = microtime(true);
+        $marcas = '{"@type":"Recipe","recipeIngredient":["1 ovo '.str_repeat('\\u003ca', 60_000).'"]}';
+        $this->assertStringContainsString('1 ovo', $this->ler($this->comDados($marcas))->texto);
+        $this->assertLessThan(2, microtime(true) - $inicio);
+    }
+
+    public function test_dados_grandes_ou_fundos_demais_sao_ignorados(): void
+    {
+        $grandes = json_encode($this->bolo(['description' => str_repeat('a', 600_000)]));
+        $fundos = str_repeat('[', 70).json_encode($this->bolo()).str_repeat(']', 70);
+
+        foreach ([$grandes, $fundos] as $bloco) {
+            $texto = $this->ler($this->comDados($bloco))->texto;
+            $this->assertStringNotContainsString('Dados estruturados', $texto);
+            $this->assertStringContainsString('Texto da página.', $texto);
+        }
+    }
+
     public function test_noticia_sem_dados_da_o_texto_sem_menus_nem_scripts(): void
     {
         $lido = $this->ler(<<<'HTML'
