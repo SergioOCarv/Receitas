@@ -1050,9 +1050,11 @@ Decisões minhas neste passo:
 - Criar: `app/Acoes/PrepararPagina.php`: abre a foto só pelo `App\Support\LeitorDeImagem`, endireita, reduz para 2000 px no lado maior e grava JPEG sem os dados escondidos.
 - 🙋 Antes: o Sergio põe em `pesquisa/privado/fotos` uma receita em letra cursiva, uma foto tremida ou escura e uma tirada direto da câmera (sem passar pelo WhatsApp).
 
-- [ ] Testes: cada situação; foto deitada fica em pé; HEIC vira JPEG; arquivo que não é imagem é recusado.
+- [x] Testes: cada situação; foto deitada fica em pé; HEIC vira JPEG; arquivo que não é imagem é recusado.
 - [ ] Conferência com as fotos do passo 49 e as novas, quantidade por quantidade. Se a letra cursiva passar como "ok" com erro, ajustar antes de seguir.
-- [ ] Commit: `Leitura de receita em foto de página impressa (passo 55a)`.
+- Feito em 2026-12-26 com as fotos do passo 49 (quantidades certas em todas as leituras das páginas nítidas) e com substitutas para as que faltam: letra de fonte manuscrita deu "manuscrita"; desfoque forte e foto escura, "ilegível"; desfoque leve foi lido, com trechos duvidosos marcados, mas "paio" virou "pão" (uma de três rodadas sem marcar). Falta repetir com as 3 fotos de verdade.
+- Os trechos duvidosos e o título deduzido ficam em `receitas.duvidas`, para o aviso do passo 56b.
+- [x] Commit: `Leitura de receita em foto de página impressa (passo 55a)`.
 
 ### Passo 56: tudo junto na fila
 
@@ -1064,7 +1066,7 @@ Decisões minhas neste passo:
 - Criar: `bombocado:retomar-importacoes`, a cada 10 minutos: relê os pedidos `recebido` sem trabalho na fila e os presos em `lendo`. É ele que lê o que foi enviado desde o passo 50a. Depois de 3 tentativas, rascunho.
 - Modificar: `producao/compose.yaml`: fila com `--queue=default,importacao` (e-mails primeiro) e `--timeout=180`; `DB_QUEUE_RETRY_AFTER=240`, sempre maior que o `timeout`.
 
-- [ ] Teste que falta, com o passo 55a: foto com duas receitas vira duas.
+- [x] Teste que faltava, com o passo 55a: foto com duas receitas vira duas.
 - [x] Testes: link vira receita; cada falha vira rascunho com o motivo e o link; o trabalho rodado duas vezes não duplica; quem perdeu o livro recebe no pessoal; a 31ª leitura do dia não chama a IA; conta bloqueada ou excluída no meio não quebra a fila; capa que falha não derruba a receita.
 - [x] Commit: `Receita criada pela fila a partir do link (passo 56)`. A parte da foto entra com o passo 55a; `Leitores::para` ganha os sites no 52 e o YouTube no 53.
 
