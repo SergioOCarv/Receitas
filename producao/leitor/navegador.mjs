@@ -8,7 +8,8 @@ const LIMITE = 30_000;
 const REDE = 'MAP * ~NOTFOUND, EXCLUDE instagram.com, EXCLUDE *.instagram.com, EXCLUDE *.cdninstagram.com, EXCLUDE *.fbcdn.net';
 
 export async function abrirNavegador() {
-    return chromium.launch({ args: [`--host-resolver-rules=${REDE}`], timeout: LIMITE });
+    // A trava do próprio Chromium precisa do seccomp.json no contêiner; sem ele, o navegador nem abre.
+    return chromium.launch({ chromiumSandbox: true, args: [`--host-resolver-rules=${REDE}`], timeout: LIMITE });
 }
 
 export async function lerInstagram(endereco) {

@@ -46,6 +46,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
+- [ ] C-116 Segunda barreira de rede do contêiner `leitor`: um proxy com a lista de sites permitidos, fora do navegador (hoje o bloqueio é do próprio Chromium, com a trava dele ligada). Fazer com o C-53, quando o `yt-dlp` entrar
 - [ ] C-115 Lista desatualizada no "voltar" do celular: depois de desmarcar a estrela na receita, a lista mostra o que mostrava antes (a seta do app já atualiza)
 - [ ] C-114 Ingrediente perto de 300 caracteres com "½", "ß" e afins: o `nome_busca` fica maior que a coluna e o MariaDB recusa a gravação (cortar em 300, como no `titulo_busca`)
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)

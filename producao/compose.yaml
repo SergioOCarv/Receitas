@@ -52,7 +52,10 @@ services:
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
+    # So libera o chroot no seccomp, que a trava do Chromium usa: o processo roda como node, sem privilegio.
+    cap_add: [SYS_CHROOT]
+    # seccomp.json: o do Playwright, que deixa o Chromium montar a propria trava (sandbox).
+    security_opt: ["no-new-privileges:true", "seccomp:./leitor/seccomp.json"]
     mem_limit: 900m
     pids_limit: 300
     environment:
