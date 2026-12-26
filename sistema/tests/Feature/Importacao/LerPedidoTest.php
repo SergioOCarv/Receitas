@@ -139,6 +139,29 @@ class LerPedidoTest extends TestCase
         Storage::disk('public')->assertExists([$receita->foto, $receita->foto_miniatura]);
     }
 
+    public function test_o_link_de_um_site_vira_receita_com_o_endereco_final(): void
+    {
+        $foto = $this->jpeg();
+        $this->app->instance(BuscadorSeguro::class, new class($foto) extends BuscadorSeguro
+        {
+            public function __construct(private string $foto) {}
+
+            public function pagina(string $link): RespostaHttp
+            {
+                return new RespostaHttp(200, 'text/html', null, '<meta property="og:image" content="/bolo.jpg"><p>Bolo de coco</p>', 'https://site.com.br/bolo');
+            }
+
+            public function imagem(string $link): RespostaHttp
+            {
+                return new RespostaHttp(200, 'image/jpeg', null, $link === 'https://site.com.br/bolo.jpg' ? $this->foto : '', $link);
+            }
+        });
+
+        $this->assertSame('pronto', $this->ler($this->pedir('https://curto.com/x'))->situacao);
+        $this->assertSame('https://site.com.br/bolo', Receita::sole()->link_origem);
+        $this->assertNotNull(Receita::sole()->foto);
+    }
+
     public function test_o_trabalho_rodado_duas_vezes_nao_duplica(): void
     {
         $pedido = $this->pedir();
@@ -269,17 +292,18 @@ class LerPedidoTest extends TestCase
     public function test_o_envio_vai_para_a_fila_so_quando_ja_ha_leitor(): void
     {
         $pedido = $this->pedir();
+        $site = $this->pedir('https://site.com.br/bolo');
         $this->pedir('https://www.youtube.com/watch?v=abcdefghijk');
-        $this->pedir('https://site.com.br/bolo');
         app(RegistrarPedido::class)->executar($this->ana, $this->ana->livroPessoal, (string) Str::uuid(), null, [UploadedFile::fake()->image('pagina.jpg')]);
 
         Queue::assertPushedOn('importacao', LerPedido::class, fn (LerPedido $trabalho) => $trabalho->pedido === $pedido->id);
-        Queue::assertPushed(LerPedido::class, 1);
+        Queue::assertPushedOn('importacao', LerPedido::class, fn (LerPedido $trabalho) => $trabalho->pedido === $site->id);
+        Queue::assertPushed(LerPedido::class, 2);
     }
 
     public function test_link_sem_leitor_continua_guardado(): void
     {
-        $this->assertSame('recebido', $this->ler($this->pedir('https://site.com.br/bolo'))->situacao);
+        $this->assertSame('recebido', $this->ler($this->pedir('https://youtu.be/abcdefghijk'))->situacao);
         $this->assertSame(0, Receita::count());
     }
 
@@ -289,7 +313,7 @@ class LerPedidoTest extends TestCase
         $lendo = $this->pedir('https://www.instagram.com/share/lendo');
         $preso = $this->pedir('https://www.instagram.com/share/preso');
         $perdido = $this->pedir('https://www.instagram.com/share/perdido');
-        $this->pedir('https://site.com.br/bolo');
+        $this->pedir('https://youtu.be/abcdefghijk');
         $agora = PedidoDeImportacao::whereKey($lendo->id);
         $agora->update(['situacao' => 'lendo', 'tentativas' => 1]);
         PedidoDeImportacao::whereKey($preso->id)->toBase()->update(['situacao' => 'lendo', 'tentativas' => 1, 'updated_at' => now()->subMinutes(11)]);

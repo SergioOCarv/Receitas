@@ -2,7 +2,7 @@
 
 namespace App\Leitura;
 
-/** Qual leitor abre cada endereço. Entram aqui o de sites (passo 52) e o do YouTube (passo 53). */
+/** Qual leitor abre cada endereço. Entra aqui o do YouTube (passo 53). */
 class Leitores
 {
     /** Nulo = ainda não há leitor: o pedido fica guardado até haver. */
@@ -10,7 +10,9 @@ class Leitores
     {
         return match (parse_url((string) $link, PHP_URL_HOST)) {
             'instagram.com', 'www.instagram.com' => app(LeitorDoInstagram::class),
-            default => null,
+            // Sem o leitor do YouTube, a página do vídeo viraria rascunho à toa: espera.
+            'youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be', null, false => null,
+            default => app(LeitorDeSite::class),
         };
     }
 }
