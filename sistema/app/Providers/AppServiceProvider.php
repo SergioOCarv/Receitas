@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use Anthropic\Client;
+use App\Ia\ExtratorClaude;
+use App\Ia\ExtratorDeReceita;
 use App\Support\EnderecoSeguro;
+use GuzzleHttp\Client as Guzzle;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,7 +19,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(ExtratorDeReceita::class, function () {
+            // Sem chave, o SDK procuraria outra credencial na máquina: aqui, fica sem cliente.
+            $cliente = config('ia.chave') ? new Client(apiKey: config('ia.chave'), requestOptions: [
+                // O tempo máximo só vale no cliente HTTP; o SDK não o aplica.
+                'transporter' => new Guzzle(['timeout' => config('ia.segundos'), 'connect_timeout' => 10, 'http_errors' => false]),
+                'maxRetries' => 1,
+            ]) : null;
+
+            return new ExtratorClaude($cliente, config('ia.modelo'));
+        });
     }
 
     /**
