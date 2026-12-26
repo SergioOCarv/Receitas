@@ -23,6 +23,8 @@ Route::middleware('auth')->group(function () {
     Route::get('compartilhar', [ImportacaoController::class, 'create'])->name('importacoes.create');
     Route::post('importacoes', [ImportacaoController::class, 'store'])->name('importacoes.store');
 
+    Route::get('receitas/fotografar', [ImportacaoController::class, 'fotografar'])->name('importacoes.fotografar');
+
     Route::get('receitas', [ReceitaController::class, 'index'])->name('receitas.index');
     Route::get('receitas/nova', [ReceitaController::class, 'create'])->name('receitas.create');
     Route::post('receitas', [ReceitaController::class, 'store'])->name('receitas.store');

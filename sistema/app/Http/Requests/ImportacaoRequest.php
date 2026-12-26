@@ -4,10 +4,11 @@ namespace App\Http\Requests;
 
 use App\Support\LeitorDeImagem;
 use App\Support\LinkCompartilhado;
+use App\Support\LivroDaPessoa;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
-/** O que o celular manda depois do Compartilhar (passo 50): textos com um link ou até 4 fotos. */
+/** O que o celular manda depois do Compartilhar (passo 50) ou do "Fotografar receita" (56a): textos com um link ou até 4 fotos. */
 class ImportacaoRequest extends FormRequest
 {
     public const MAXIMO_DE_FOTOS = 4;
@@ -20,6 +21,8 @@ class ImportacaoRequest extends FormRequest
             'titulo' => ['nullable', 'string'],
             'texto' => ['nullable', 'string'],
             'link' => ['nullable', 'string'],
+            // Só o "Fotografar receita" manda; o Compartilhar vai para o livro de destino.
+            'livro_id' => ['nullable', ...LivroDaPessoa::regras($this->user())],
             'fotos' => ['nullable', 'array', 'max:'.self::MAXIMO_DE_FOTOS],
             'fotos.*' => LeitorDeImagem::regras(),
         ];
@@ -31,6 +34,7 @@ class ImportacaoRequest extends FormRequest
         return [
             'fotos.max' => 'Mande até '.self::MAXIMO_DE_FOTOS.' fotos da mesma receita por vez.',
             ...LeitorDeImagem::mensagens('fotos.*'),
+            ...LivroDaPessoa::mensagens('livro_id'),
         ];
     }
 

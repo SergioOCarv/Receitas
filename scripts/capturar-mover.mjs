@@ -47,11 +47,14 @@ try {
   await Promise.all([pagina.waitForURL((u) => !u.pathname.endsWith('/login')), pagina.click('button[type="submit"]')]);
 
   const familia = 'Família (exemplo)';
-  const nova = pagina.getByRole('link', { name: 'Nova receita' });
+  const abrirNova = async () => {
+    await botao('Nova receita').tap();
+    await pagina.getByRole('link', { name: 'Escrever' }).tap();
+  };
   const campoLivro = pagina.getByRole('button', { name: /^Livro / });
 
   // Com "Todos os livros", o formulário começa no livro padrão.
-  await nova.tap();
+  await abrirNova();
   await campoLivro.waitFor();
   conferir((await campoLivro.innerText()).trim() === 'Meu livro', 'sem livro no seletor, vem o padrão');
   await pagina.goto(`${base}/receitas`, { waitUntil: 'networkidle' });
@@ -59,7 +62,7 @@ try {
   await folha.getByRole('button', { name: familia }).tap();
   await pagina.waitForURL((u) => u.searchParams.has('livro'));
   await folha.waitFor({ state: 'hidden' });
-  await nova.tap();
+  await abrirNova();
   await campoLivro.waitFor();
   conferir((await campoLivro.innerText()).trim() === familia, 'o livro do seletor já vem escolhido');
   await pagina.fill('#titulo', 'Canjica do teste');

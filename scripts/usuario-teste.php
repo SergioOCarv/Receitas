@@ -30,6 +30,9 @@ if ($acao === 'criar') {
                 $disco->delete(array_filter([$receita->foto, $receita->foto_miniatura]));
                 $receita->forceDelete();
             });
+        // As fotos de páginas enviadas; os pedidos o banco apaga junto com o usuário.
+        $pedidos = App\Models\PedidoDeImportacao::where('user_id', $usuario->id)->pluck('id');
+        Illuminate\Support\Facades\Storage::disk('local')->delete(App\Models\PaginaDoPedido::whereIn('pedido_id', $pedidos)->pluck('arquivo')->all());
         $usuario->livros()->delete();
         if ($usuario->foto) {
             Illuminate\Support\Facades\Storage::disk('public')->delete($usuario->foto);

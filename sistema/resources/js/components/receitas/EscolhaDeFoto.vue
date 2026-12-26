@@ -3,6 +3,12 @@
 // o que mostrar, e em muitos aparelhos a câmera nem aparece.
 import { Camera, Image } from 'lucide-vue-next';
 
+defineProps<{
+    /** A galeria deixa escolher mais de uma. */
+    varias?: boolean;
+    desativada?: boolean;
+}>();
+
 defineEmits<{ escolher: [evento: Event] }>();
 
 const botao =
@@ -11,15 +17,15 @@ const botao =
 
 <template>
     <div class="grid grid-cols-2 gap-3">
-        <label :class="botao">
+        <label :class="[botao, { 'pointer-events-none opacity-40': desativada }]">
             <Camera class="h-4 w-4" />
             Tirar foto
-            <input type="file" accept="image/*" capture="environment" class="sr-only" @change="$emit('escolher', $event)" />
+            <input type="file" accept="image/*" capture="environment" class="sr-only" :disabled="desativada" @change="$emit('escolher', $event)" />
         </label>
-        <label :class="botao">
+        <label :class="[botao, { 'pointer-events-none opacity-40': desativada }]">
             <Image class="h-4 w-4" />
             Galeria
-            <input type="file" accept="image/*" class="sr-only" @change="$emit('escolher', $event)" />
+            <input type="file" accept="image/*" class="sr-only" :multiple="varias" :disabled="desativada" @change="$emit('escolher', $event)" />
         </label>
     </div>
 </template>

@@ -2,6 +2,7 @@
 // Tela que o menu Compartilhar do Android abre (passo 50): envia sozinha o que o sw.js guardou
 // e mostra se deu certo. Quem lê o link ou a foto é a fila do servidor.
 import { esquecerCompartilhado, exigirConfirmacao, lerCompartilhado, type Compartilhado } from '@/lib/compartilhado';
+import { reduzirFoto } from '@/lib/reduzirFoto';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
@@ -17,9 +18,11 @@ const motivo = ref('');
 /** O que foi lido do celular. É isto, e não o que estiver guardado depois, que se mostra e se envia. */
 const chegada = shallowRef<Compartilhado | null>(null);
 
-const enviar = () => {
+const enviar = async () => {
     situacao.value = 'enviando';
-    const { envio, titulo, texto, link, fotos } = chegada.value!;
+    const { envio, titulo, texto, link, fotos: originais } = chegada.value!;
+    const fotos: File[] = [];
+    for (const foto of originais) fotos.push(await reduzirFoto(foto));
 
     router.post(
         route('importacoes.store'),

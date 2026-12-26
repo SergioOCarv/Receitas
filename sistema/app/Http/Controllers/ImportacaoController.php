@@ -3,15 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Acoes\RegistrarPedido;
+use App\Consultas\ListaDeReceitas;
 use App\Http\Requests\ImportacaoRequest;
 use App\Jobs\LerPedido;
+use App\Models\Livro;
 use App\Models\Receita;
+use App\Support\LivroDaPessoa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Receitas que chegam pelo Compartilhar do Android (passo 50). */
+/** Receitas que chegam pelo Compartilhar do Android (passo 50) ou por foto tirada no app (56a). */
 class ImportacaoController extends Controller
 {
     /** A tela lê o que o sw.js guardou no celular e envia sozinha; depois, mostra o resultado. */
@@ -34,9 +37,21 @@ class ImportacaoController extends Controller
             || ! in_array($request->header('Sec-Fetch-Site'), ['none', 'same-origin'], true);
     }
 
+    /** "Fotografar receita" no "+" (passo 56a). O livro já vem escolhido, como na receita nova (P54). */
+    public function fotografar(Request $request, ListaDeReceitas $lista): Response
+    {
+        $livros = $lista->livros($request->user());
+
+        return Inertia::render('importacao/Fotografar', [
+            'livros' => $livros,
+            'livroInicial' => LivroDaPessoa::doEndereco($request, $livros) ?? $request->user()->livroDeDestino()->id,
+        ]);
+    }
+
     public function store(ImportacaoRequest $request, RegistrarPedido $registrar): RedirectResponse
     {
-        $livro = $request->user()->livroDeDestino();
+        $doApp = $request->validated('livro_id');
+        $livro = $doApp ? Livro::findOrFail($doApp) : $request->user()->livroDeDestino();
         $pedido = $registrar->executar(
             $request->user(),
             $livro,
@@ -44,6 +59,12 @@ class ImportacaoController extends Controller
             $request->linkLimpo(),
             $request->file('fotos') ?? [],
         );
+
+        // Do "Fotografar receita", volta para a lista, que mostra a leitura em andamento.
+        if ($doApp) {
+            return to_route('receitas.index')->with('status', 'Recebida! A receita aparece aqui assim que for lida.');
+        }
+
         // No envio repetido, vale o livro do primeiro.
         $livro = $pedido?->livro ?? $livro;
 

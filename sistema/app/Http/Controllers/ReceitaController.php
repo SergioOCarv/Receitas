@@ -70,20 +70,8 @@ class ReceitaController extends Controller
             'tipo' => is_string($tipo) && isset(Tipos::TODOS[$tipo]) ? $tipo : '',
             'favoritas' => $request->boolean('favoritas'),
             'rascunhos' => $request->boolean('rascunhos'),
-            'livro' => $this->livroDoEndereco($request, $livros),
+            'livro' => LivroDaPessoa::doEndereco($request, $livros),
         ];
-    }
-
-    /**
-     * O `?livro=`, se for um dos livros da pessoa.
-     *
-     * @param  list<array{id: int, nome: string}>  $livros
-     */
-    private function livroDoEndereco(Request $request, array $livros): ?int
-    {
-        $livro = $request->query('livro');
-
-        return collect($livros)->pluck('id')->first(fn (int $id) => is_string($livro) && $livro === (string) $id);
     }
 
     /**
@@ -119,7 +107,7 @@ class ReceitaController extends Controller
         return Inertia::render('receitas/Formulario', [
             'receita' => null,
             'livros' => $livros,
-            'livroInicial' => $this->livroDoEndereco($request, $livros) ?? $request->user()->livroDeDestino()->id,
+            'livroInicial' => LivroDaPessoa::doEndereco($request, $livros) ?? $request->user()->livroDeDestino()->id,
         ]);
     }
 
