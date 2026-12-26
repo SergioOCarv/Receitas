@@ -73,6 +73,7 @@ node scripts/capturar-copiar.mjs               # "Copiar para um livro meu" (ant
 node scripts/capturar-excluir-conta.mjs        # EXCLUI o usuário de teste (antes: o mesmo do capturar-tirar-do-livro)
 node scripts/capturar-compartilhar.mjs         # menu Compartilhar, com o service worker (antes: o mesmo do capturar-receita)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
+node scripts/capturar-rascunho.mjs             # rascunho, "Ler de novo" e leituras em andamento (antes: usuario-teste.php criar; no Git Bash)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -103,6 +104,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Sites: `App\Leitura\LeitorDeSite` junta os dados estruturados (`Recipe` do schema.org) e o texto da página, até 30 mil caracteres; recusa páginas com mais de 50 mil marcações (prendem a fila). Conferir com sites reais: `scripts/dc.sh php ../scripts/conferir-leitores.php <link>...`.
 - Instagram: `App\Leitura\LeitorDoInstagram` pede a legenda ao contêiner `leitor` (`producao/leitor/`: Node + Chromium sem tela, rede sem internet: só sai pelo contêiner `porteiro`, para os sites da lista de `porteiro.mjs`). Testes: `npm test` em `producao/leitor`; posts reais: `scripts/conferir-leitor.sh <link>...` (sobe e remove um leitor próprio; não rodar junto com o `testes.sh`, porque o WSL não responde a tempo). Link repetido: `App\Consultas\LinkNoLivro`, com o endereço final do post.
 - YouTube: `App\Leitura\LeitorDoYoutube` tira título e descrição da página; a fala (`comFala`, pelo `yt-dlp` do contêiner `leitor`) só é pedida quando a IA não acha receita ou preparo na descrição. Vídeo dublado: usar a legenda do áudio original (`escolherLegenda`). Se parar de ler, trocar a versão do `yt-dlp` (`producao/LEIA-ME.md`).
+- Rascunho (passo 57): "Ler de novo" é `LerPedido::reenviar`, só quando `Receita::podeSerLidaDeNovo()`; a leitura preenche o mesmo rascunho e nunca troca o que a pessoa escreveu (`CriarReceitaDoPedido::semTrocar`). A cópia de uma receita não leva o `pedido_id`. A lista conta as leituras e avisa do repetido por `App\Consultas\Leituras`, com `usePoll` de 4 s só enquanto houver leitura.
 - IA: só pela interface `App\Ia\ExtratorDeReceita` (`ExtratorClaude`, SDK oficial PHP, `config/ia.php`). A resposta é conferida de novo em `ReceitaExtraida`, e `dados()` já sai no formato do `SalvarReceita`. Toda falha é `FalhaDeLeitura` com o motivo. Mexeu nas instruções: `scripts/conferir-ia.php <texto>...` (gasta da API; os textos de exemplo são `pesquisa/saida/*.entrada.txt`) e comparar quantidade por quantidade.
 - Fila da importação: `App\Jobs\LerPedido` (enviar só por `LerPedido::enviar`), que grava pela `App\Acoes\CriarReceitaDoPedido`. Leitor novo entra em `App\Leitura\Leitores::para`; sem leitor, o pedido fica guardado em `recebido`, e o `bombocado:retomar-importacoes` (a cada 10 min) o lê quando houver. O `retry_after` da fila (240) tem de ser maior que o `--timeout` (180). Do link à receita, de verdade: `scripts/ensaio-importacao.sh <link>...` (gasta da API). Nos testes, `Queue::fake()` em quem cria pedido; `Http::preventStrayRequests()` vale para todos.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
@@ -152,8 +154,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-53 Leitor do YouTube e C-116 (prontos; falta publicar)
-- Situação: publicado até o C-52 em 2026-12-26 (`34b3661`): Instagram e sites já viram receita. O C-53 e o C-116 (`428a013`) estão prontos, testados e sem publicar. Na produção, o pedido do YouTube de 24/12 será lido sozinho depois de publicar; o da foto espera o C-55a.
-- Próximo passo: publicar (com o OK do Sergio; a imagem do `leitor` é remontada) e conferir o pedido 3. Depois, C-57 (motivo do rascunho na tela) ou C-55a (3 fotos do Sergio).
-- Bloqueio: nenhum. No C-50a falta o Sergio enviar um site comum.
+- Item: C-57 Aviso e conclusão de rascunhos (pronto; falta publicar)
+- Situação: publicado até o C-53 e o C-116 em 2026-12-26 (`cfb13c9`): Instagram, sites e YouTube já viram receita na produção. O C-57 (`f809dfe`) está pronto, testado e sem publicar. O pedido da foto de 24/12 espera o C-55a.
+- Próximo passo: publicar o C-57 (com o OK do Sergio). Depois, C-55a.
+- Bloqueio: o C-55a precisa de 3 fotos do Sergio em `pesquisa/privado/fotos` (cursiva, tremida ou escura, e direto da câmera). No C-50a falta ele enviar um site comum.
 - Prazos: chave da API vence em 01/07/2027.

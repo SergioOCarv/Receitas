@@ -1098,9 +1098,9 @@ Decisões minhas neste passo:
 - Modificar: a lista mostra o contador de rascunhos e o de leituras em andamento, que se atualiza sozinho enquanto houver uma; a receita em rascunho mostra o motivo, o link ou a página e "Completar rascunho", que abre o formulário de sempre.
 - Modificar: "Ler de novo" (P60) no rascunho com `pedido_id`, para quem pode editar: o pedido volta para a fila e a leitura preenche **o mesmo rascunho**, sem criar outro. Fica desligado enquanto lê; não aparece quando a pessoa já completou o rascunho.
 
-- [ ] Testes: contador só dos livros da pessoa; motivo visível; "Salvar como receita" tira o selo e o motivo; "Ler de novo" reaproveita o rascunho, conta no limite, dá 403 ao membro e 404 ao estranho, e dois toques fazem uma leitura.
-- [ ] Capturas claras e escuras.
-- [ ] Commit: `Aviso e conclusão de rascunhos (passo 57)`.
+- [x] Testes: contador só dos livros da pessoa; motivo visível; "Salvar como receita" tira o selo e o motivo; "Ler de novo" reaproveita o rascunho, conta no limite, dá 403 ao membro e 404 ao estranho, e dois toques fazem uma leitura.
+- [x] Capturas claras e escuras.
+- [x] Commit: `Aviso e conclusão de rascunhos (passo 57)`.
 
 ### Passo 58: 🙋 publicar e compartilhar receitas reais
 

@@ -11,7 +11,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-55a 🙋 Leitura de foto de página impressa (3 fotos novas do Sergio)
 - [ ] C-56a "Fotografar receita" no "+"
 - [ ] C-56b Conferir a receita lida de uma foto
-- [ ] C-57 Aviso e conclusão de rascunhos
 - [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
 
 ### Fase 8 – Limites de uso da IA
@@ -131,10 +130,11 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-50 App no menu Compartilhar – 2026-12-24, `49e8eaf`, publicado
 - [x] C-51 Leitura segura da página – 2026-12-26, `9a5243e`, publicada
 - [x] C-52 Leitor de sites – 2026-12-26, `e7ccc4c` (3 sites reais lidos e extraídos pela IA, cerca de US$ 0,001 cada), publicado
-- [x] C-53 Leitor do YouTube – 2026-12-26, `428a013` (3 vídeos reais viraram receita, com as quantidades conferidas; ainda não publicado)
-- [x] C-116 Porteiro: a única saída do `leitor` para a internet, com lista de sites – 2026-12-26, `428a013` (ainda não publicado)
+- [x] C-53 Leitor do YouTube – 2026-12-26, `428a013` (3 vídeos reais viraram receita, com as quantidades conferidas), publicado; o vídeo enviado em 24/12 virou receita na produção
+- [x] C-116 Porteiro: a única saída do `leitor` para a internet, com lista de sites – 2026-12-26, `428a013`, publicado
 - [x] C-54 Leitor do Instagram – 2026-12-26, `ef03058` (contêiner `leitor`), publicado
 - [x] C-55 Chamada ao Claude Haiku – 2026-12-26, `150b0d6` (10 textos reais conferidos, cerca de US$ 0,0007 cada)
 - [x] C-56 Tudo junto na fila – 2026-12-26, `07f572a` (links do Instagram; publicado; o post enviado em 24/12 virou receita na produção. Fotos: C-55a; YouTube: C-53)
+- [x] C-57 Aviso e conclusão de rascunhos – 2026-12-26, `f809dfe` (ainda não publicado)
 - [x] C-114 Corte do `nome_busca` em 300 caracteres – 2026-12-26, `07f572a`
 - [x] C-117 Pacotes com avisos de segurança atualizados – 2026-12-26, `e3fdf4e` (`composer audit` limpo; no npm sobram 12 avisos moderados, só em ferramentas de desenvolvimento), publicado
