@@ -52,7 +52,7 @@ Quem sai ou é removido leva as receitas que criou, inclusive as da lixeira, par
 | Mandar um link ou até 4 fotos | Quem entrou no app; vai para o livro padrão da pessoa | Quem não entrou (cai no login, e o envio espera no celular por até 1 hora); outro site não envia pela pessoa: a tela pede um toque | `CompartilharTest` |
 | Ler de novo um rascunho que falhou | Quem pode editar a receita, enquanto o rascunho não tem ingredientes nem preparo e o link é o mesmo | Os membros (403), quem não participa (404); a cópia de um rascunho não tem o botão | `LerDeNovoTest` |
 
-Leitura do link pela fila: até 30 por pessoa por dia. Pedido de conta bloqueada espera, sem gastar leitura nem IA. Quem perdeu o acesso ao livro escolhido recebe a receita no livro pessoal (`LerPedidoTest`).
+Leitura do link pela fila: até 30 por pessoa por dia e US$ 2 por mês para todos, ajustáveis na Administração. Pedido de conta bloqueada espera, sem gastar leitura nem IA. Quem perdeu o acesso ao livro escolhido recebe a receita no livro pessoal (`LerPedidoTest`).
 
 As fotos das páginas ficam numa pasta privada, sem endereço público.
 
@@ -63,6 +63,15 @@ As fotos das páginas ficam numa pasta privada, sem endereço público.
 | Excluir a própria conta (na hora, com a senha) | Qualquer pessoa | O único administrador que consegue entrar (403) | `ExcluirContaTest` |
 
 Ao excluir a conta: o livro pessoal e a lixeira da pessoa somem, com as fotos; as receitas dela nos livros dos outros ficam como "autor removido"; cada livro compartilhado dela passa ao membro mais antigo ou, sem membros, é apagado com as receitas. Os pedidos de importação e as fotos das páginas também somem. O convite que a pessoa aceitou é apagado, e os que ela enviou como administradora passam a outro administrador.
+
+## Administração
+
+| Ação | Quem pode | Quem não pode | Teste |
+|---|---|---|---|
+| Ver o consumo da IA, ajustar os limites, convidar | Só o administrador | Todos os outros (403) | `so_o_administrador_entra` (`PainelTest`), `ConvitesTest` |
+| Bloquear e desbloquear alguém | Só o administrador, menos a si mesmo (403) | Todos os outros (403) | `bloquear_tira...`, `ninguem_bloqueia...` (`PainelTest`) |
+
+A tela mostra o nome, o e-mail, o número de leituras e o gasto de cada pessoa, nunca o que ela leu (`pessoas_mostra_o_uso...`). Quem é bloqueado sai de todos os aparelhos; as receitas ficam nos livros, e os envios esperam o desbloqueio.
 
 ## Observações
 

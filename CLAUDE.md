@@ -76,9 +76,11 @@ node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "R
 node scripts/capturar-rascunho.mjs             # rascunho, "Ler de novo" e leituras em andamento (antes: usuario-teste.php criar; no Git Bash)
 node scripts/capturar-fotografar.mjs           # "Fotografar receita" (antes: o mesmo do capturar-livros, com o usuário recém-criado)
 node scripts/capturar-conferir.mjs             # aviso, página e "Conferi" (antes: usuario-teste.php criar; no Git Bash)
+node scripts/capturar-administracao.mjs        # Administração (antes: usuario-teste.php criar e administracao-de-teste.php criar)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
+#   administracao-de-teste.php criar|apagar (torna o usuário de teste administrador)
 #   usuario-teste.php criar|apagar          receitas-de-teste.php criar|apagar   convites-de-teste.php
 #   previa-email.php [convite]              testar-smtp.php (não envia nada)
 #   conferir-tabelas-receitas.php           conferir-imagens.php
@@ -116,7 +118,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Conferir a receita de foto (passo 56b): `ConferenciaController`, `AvisoDeConferencia.vue` e `PaginasDaReceita.vue`. As fotos das páginas ficam enquanto alguma receita do envio, mesmo na lixeira, for rascunho ou estiver por conferir; só o `PedidoDeImportacao::apagarPaginasSemUso()` decide, e quem muda isso o chama. Só a página já preparada (`pronta()`) sai para a tela.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Excluir a conta: só pela `App\Acoes\ExcluirConta`. Depois de apagar o usuário, usar `logoutCurrentDevice()`: o `logout()` comum grava um token no usuário que já não existe. Tabela nova com dado pessoal precisa entrar nela.
-- Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
+- Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Administração (passo 62, opção 1 de `docs/prototipos/administracao.png`): `/admin` com resumo e menu; pessoas, limites e convites em telas próprias. O consumo vem só do `ConsumoDeIa`; `uso_ia.leitura` é um código sorteado que junta as chamadas da mesma leitura. Valor em dólar na tela: `lib/dolar.ts`.
 
 ## Para a Fase 7 (resultado da Fase 0)
 
@@ -142,6 +144,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Problemas conhecidos
 
+- A suíte roda em SQLite, e a produção, em MariaDB, que é mais rígido (ex.: `coalesce` de `uuid` com número dá erro 4078). Consulta com `selectRaw` ou função do banco: conferir também no MariaDB de testes, pela captura da tela ou por um script, antes de commitar.
 - Inertia 2.0.3: `reset` numa visita a transforma em recarga parcial, e as props de aviso (`status`) não vêm. A lista (`Inertia::merge`) só é emendada em recarga parcial, então um `router.post` comum já a traz inteira.
 - Pasta nova em `sistema/tests/Feature/` precisa entrar numa das partes do `scripts/testes.sh`; sem isso ele sai com 1 mesmo com tudo passando.
 - As cores `--bb-*` são hexadecimais: `bg-bb-fundo/85` (opacidade do Tailwind) não gera nada. Usar `bg-[color-mix(in_srgb,var(--bb-fundo)_85%,transparent)]`.
@@ -161,8 +164,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-62 Tela de administração (esperando a escolha do layout)
-- Situação: publicado até o C-61 (`1bd8f9b`). Opções do C-62 em `docs/prototipos/administracao.png`.
-- Próximo passo: o Sergio escolhe a opção (recomendada: 1); depois, o código do C-62. Atenção: `uso_ia` conta chamadas, e a tela mostra leituras.
-- Bloqueio: do Sergio: o layout; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
+- Item: C-62a Saldo estimado da API
+- Situação: C-62 pronto em `fcd204e`, ainda não enviado nem publicado. No ar está o C-61 (`1bd8f9b`).
+- Próximo passo: com o OK do Sergio, enviar e publicar; depois o C-62a, com o saldo no cartão do resumo (já desenhado na opção 1).
+- Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.

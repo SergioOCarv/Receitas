@@ -1157,13 +1157,13 @@ Preço do Haiku 5.5, conferido na página oficial em 2026-12-26: US$ 0,10 por mi
 ### Passo 62: tela de administração
 
 **Arquivos:**
-- **Antes do código:** opções em `docs/prototipos/administracao.png`, já com o lugar do saldo (62a) e das indicações (63a).
-- Criar: `Admin/PainelController.php` (`GET admin`), `Admin/UsuarioController.php` (bloquear e desbloquear), `Admin/LimiteController.php` (`PUT admin/limites`) e `pages/admin/Painel.vue`. "Administração" nas opções do usuário passa a abrir o painel, que leva aos convites.
+- **Antes do código:** opções em `docs/prototipos/administracao.png` (escolhida a 1, resumo e menu), já com o lugar do saldo (62a) e das indicações (63a).
+- Criar: `Admin/PainelController.php` (`GET admin`), `Admin/PessoaController.php` (bloquear e desbloquear), `Admin/LimiteController.php` (`PUT admin/limites`) e `pages/admin/Painel.vue`. "Administração" nas opções do usuário passa a abrir o painel, que leva aos convites.
 - Bloquear encerra as sessões da pessoa (`EncerrarOutrasSessoes`); desbloquear põe na fila os envios que ficaram esperando.
 
-- [ ] Testes: todas as rotas dão 403 a quem não é administrador; bloquear e desbloquear; não bloqueia a si mesmo; limites fora da faixa (cota de 0 a 500, teto de 0 a US$ 100) são recusados; o consumo soma certo e não mostra títulos nem links.
-- [ ] Capturas claras e escuras.
-- [ ] Commit: `Tela de administração (passo 62)`.
+- [x] Testes: todas as rotas dão 403 a quem não é administrador; bloquear e desbloquear; não bloqueia a si mesmo; limites fora da faixa (cota de 0 a 500, teto de 0 a US$ 100) são recusados; o consumo soma certo e não mostra títulos nem links.
+- [x] Capturas claras e escuras.
+- [x] Commit: `Tela de administração (passo 62)`.
 
 ### Passo 62a: saldo estimado da API
 
