@@ -12,8 +12,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
 
 ### Fase 8 – Limites de uso da IA
-- [ ] C-59 Detalhar a fase (escrito no plano; faltam as respostas P61 a P64)
-- [ ] C-60 Registro de uso
 - [ ] C-61 Cota diária e teto mensal
 - [ ] C-62 Tela de administração
 - [ ] C-62a Saldo estimado da API
@@ -138,3 +136,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-57 Aviso e conclusão de rascunhos – 2026-12-26, `f809dfe` (publicado em 2026-12-26)
 - [x] C-114 Corte do `nome_busca` em 300 caracteres – 2026-12-26, `07f572a`
 - [x] C-117 Pacotes com avisos de segurança atualizados – 2026-12-26, `e3fdf4e` (`composer audit` limpo; no npm sobram 12 avisos moderados, só em ferramentas de desenvolvimento), publicado
+
+### Fase 8
+- [x] C-59 Detalhar a fase – 2026-12-26, `f525048` (P61 a P64 = 1)
+- [x] C-60 Registro de uso – 2026-12-26, `211655b` (conferido com uma leitura real; falta publicar)

@@ -100,9 +100,9 @@ Um livro de receitas no celular ou tablet Android. Quem vê uma receita no Insta
 - As fotos são enviadas à API do Claude para leitura.
 
 ### 5.5 Limites de uso da IA
-- Cota por usuário por dia (começa em 30) e teto mensal geral em reais. As duas ficam ajustáveis pelo administrador.
+- Cota por usuário por dia (começa em 30) e teto mensal geral em dólares, que começa em US$ 2 (P61 e P62, 2026-12-26). As duas ficam ajustáveis pelo administrador.
 - O app registra cada chamada (usuário, data e custo estimado pelos tokens).
-- Cota ou teto estourado: a receita entra como rascunho, com o motivo. O administrador recebe um e-mail pela `agentes@ipsim.com.br` quando o teto mensal passar de 80% e de 100% **(decisão minha)**.
+- Cota ou teto estourado: a receita entra como rascunho, com o motivo. A pessoa usa "Ler de novo" quando o limite voltar (P63). O administrador recebe em `computador@ipsim.com.br` (P64) um e-mail da `agentes@ipsim.com.br` quando o teto mensal passar de 80% e de 100% **(decisão minha)**.
 - **Saldo estimado da API** (pedido do Sergio, 2026-12-24; só o administrador vê). A Anthropic não oferece consulta de saldo pela API, então o app calcula:
   - Na Administração, um campo para o Sergio **informar à mão o saldo real**, em dólares. O app guarda o valor com a data e a hora, e ele pode ser atualizado quando quiser (depois de uma recarga, por exemplo).
   - **Saldo estimado** = último saldo informado menos o custo estimado das chamadas feitas depois dele. A tela mostra sempre a palavra "estimado" e a data do último saldo informado. Gastos feitos fora do app com a mesma conta não entram na conta.

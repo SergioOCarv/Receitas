@@ -1116,11 +1116,11 @@ Decisões minhas neste passo:
 
 ## Detalhe técnico – Fase 8
 
-Escrito no passo 59 (2026-12-26). **P61 a P64 esperam a resposta do Sergio**; o texto abaixo segue a opção recomendada (1) de cada uma.
-- **P61, moeda do teto mensal:** 1 = dólar, a mesma do saldo e da cobrança da API (muda o design 5.5, que diz reais).
-- **P62, valor inicial do teto:** 1 = US$ 2 por mês, cerca de 2.000 leituras a US$ 0,001.
-- **P63, rascunho parado pelo limite:** 1 = a pessoa toca em "Ler de novo" quando o limite voltar.
-- **P64, quem recebe os avisos:** 1 = `computador@ipsim.com.br`.
+Detalhado no passo 59 (2026-12-26). Decisões do Sergio:
+- **P61 = 1:** o teto mensal é em **dólar**, a mesma moeda do saldo e da cobrança da API.
+- **P62 = 1:** o teto começa em **US$ 2 por mês**, cerca de 2.000 leituras a US$ 0,001.
+- **P63 = 1:** no rascunho parado pelo limite, a pessoa toca em **"Ler de novo"** quando o limite voltar.
+- **P64 = 1:** os avisos vão para `computador@ipsim.com.br`.
 
 Decisões minhas neste passo:
 - **A cota conta leituras; o custo conta chamadas.** Um vídeo do YouTube pode fazer duas chamadas à IA numa leitura só. "Ler de novo" gasta outra leitura (P60).
@@ -1136,16 +1136,16 @@ Preço do Haiku 5.5, conferido na página oficial em 2026-12-26: US$ 0,10 por mi
 
 **Arquivos:**
 - Criar: migração `criar_tabela_uso_ia`: `user_id` (nulo se a conta sair), `modelo`, `tokens_entrada`, `tokens_saida`, `custo_microdolares` (inteiro: milionésimos de dólar, sem erro de arredondamento), `criado_em` (com índice).
-- Criar: `app/Models/UsoDeIa.php`, `app/Ia/Preco.php` (tokens → custo, com as duas faixas) e `app/Consultas/ConsumoDeIa.php` (total do mês, por pessoa e desde uma data).
+- Criar: `app/Models/UsoDeIa.php`, `app/Ia/Preco.php` (tokens → custo, com as duas faixas) e `app/Consultas/ConsumoDeIa.php` (total do mês; por pessoa entra no 62, e desde uma data, no 62a).
 - Modificar: `config/ia.php` com os preços; `ExtratorClaude::perguntar` grava o uso **antes** de olhar o `stopReason`, porque resposta cortada ou recusada também traz tokens. A pessoa vem do `LerPedido`, pelo `Context` do Laravel; os scripts de conferência gravam sem pessoa só no banco de testes.
 
-- [ ] Testes: custo das duas faixas; YouTube com fala grava duas linhas; resposta cortada e recusada gravam; erro da API sem resposta não grava; falha ao gravar o uso não perde a receita; excluir a conta deixa a linha sem pessoa; virada do mês em Brasília.
-- [ ] Commit: `Registro de uso da IA (passo 60)`.
+- [x] Testes: custo das duas faixas; YouTube com fala grava duas linhas; resposta cortada e recusada gravam; erro da API sem resposta não grava; falha ao gravar o uso não perde a receita; excluir a conta deixa a linha sem pessoa; virada do mês em Brasília.
+- [x] Commit: `Registro de uso da IA (passo 60)`.
 
 ### Passo 61: cota diária e teto mensal
 
 **Arquivos:**
-- Criar: migração `criar_tabela_configuracoes` (uma linha: `cota_diaria` 30, `teto_mensal_microdolares`) e `app/Models/Configuracao.php`.
+- Criar: migração `criar_tabela_configuracoes` (uma linha: `cota_diaria` 30, `teto_mensal_microdolares` 2.000.000) e `app/Models/Configuracao.php`.
 - Criar: `app/Ia/Limites.php`, o único lugar que decide se a leitura pode acontecer. Confere o teto antes da cota, para o teto estourado não gastar a leitura do dia.
 - Modificar: `LerPedido` troca a constante provisória e o `gastarLeitura` pelo `Limites`.
 - Motivos: "Você já usou as 30 leituras de hoje. Tente de novo amanhã." e "O app chegou ao limite de leituras deste mês. Tente de novo a partir do dia 1º.".
