@@ -2,6 +2,7 @@
 
 namespace App\Acoes;
 
+use App\Consultas\LinkNoLivro;
 use App\Models\Livro;
 use App\Models\PedidoDeImportacao;
 use App\Models\User;
@@ -31,8 +32,7 @@ class RegistrarPedido
                     return $anterior;
                 }
 
-                $chave = LinkCompartilhado::chave($link);
-                if ($chave && $this->jaEstaNoLivro($livro, $chave)) {
+                if ($link && LinkNoLivro::existe($livro, $link)) {
                     return null;
                 }
 
@@ -40,7 +40,7 @@ class RegistrarPedido
                     'livro_id' => $livro->id,
                     'origem' => $link ? PedidoDeImportacao::LINK : PedidoDeImportacao::FOTO,
                     'link' => $link,
-                    'link_chave' => $chave,
+                    'link_chave' => LinkCompartilhado::chave($link),
                     'envio' => $envio,
                 ]);
                 $pedido->forceFill(['user_id' => $usuario->id])->save();
@@ -61,16 +61,5 @@ class RegistrarPedido
     private function pedidos(User $usuario)
     {
         return PedidoDeImportacao::where('user_id', $usuario->id);
-    }
-
-    /** Numa receita do livro (fora da lixeira) ou num pedido que ainda vai virar receita. */
-    private function jaEstaNoLivro(Livro $livro, string $chave): bool
-    {
-        return PedidoDeImportacao::where(['livro_id' => $livro->id, 'link_chave' => $chave])
-            ->whereIn('situacao', PedidoDeImportacao::EM_ANDAMENTO)
-            ->exists()
-            // O link da receita pode ter sido digitado à mão: compara já limpo.
-            || $livro->receitas()->whereNotNull('link_origem')->pluck('link_origem')
-                ->contains(fn (string $link) => LinkCompartilhado::chave($link) === $chave);
     }
 }
