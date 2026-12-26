@@ -119,6 +119,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Excluir a conta: só pela `App\Acoes\ExcluirConta`. Depois de apagar o usuário, usar `logoutCurrentDevice()`: o `logout()` comum grava um token no usuário que já não existe. Tabela nova com dado pessoal precisa entrar nela.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Administração (passo 62, opção 1 de `docs/prototipos/administracao.png`): `/admin` com resumo e menu; pessoas, limites e convites em telas próprias. O consumo vem só do `ConsumoDeIa`; `uso_ia.leitura` é um código sorteado que junta as chamadas da mesma leitura. Valor em dólar na tela: `lib/dolar.ts`; digitado: `App\Support\Dolar`. Saldo (passo 62a): `SaldoDeIa::atual()->estimado()`, o último valor informado menos o gasto depois dele. A falta de crédito é reconhecida em `ExtratorClaude::semCredito` (a API não documenta o erro do pré-pago: conferir se um dia acontecer).
+- Avisos ao administrador (passo 63): só pela `App\Avisos\CaixaDeAvisos::gravar` (chave única por aviso; nunca lança erro). Quando avisar e os textos aprovados: `AvisosDeIa`, chamado pelo `bombocado:conferir-avisos` a cada 10 min. Quem envia é a tarefa `\Claude\Bom Bocado - Avisos` (`producao/enviar-avisos.sh`, testado por `scripts/conferir-enviar-avisos.sh`). Aviso novo: texto aprovado uma vez pelo Sergio. Teste de ponta a ponta: `scripts/avisos-de-teste.php`.
 
 ## Para a Fase 7 (resultado da Fase 0)
 
@@ -165,7 +166,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-26
 - Item: C-63 Caixa de avisos pela `agentes@`
-- Situação: C-62a pronto em `b7713c2`, ainda não enviado nem publicado. No ar está o C-62 (`13f834d`).
-- Próximo passo: com o OK do Sergio, enviar e publicar; depois o C-63, começando pelos textos dos avisos para ele aprovar (skill `emails`).
+- Situação: pronto em `3cfd237`, ainda não enviado nem publicado. A tarefa `\Claude\Bom Bocado - Avisos` está criada, **desligada**. No ar está o C-62a (`3481cdf`).
+- Próximo passo: com o OK do Sergio, enviar; pôr `IA_CHAVE_VENCE_EM=2027-07-01` no `.env` de produção; publicar; ligar a tarefa e conferir uma rodada (código 0). Depois o C-63a, começando pelas opções de layout.
 - Bloqueio: do Sergio: informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.

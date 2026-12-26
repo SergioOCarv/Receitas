@@ -12,7 +12,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
 
 ### Fase 8 – Limites de uso da IA
-- [ ] C-63 Caixa de avisos pela `agentes@`
 - [ ] C-63a Indicar alguém
 
 ### Fase 9 – Compartilhar como imagem
@@ -140,3 +139,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-61 Cota diária e teto mensal – 2026-12-26, `633ef72` (30 por dia e US$ 2 por mês; publicado em 2026-12-26)
 - [x] C-62 Tela de administração – 2026-12-26, `fcd204e` (opção 1; publicado em 2026-12-26)
 - [x] C-62a Saldo estimado da API – 2026-12-26, `b7713c2` (publicado em 2026-12-26; falta o Sergio informar o saldo real)
+- [x] C-63 Caixa de avisos pela `agentes@` – 2026-12-26, `3cfd237` (textos aprovados; teste entregue ao Outlook; falta publicar e ligar a tarefa)

@@ -27,12 +27,13 @@ A primeira publicação com o `leitor` demora mais: a imagem tem cerca de 1,3 GB
 | `segredos\` | `.env` (modelo: `env.producao.exemplo`) e `compose.env` (`BANCO_SENHA_ROOT=...`) |
 | `fotos\` | fotos das receitas e dos perfis (`storage/app/public` do Laravel) |
 | `paginas\` | fotos de páginas impressas à espera de leitura e conferência; privadas (`storage/app/private/paginas`) |
+| `avisos\` | avisos ao administrador à espera do envio; `enviados`, `falhou` e `envios.log` (`storage/app/private/avisos`) |
 | `backup\` | cópias do backup diário (Fase 11) |
 | `publicar.log` | histórico das publicações |
 
 ## Primeira publicação
 
-1. Crie `C:\Receitas-producao\` com as subpastas `segredos`, `fotos`, `paginas` e `backup` (o `codigo` é clonado pelo script).
+1. Crie `C:\Receitas-producao\` com as subpastas `segredos`, `fotos`, `paginas`, `avisos` e `backup` (o `codigo` é clonado pelo script).
 2. Copie `env.producao.exemplo` para `segredos\.env`. Deixe a `APP_KEY` vazia (o script gera).
 3. Crie `segredos\compose.env` com a linha `BANCO_SENHA_ROOT=<senha forte>` e ponha a **mesma** senha em `DB_PASSWORD` do `segredos\.env`.
 4. Rode `powershell -File producao\publicar.ps1 -WhatIf` para ver os passos, depois `-Primeira`.
@@ -59,6 +60,18 @@ reinicia a fila e confere se `http://localhost:8095/login` (com o host do `APP_U
 Os passos podem ser repetidos, e até lá a produção fica com o código novo sem os pacotes e as migrações.
 
 O backup antes de publicar entra na Fase 11, quando existir o comando de backup.
+
+## Avisos por e-mail
+
+O app só grava o aviso em `avisos\`. Quem envia, pela `agentes@`, é a tarefa `\Claude\Bom Bocado - Avisos`, a cada 10 minutos, com o
+`enviar-avisos.sh` (precisa do Outlook aberto na tela do notebook). O destinatário fica na tarefa. Criar ou recriar:
+
+```
+powershell -File producao\criar-tarefa-avisos.ps1 -Para <e-mail>
+```
+
+Aviso que falha é tentado de hora em hora por um dia e depois vai para `avisos\falhou`; o motivo fica em `avisos\envios.log`. Para mandar de novo,
+devolva o arquivo a `avisos\`. Trocou a chave da API: troque também o `IA_CHAVE_VENCE_EM` em `segredos\.env` e publique.
 
 ## Ver logs e reiniciar
 

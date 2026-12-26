@@ -1182,13 +1182,13 @@ Preço do Haiku 5.5, conferido na página oficial em 2026-12-26: US$ 0,10 por mi
 - Criar: `app/Avisos/CaixaDeAvisos.php`: grava um arquivo por aviso em `storage/app/private/avisos` (escreve com outro nome e renomeia, para a tarefa nunca ler pela metade), com assunto e texto simples. A tabela `avisos_enviados` tem uma chave única por aviso (ex.: `teto-80-2027-01`), para cada um sair uma vez só.
 - Avisos: teto em 80% e em 100% (um de cada por mês); saldo estimado abaixo de US$ 1 (um por saldo informado); falta de crédito (um por dia); chave da API a 30 dias do vencimento (`IA_CHAVE_VENCE_EM` no `.env`, conferida uma vez por dia no `agendador`).
 - Modificar: `producao/compose.yaml` com a pasta `C:\Receitas-producao\avisos`.
-- Criar: `producao/enviar-avisos.sh` e a tarefa `\Claude\Bom Bocado - Avisos` no notebook, a cada 10 minutos: envia com o `enviar-agentes.sh` e só então move o arquivo para `enviados`. Se falhar, tenta na próxima; depois de um dia, move para `falhou` e registra no log.
+- Criar: `producao/enviar-avisos.sh` e a tarefa `\Claude\Bom Bocado - Avisos` no notebook, a cada 10 minutos: envia com o `enviar-agentes.sh` e só então move o arquivo para `enviados`. Se falhar, tenta de novo de hora em hora (o Outlook às vezes envia e responde que falhou); depois de um dia, move para `falhou` e registra no log.
 - **O destinatário fica na tarefa, nunca no arquivo:** nem um erro no app consegue mandar e-mail a outra pessoa pela `agentes@`.
 - **Aprovação única dos textos** (skill `emails`): mostrar todos ao Sergio com `--simular` antes de ligar a tarefa. Fora da produção, nada é enviado.
 
-- [ ] Testes: cada aviso sai uma vez; passar de 70% direto para 100% manda só o de 100%; mudar o teto não repete aviso do mês; pasta sem permissão não derruba a leitura da receita.
-- [ ] Um aviso de teste de ponta a ponta, com o OK do Sergio.
-- [ ] Commit: `Caixa de avisos (passo 63)`.
+- [x] Testes: cada aviso sai uma vez; passar de 70% direto para 100% manda só o de 100%; mudar o teto não repete aviso do mês; pasta sem permissão não derruba a leitura da receita.
+- [x] Um aviso de teste de ponta a ponta, com o OK do Sergio.
+- [x] Commit: `Caixa de avisos (passo 63)`.
 
 ### Passo 63a: indicar alguém
 
