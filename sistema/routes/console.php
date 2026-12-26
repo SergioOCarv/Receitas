@@ -11,3 +11,6 @@ Artisan::command('inspire', function () {
 // Tira de vez as receitas com mais de 30 dias na lixeira (P47). Na produção, o contêiner
 // `agendador` roda o `schedule:work`.
 Schedule::command('model:prune')->daily();
+
+// Envios do Compartilhar guardados ou parados no meio (passo 56).
+Schedule::command('bombocado:retomar-importacoes')->everyTenMinutes();

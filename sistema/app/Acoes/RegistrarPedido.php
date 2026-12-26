@@ -3,6 +3,7 @@
 namespace App\Acoes;
 
 use App\Consultas\LinkNoLivro;
+use App\Jobs\LerPedido;
 use App\Models\Livro;
 use App\Models\PedidoDeImportacao;
 use App\Models\User;
@@ -24,7 +25,7 @@ class RegistrarPedido
         $gravados = [];
 
         try {
-            return DB::transaction(function () use ($usuario, $livro, $envio, $link, $fotos, &$gravados) {
+            $pedido = DB::transaction(function () use ($usuario, $livro, $envio, $link, $fotos, &$gravados) {
                 // Um de cada vez por livro: dois envios juntos do mesmo link não passam os dois.
                 Livro::whereKey($livro->id)->lockForUpdate()->first();
 
@@ -56,6 +57,13 @@ class RegistrarPedido
             Storage::disk('local')->delete($gravados);
             throw $erro;
         }
+
+        // Só depois de gravado: a fila pode começar na hora.
+        if ($pedido?->wasRecentlyCreated) {
+            LerPedido::enviar($pedido);
+        }
+
+        return $pedido;
     }
 
     private function pedidos(User $usuario)

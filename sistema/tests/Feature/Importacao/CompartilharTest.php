@@ -9,6 +9,7 @@ use App\Models\Receita;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -30,6 +31,7 @@ class CompartilharTest extends TestCase
     {
         parent::setUp();
 
+        Queue::fake(); // a leitura do pedido está no LerPedidoTest
         Storage::fake('local');
         Storage::fake('public');
         $this->ana = app(CriarConta::class)->executar('Ana', 'ana@example.com', 'senha-bem-segura-1');

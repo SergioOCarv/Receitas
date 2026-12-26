@@ -8,6 +8,7 @@ use App\Consultas\LinkNoLivro;
 use App\Models\Livro;
 use App\Models\Receita;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -17,6 +18,13 @@ class LinkNoLivroTest extends TestCase
     use RefreshDatabase;
 
     private const POST = 'https://www.instagram.com/reel/Abc/';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake(); // a leitura do pedido está no LerPedidoTest
+    }
 
     public function test_o_link_curto_e_reconhecido_pelo_endereco_final(): void
     {

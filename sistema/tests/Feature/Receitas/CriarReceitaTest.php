@@ -153,6 +153,13 @@ class CriarReceitaTest extends TestCase
         $this->assertSame('https://www.exemplo.com/bolo', $receita->link_origem);
     }
 
+    public function test_ingrediente_que_cresce_na_busca_cabe_na_coluna(): void
+    {
+        $this->enviar(['titulo' => 'Bolo', 'ingredientes' => str_repeat('ß', 300)])->assertSessionHasNoErrors();
+
+        $this->assertSame(300, mb_strlen($this->ultima()->ingredientes[0]->nome_busca));
+    }
+
     public function test_salvar_rascunho_ou_como_receita(): void
     {
         $this->enviar(['titulo' => 'Pela metade', 'rascunho' => true])

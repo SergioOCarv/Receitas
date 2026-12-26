@@ -33,7 +33,7 @@ class SalvarReceita
                 $receita->ingredientes()->create([
                     'ordem' => $ordem,
                     'texto' => $texto,
-                    'nome_busca' => TextoDeBusca::normalizar($texto),
+                    'nome_busca' => mb_substr(TextoDeBusca::normalizar($texto), 0, 300), // "ß" vira "ss" e passaria da coluna
                 ]);
             }
 

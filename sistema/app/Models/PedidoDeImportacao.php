@@ -17,6 +17,13 @@ class PedidoDeImportacao extends Model
 
     public const LENDO = 'lendo';
 
+    public const PRONTO = 'pronto';
+
+    public const RASCUNHO = 'rascunho';
+
+    /** O link levou a um post que já estava no livro. */
+    public const REPETIDO = 'repetido';
+
     /** Ainda vai virar receita. */
     public const EM_ANDAMENTO = [self::RECEBIDO, self::LENDO];
 
@@ -38,6 +45,25 @@ class PedidoDeImportacao extends Model
     public function livro(): BelongsTo
     {
         return $this->belongsTo(Livro::class);
+    }
+
+    /** O livro pedido; se ele acabou ou a pessoa saiu dele, o pessoal. */
+    public function destino(): Livro
+    {
+        $livro = $this->livro()->first();
+
+        return $livro?->temMembro($this->usuario) ? $livro : $this->usuario->livroPessoal;
+    }
+
+    /** Título do rascunho que não chegou a ser lido. */
+    public function nomeProvisorio(): string
+    {
+        return match (true) {
+            $this->origem === self::FOTO => 'Receita da foto',
+            str_contains((string) parse_url((string) $this->link, PHP_URL_HOST), 'instagram.com') => 'Receita do Instagram',
+            str_contains((string) parse_url((string) $this->link, PHP_URL_HOST), 'youtube.com') => 'Receita do YouTube',
+            default => 'Receita de um site',
+        };
     }
 
     public function paginas(): HasMany
