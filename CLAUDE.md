@@ -100,6 +100,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Lixeira: `LixeiraController`; a limpeza é o `model:prune` diário (`Receita::prunable`, fotos saem no `pruning`), agendado em `routes/console.php`; "Apagar de vez" usa o mesmo `prune()`.
 - Compartilhar (passo 50): o `sw.js` guarda o envio do Android no Cache do celular (até 1 hora), e `pages/importacao/Compartilhar.vue` o manda para `importacoes`; os nomes do Cache são os mesmos em `sw.js` e `lib/compartilhado.ts`. Vira um `PedidoDeImportacao` pela `App\Acoes\RegistrarPedido`. Link: achar, limpar e comparar só por `App\Support\LinkCompartilhado`. Fotos das páginas no disco `local` (privado).
 - Abrir link de fora: só pelo `App\Leitura\BuscadorSeguro` (recusa a rede de casa e conecta no IP conferido), nunca `Http::get` nem `file_get_contents`. A falha é `FalhaDeLeitura`, com o motivo pronto para o rascunho. Conferir com `scripts/conferir-buscador.php <link>`.
+- Sites: `App\Leitura\LeitorDeSite` junta os dados estruturados (`Recipe` do schema.org) e o texto da página, até 30 mil caracteres; recusa páginas com mais de 50 mil marcações (prendem a fila). Conferir com sites reais: `scripts/dc.sh php ../scripts/conferir-leitores.php <link>...`.
 - Instagram: `App\Leitura\LeitorDoInstagram` pede a legenda ao contêiner `leitor` (`producao/leitor/`: Node + Chromium sem tela, só acha endereços do Instagram, rede só com a `fila`). Testes: `npm test` em `producao/leitor`; posts reais: `scripts/conferir-leitor.sh <link>...` (sobe e remove um leitor próprio; não rodar junto com o `testes.sh`, porque o WSL não responde a tempo). Link repetido: `App\Consultas\LinkNoLivro`, com o endereço final do post.
 - IA: só pela interface `App\Ia\ExtratorDeReceita` (`ExtratorClaude`, SDK oficial PHP, `config/ia.php`). A resposta é conferida de novo em `ReceitaExtraida`, e `dados()` já sai no formato do `SalvarReceita`. Toda falha é `FalhaDeLeitura` com o motivo. Mexeu nas instruções: `scripts/conferir-ia.php <texto>...` (gasta da API; os textos de exemplo são `pesquisa/saida/*.entrada.txt`) e comparar quantidade por quantidade.
 - Fila da importação: `App\Jobs\LerPedido` (enviar só por `LerPedido::enviar`), que grava pela `App\Acoes\CriarReceitaDoPedido`. Leitor novo entra em `App\Leitura\Leitores::para`; sem leitor, o pedido fica guardado em `recebido`, e o `bombocado:retomar-importacoes` (a cada 10 min) o lê quando houver. O `retry_after` da fila (240) tem de ser maior que o `--timeout` (180). Do link à receita, de verdade: `scripts/ensaio-importacao.sh <link>...` (gasta da API). Nos testes, `Queue::fake()` em quem cria pedido; `Http::preventStrayRequests()` vale para todos.
@@ -150,8 +151,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-56 Tudo junto na fila (pronto; falta publicar)
-- Situação: C-51, C-54, C-55, C-56, C-114 e C-117 prontos e testados, sem publicar. Na produção há 3 pedidos em `recebido`: o do Instagram será lido sozinho depois de publicar; foto e YouTube esperam o C-55a e o C-53.
-- Próximo passo: publicar (com o OK do Sergio; a imagem do `leitor` tem 1,3 GB) e conferir o pedido do Instagram. Depois, C-52 e C-53 (com o C-116); o C-57 mostra o motivo do rascunho na tela.
-- Bloqueio: nenhum. No C-50a falta o Sergio enviar um site comum.
+- Item: C-53 Leitor do YouTube (o C-52 está pronto; falta publicar)
+- Situação: publicado até o C-56 em 2026-12-26 (`bc6652f`); o post do Instagram de 24/12 virou receita na produção. O C-52 (sites) está pronto, testado e sem publicar. Ainda guardados na produção: a foto (C-55a) e o YouTube (C-53).
+- Próximo passo: publicar o C-52 (com o OK do Sergio), e ele envia um site comum pelo celular (fecha o C-50a). Depois, C-53 com o C-116.
+- Bloqueio: nenhum.
 - Prazos: chave da API vence em 01/07/2027.

@@ -8,7 +8,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fase 7 – Adicionar pelo Compartilhar
 - [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular (foto, Instagram e YouTube chegaram em 24/12, depois da correção `1acab1a`; falta enviar um site comum)
-- [ ] C-52 Leitor de sites
 - [ ] C-53 Leitor do YouTube
 - [ ] C-55a 🙋 Leitura de foto de página impressa (3 fotos novas do Sergio)
 - [ ] C-56a "Fotografar receita" no "+"
@@ -132,9 +131,10 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ### Fase 7 – Adicionar pelo Compartilhar
 - [x] C-49 Detalhar a fase – 2026-12-24, `6c2d6b8` (P56 a P60 = 1; leitura de foto testada)
 - [x] C-50 App no menu Compartilhar – 2026-12-24, `49e8eaf`, publicado
-- [x] C-51 Leitura segura da página – 2026-12-26, `9a5243e` (ainda não publicada; nada a usa até o C-56)
-- [x] C-54 Leitor do Instagram – 2026-12-26, `ef03058` (contêiner `leitor`; ainda não publicado)
+- [x] C-51 Leitura segura da página – 2026-12-26, `9a5243e`, publicada
+- [x] C-52 Leitor de sites – 2026-12-26, `e7ccc4c` (3 sites reais lidos e extraídos pela IA, cerca de US$ 0,001 cada; ainda não publicado)
+- [x] C-54 Leitor do Instagram – 2026-12-26, `ef03058` (contêiner `leitor`), publicado
 - [x] C-55 Chamada ao Claude Haiku – 2026-12-26, `150b0d6` (10 textos reais conferidos, cerca de US$ 0,0007 cada)
-- [x] C-56 Tudo junto na fila – 2026-12-26, `07f572a` (links do Instagram; ensaio com posts reais; ainda não publicado. Fotos: C-55a; sites: C-52; YouTube: C-53)
+- [x] C-56 Tudo junto na fila – 2026-12-26, `07f572a` (links do Instagram; publicado; o post enviado em 24/12 virou receita na produção. Fotos: C-55a; YouTube: C-53)
 - [x] C-114 Corte do `nome_busca` em 300 caracteres – 2026-12-26, `07f572a`
-- [x] C-117 Pacotes com avisos de segurança atualizados – 2026-12-26, `e3fdf4e` (`composer audit` limpo; no npm sobram 12 avisos moderados, só em ferramentas de desenvolvimento; ainda não publicado)
+- [x] C-117 Pacotes com avisos de segurança atualizados – 2026-12-26, `e3fdf4e` (`composer audit` limpo; no npm sobram 12 avisos moderados, só em ferramentas de desenvolvimento), publicado

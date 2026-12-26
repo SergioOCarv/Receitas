@@ -1006,9 +1006,9 @@ Decisões minhas neste passo:
 - Criar: `app/Leitura/Leitor.php` (interface: recebe o link, devolve `TextoLido` com texto, endereço final e endereço da foto) e `app/Leitura/LeitorDeSite.php`: a entrada `Recipe` mais completa do JSON-LD e o texto limpo da página (sem *scripts* e menus, até 30 mil caracteres); foto do JSON-LD ou da `og:image`.
 - Testes: `tests/Unit/LeitorDeSiteTest.php`, com páginas pequenas escritas para o teste (não cópias dos sites).
 
-- [ ] Testes: JSON-LD simples, dentro de `@graph`, com seções, com duas entradas `Recipe` e com um bloco inválido; notícia sem JSON-LD; acentos em entidades HTML e em página que não é UTF-8.
-- [ ] Conferência com os 3 sites do passo 1 (`scripts/conferir-leitores.php`).
-- [ ] Commit: `Leitor de sites (passo 52)`.
+- [x] Testes: JSON-LD simples, dentro de `@graph`, com seções, com duas entradas `Recipe` e com um bloco inválido; notícia sem JSON-LD; acentos em entidades HTML e em página que não é UTF-8.
+- [x] Conferência com os 3 sites do passo 1 (`scripts/conferir-leitores.php`).
+- [x] Commit: `Leitor de sites (passo 52)`.
 
 ### Passo 53: leitor do YouTube
 

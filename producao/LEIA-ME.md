@@ -47,6 +47,9 @@ O script pede para digitar `producao`, atualiza o código (`main`, só avanço s
 roda o `composer`, compila o front-end num contêiner Node descartável, migra o banco, gera os caches,
 reinicia a fila e confere se `http://localhost:8095/login` (com o host do `APP_URL`) responde 200. Recusa se `codigo\` tiver mudança local.
 
+**Parou no meio** (por exemplo, `Wsl/Service/WSAETIMEDOUT` depois de montar uma imagem): rode de novo logo em seguida, sem outro trabalho no Docker.
+Os passos podem ser repetidos, e até lá a produção fica com o código novo sem os pacotes e as migrações.
+
 O backup antes de publicar entra na Fase 11, quando existir o comando de backup.
 
 ## Ver logs e reiniciar
