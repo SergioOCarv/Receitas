@@ -8,6 +8,7 @@ use App\Acoes\SalvarFotoReceita;
 use App\Consultas\LinkNoLivro;
 use App\Ia\ExtratorClaude;
 use App\Ia\ExtratorDeReceita;
+use App\Ia\Limites;
 use App\Ia\ReceitaExtraida;
 use App\Ia\SemReceita;
 use App\Leitura\BuscadorSeguro;
@@ -18,14 +19,12 @@ use App\Leitura\Leitores;
 use App\Leitura\TextoLido;
 use App\Models\PaginaDoPedido;
 use App\Models\PedidoDeImportacao;
-use App\Models\User;
 use App\Support\LinkCompartilhado;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Context;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -36,9 +35,6 @@ use Throwable;
 class LerPedido implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
-
-    /** Provisório: o limite ajustável vem no passo 61. */
-    private const LEITURAS_POR_DIA = 30;
 
     /** Segundos em que o mesmo pedido não entra de novo na fila. */
     public int $uniqueFor = 600;
@@ -81,7 +77,7 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
         Context::addHidden(ExtratorClaude::USUARIO, $pedido->user_id);
         $lido = null;
         try {
-            $this->gastarLeitura($pedido->usuario);
+            Limites::gastarLeitura($pedido->usuario);
 
             if ($pedido->origem === PedidoDeImportacao::FOTO) {
                 $paginas = $pedido->paginas->map(fn (PaginaDoPedido $pagina) => app(PrepararPagina::class)->executar($pagina));
@@ -146,15 +142,6 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
         $pedido->refresh();
 
         return $mudou === 1;
-    }
-
-    private function gastarLeitura(User $usuario): void
-    {
-        $chave = "leituras|{$usuario->id}|".now('America/Sao_Paulo')->toDateString();
-
-        if (! RateLimiter::attempt($chave, self::LEITURAS_POR_DIA, fn () => true, 86_400)) {
-            throw new FalhaDeLeitura('Você já usou as '.self::LEITURAS_POR_DIA.' leituras de hoje. Tente de novo amanhã.');
-        }
     }
 
     /** @return ?array{foto: string, miniatura: string} nulo se não houver foto ou se ela falhar: a receita entra sem capa */

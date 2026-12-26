@@ -1,9 +1,10 @@
 <?php
 
 // Envios do Compartilhar do usuário de teste, sem internet nem IA, para o capturar-rascunho.mjs (só no banco de TESTES).
-// Uso: scripts/dc.sh php ../scripts/leituras-de-teste.php criar|terminar
+// Uso: scripts/dc.sh php ../scripts/leituras-de-teste.php criar|terminar|limites
 //      criar: um rascunho cuja leitura falhou e um link ainda sendo lido. terminar: conclui o que estiver sendo lido,
 //      links e fotos (as fotos são mandadas pela tela: ver capturar-conferir.mjs).
+//      limites: dois rascunhos, um parado pela cota do dia e outro pelo teto do mês; mostra os endereços.
 // Antes: usuario-teste.php criar e receitas-de-teste.php criar (que também apaga o que este cria).
 require __DIR__.'/../sistema/vendor/autoload.php';
 (require __DIR__.'/../sistema/bootstrap/app.php')->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -12,6 +13,7 @@ use App\Acoes\CriarReceitaDoPedido;
 use App\Ia\ReceitaExtraida;
 use App\Models\PedidoDeImportacao;
 use App\Models\User;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 if (app()->environment('production')) {
@@ -29,6 +31,29 @@ if (($argv[1] ?? '') === 'criar') {
         if ($n === 'falhou') {
             $criar->rascunho($pedido, 'O Instagram pediu login para mostrar o post.');
         }
+    }
+} elseif (($argv[1] ?? '') === 'limites') {
+    $limites = App\Models\Configuracao::atual();
+    foreach (['cota', 'teto'] as $qual) {
+        $pedido = PedidoDeImportacao::forceCreate([
+            'user_id' => $usuario->id, 'livro_id' => $usuario->livroPessoal->id, 'origem' => 'link', 'situacao' => 'recebido',
+            'link' => "https://www.instagram.com/reel/{$qual}/", 'envio' => (string) Str::uuid(),
+        ]);
+        // O limite estoura só durante este trabalho, que nem chega a abrir o link.
+        $chave = App\Ia\Limites::chaveDoDia($usuario);
+        $uso = null;
+        if ($qual === 'cota') {
+            RateLimiter::increment($chave, 86_400, $limites->cota_diaria);
+        } else {
+            $uso = App\Models\UsoDeIa::create(['modelo' => 'teste', 'tokens_entrada' => 1, 'tokens_saida' => 1, 'custo_microdolares' => $limites->teto_mensal_microdolares]);
+        }
+        try {
+            app()->call([new App\Jobs\LerPedido($pedido->id), 'handle']);
+        } finally {
+            $uso?->delete();
+            RateLimiter::clear($chave);
+        }
+        echo "{$qual}: receitas/{$pedido->receita->id}\n";
     }
 } else {
     foreach (PedidoDeImportacao::where('user_id', $usuario->id)->whereIn('situacao', PedidoDeImportacao::EM_ANDAMENTO)->get() as $pedido) {
