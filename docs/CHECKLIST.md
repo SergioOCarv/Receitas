@@ -12,7 +12,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
 
 ### Fase 8 – Limites de uso da IA
-- [ ] C-59 Detalhar a fase
+- [ ] C-59 Detalhar a fase (escrito no plano; faltam as respostas P61 a P64)
 - [ ] C-60 Registro de uso
 - [ ] C-61 Cota diária e teto mensal
 - [ ] C-62 Tela de administração
@@ -134,7 +134,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-55 Chamada ao Claude Haiku – 2026-12-26, `150b0d6` (10 textos reais conferidos, cerca de US$ 0,0007 cada)
 - [x] C-56 Tudo junto na fila – 2026-12-26, `07f572a` (links do Instagram; publicado; o post enviado em 24/12 virou receita na produção. Fotos: C-55a; YouTube: C-53)
 - [x] C-56a "Fotografar receita" no "+" – 2026-12-26, `e8eb2b3` (botões da opção 3, tela da opção 1; publicado em 2026-12-26; falta o Sergio testar a câmera)
-- [x] C-56b Conferir a receita lida de uma foto – 2026-12-26, `5ffb1a9` (opção 1; falta publicar)
+- [x] C-56b Conferir a receita lida de uma foto – 2026-12-26, `5ffb1a9` (opção 1; publicado em 2026-12-26; falta o Sergio testar no celular)
 - [x] C-57 Aviso e conclusão de rascunhos – 2026-12-26, `f809dfe` (publicado em 2026-12-26)
 - [x] C-114 Corte do `nome_busca` em 300 caracteres – 2026-12-26, `07f572a`
 - [x] C-117 Pacotes com avisos de segurança atualizados – 2026-12-26, `e3fdf4e` (`composer audit` limpo; no npm sobram 12 avisos moderados, só em ferramentas de desenvolvimento), publicado

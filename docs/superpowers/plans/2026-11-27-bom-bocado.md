@@ -1111,3 +1111,94 @@ Decisões minhas neste passo:
 - [ ] Publicar, com o OK do Sergio, e conferir que os pedidos guardados desde o 50a foram lidos.
 - [ ] No celular: 5 links (Instagram, YouTube e sites, um deles em inglês), uma receita de revista fotografada pelo "+", uma em 2 fotos e uma foto compartilhada pela Galeria. Conferir as quantidades e tocar em "Conferi".
 - [ ] Atualizar o `docs/permissoes.md`, o README, o `CLAUDE.md` e o checklist. Commit.
+
+---
+
+## Detalhe técnico – Fase 8
+
+Escrito no passo 59 (2026-12-26). **P61 a P64 esperam a resposta do Sergio**; o texto abaixo segue a opção recomendada (1) de cada uma.
+- **P61, moeda do teto mensal:** 1 = dólar, a mesma do saldo e da cobrança da API (muda o design 5.5, que diz reais).
+- **P62, valor inicial do teto:** 1 = US$ 2 por mês, cerca de 2.000 leituras a US$ 0,001.
+- **P63, rascunho parado pelo limite:** 1 = a pessoa toca em "Ler de novo" quando o limite voltar.
+- **P64, quem recebe os avisos:** 1 = `computador@ipsim.com.br`.
+
+Decisões minhas neste passo:
+- **A cota conta leituras; o custo conta chamadas.** Um vídeo do YouTube pode fazer duas chamadas à IA numa leitura só. "Ler de novo" gasta outra leitura (P60).
+- **A cota vale para todos**, inclusive o administrador. O dia vira à meia-noite de Brasília, e o mês, no dia 1º, também em Brasília.
+- **O registro não diz qual receita foi lida.** Guarda a pessoa, a data, os tokens e o custo. A Administração mostra, por pessoa, só o número de leituras e o custo do mês.
+- **Conta excluída:** o registro fica sem a pessoa (`user_id` nulo), para o total do mês e o saldo continuarem certos.
+- **O custo é estimado:** chamada que cai sem resposta não informa os tokens e fica de fora. O teto pode ser ultrapassado pelo custo de uma leitura, porque o preço só se sabe depois.
+- **Bloquear alguém** já tira a pessoa do app no próximo toque (`RecusarBloqueado`) e segura os envios dela. As receitas dela nos livros compartilhados continuam lá. O administrador não bloqueia a si mesmo.
+
+Preço do Haiku 5.5, conferido na página oficial em 2026-12-26: US$ 0,10 por milhão de tokens de entrada e US$ 0,50 de saída; acima de 100 mil tokens de entrada na chamada, US$ 0,50 e US$ 2,50. As páginas de preço e de erros não citam consulta de saldo pela API.
+
+### Passo 60: registro de cada chamada à IA
+
+**Arquivos:**
+- Criar: migração `criar_tabela_uso_ia`: `user_id` (nulo se a conta sair), `modelo`, `tokens_entrada`, `tokens_saida`, `custo_microdolares` (inteiro: milionésimos de dólar, sem erro de arredondamento), `criado_em` (com índice).
+- Criar: `app/Models/UsoDeIa.php`, `app/Ia/Preco.php` (tokens → custo, com as duas faixas) e `app/Consultas/ConsumoDeIa.php` (total do mês, por pessoa e desde uma data).
+- Modificar: `config/ia.php` com os preços; `ExtratorClaude::perguntar` grava o uso **antes** de olhar o `stopReason`, porque resposta cortada ou recusada também traz tokens. A pessoa vem do `LerPedido`, pelo `Context` do Laravel; os scripts de conferência gravam sem pessoa só no banco de testes.
+
+- [ ] Testes: custo das duas faixas; YouTube com fala grava duas linhas; resposta cortada e recusada gravam; erro da API sem resposta não grava; falha ao gravar o uso não perde a receita; excluir a conta deixa a linha sem pessoa; virada do mês em Brasília.
+- [ ] Commit: `Registro de uso da IA (passo 60)`.
+
+### Passo 61: cota diária e teto mensal
+
+**Arquivos:**
+- Criar: migração `criar_tabela_configuracoes` (uma linha: `cota_diaria` 30, `teto_mensal_microdolares`) e `app/Models/Configuracao.php`.
+- Criar: `app/Ia/Limites.php`, o único lugar que decide se a leitura pode acontecer. Confere o teto antes da cota, para o teto estourado não gastar a leitura do dia.
+- Modificar: `LerPedido` troca a constante provisória e o `gastarLeitura` pelo `Limites`.
+- Motivos: "Você já usou as 30 leituras de hoje. Tente de novo amanhã." e "O app chegou ao limite de leituras deste mês. Tente de novo a partir do dia 1º.".
+
+- [ ] Testes: a 30ª passa e a 31ª vira rascunho com o motivo, sem chamar o leitor nem a IA; mudar a cota vale na hora; teto igual ou acima para todos e não gasta a cota; cota zero e teto zero param tudo; virada do dia e do mês em Brasília; "Ler de novo" funciona depois da virada.
+- [ ] Captura do rascunho com cada motivo.
+- [ ] Commit: `Cota diária e teto mensal da IA (passo 61)`.
+
+### Passo 62: tela de administração
+
+**Arquivos:**
+- **Antes do código:** opções em `docs/prototipos/administracao.png`, já com o lugar do saldo (62a) e das indicações (63a).
+- Criar: `Admin/PainelController.php` (`GET admin`), `Admin/UsuarioController.php` (bloquear e desbloquear), `Admin/LimiteController.php` (`PUT admin/limites`) e `pages/admin/Painel.vue`. "Administração" nas opções do usuário passa a abrir o painel, que leva aos convites.
+- Bloquear encerra as sessões da pessoa (`EncerrarOutrasSessoes`); desbloquear põe na fila os envios que ficaram esperando.
+
+- [ ] Testes: todas as rotas dão 403 a quem não é administrador; bloquear e desbloquear; não bloqueia a si mesmo; limites fora da faixa (cota de 0 a 500, teto de 0 a US$ 100) são recusados; o consumo soma certo e não mostra títulos nem links.
+- [ ] Capturas claras e escuras.
+- [ ] Commit: `Tela de administração (passo 62)`.
+
+### Passo 62a: saldo estimado da API
+
+**Arquivos:**
+- Criar: migração `criar_tabela_saldos_ia` (`user_id`, `valor_microdolares`, `informado_em`), `app/Models/SaldoDeIa.php` e `Admin/SaldoController.php` (`POST admin/saldo`).
+- Saldo estimado = último valor informado menos o custo registrado depois dele. A tela diz sempre "estimado" e a data do valor informado; tocar abre `https://platform.claude.com/spending/billing` no navegador.
+- Modificar: `ExtratorClaude::falhaDaApi` separa a falta de crédito ou o limite de gasto dos outros erros 4xx. A documentação traz `402 billing_error` e `400` com `enforced_spend_limit_reached`, mas não diz qual vem quando o crédito pré-pago acaba. Os dois contam, e também o `400` cuja mensagem fala do saldo. O motivo para a pessoa não cita dinheiro.
+
+- [ ] Testes: a conta do saldo; valor novo recomeça a conta; aceita vírgula e recusa negativo; sem valor informado, a tela pede um; cada forma de erro de crédito vira rascunho com o motivo certo; 403 a quem não é administrador.
+- [ ] Capturas claras e escuras.
+- [ ] Commit: `Saldo estimado da API (passo 62a)`.
+
+### Passo 63: caixa de avisos pela `agentes@`
+
+**Arquivos:**
+- Criar: `app/Avisos/CaixaDeAvisos.php`: grava um arquivo por aviso em `storage/app/private/avisos` (escreve com outro nome e renomeia, para a tarefa nunca ler pela metade), com assunto e texto simples. A tabela `avisos_enviados` tem uma chave única por aviso (ex.: `teto-80-2027-01`), para cada um sair uma vez só.
+- Avisos: teto em 80% e em 100% (um de cada por mês); saldo estimado abaixo de US$ 1 (um por saldo informado); falta de crédito (um por dia); chave da API a 30 dias do vencimento (`IA_CHAVE_VENCE_EM` no `.env`, conferida uma vez por dia no `agendador`).
+- Modificar: `producao/compose.yaml` com a pasta `C:\Receitas-producao\avisos`.
+- Criar: `producao/enviar-avisos.sh` e a tarefa `\Claude\Bom Bocado - Avisos` no notebook, a cada 10 minutos: envia com o `enviar-agentes.sh` e só então move o arquivo para `enviados`. Se falhar, tenta na próxima; depois de um dia, move para `falhou` e registra no log.
+- **O destinatário fica na tarefa, nunca no arquivo:** nem um erro no app consegue mandar e-mail a outra pessoa pela `agentes@`.
+- **Aprovação única dos textos** (skill `emails`): mostrar todos ao Sergio com `--simular` antes de ligar a tarefa. Fora da produção, nada é enviado.
+
+- [ ] Testes: cada aviso sai uma vez; passar de 70% direto para 100% manda só o de 100%; mudar o teto não repete aviso do mês; pasta sem permissão não derruba a leitura da receita.
+- [ ] Um aviso de teste de ponta a ponta, com o OK do Sergio.
+- [ ] Commit: `Caixa de avisos (passo 63)`.
+
+### Passo 63a: indicar alguém
+
+**Arquivos:**
+- **Antes do código:** opções do formulário em `docs/prototipos/indicar.png`.
+- Criar: migração `criar_tabela_indicacoes` (`indicado_por_id`, `nome`, `email`, `situacao`), `app/Models/Indicacao.php`, `IndicacaoController.php`, `Admin/IndicacaoController.php` e `pages/conta/Indicar.vue`.
+- "Convidar" usa a `App\Acoes\EnviarConvite`, sem caminho novo; "Recusar" não avisa ninguém. O aviso sai pela caixa de avisos.
+- **A resposta à pessoa é sempre a mesma**, mesmo que o e-mail já tenha conta, convite ou indicação: o app não revela quem usa o Bom Bocado. Nesses casos nada é gravado.
+- Modificar: `ExcluirConta` apaga as indicações feitas pela pessoa e as que têm o e-mail dela.
+
+- [ ] Testes: até 5 por dia; repetido não grava e responde igual; convidar e recusar; toque duplo manda um convite; nome com quebra de linha não muda o e-mail do aviso; 403 a quem não é administrador; exclusão da conta.
+- [ ] Capturas claras e escuras.
+- [ ] Commit: `Indicar alguém (passo 63a)`.

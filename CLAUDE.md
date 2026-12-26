@@ -159,8 +159,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-56b Conferir a receita lida de uma foto (código pronto em `5ffb1a9`)
-- Situação: testado no Docker, com captura; ainda não enviado nem publicado. No ar está o C-56a (`3de4541`).
-- Próximo passo: com o OK do Sergio, enviar e publicar; depois ele testa "Tirar foto" e "Conferi" no celular (o "Pavê moça" de 24/12 já deve mostrar o aviso). Em seguida, C-59.
-- Bloqueio: faltam as 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, e direto da câmera), a conferir com o `conferir-ia.php`; no C-50a, falta ele enviar um site comum; o C-58 é dele.
+- Item: C-59 Detalhar a Fase 8 (limites de uso da IA)
+- Situação: C-56b publicado (`a42b413`). O detalhe da Fase 8 está no fim do plano, com P61 a P64 à espera do Sergio.
+- Próximo passo: acertar o plano e o design (5.5) com as respostas, fechar o C-59 e fazer o C-60 (registro de uso, sem tela).
+- Bloqueio: do Sergio: P61 a P64; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.
