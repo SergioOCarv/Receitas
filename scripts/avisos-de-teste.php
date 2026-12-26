@@ -2,7 +2,7 @@
 
 // Um aviso de verdade (80% do limite) com gasto inventado, para testar o envio de ponta a ponta (só no banco de TESTES).
 // Uso: scripts/dc.sh php ../scripts/avisos-de-teste.php criar|apagar
-// Depois do "criar": bash producao/enviar-avisos.sh <e-mail> sistema/storage/app/private/avisos
+// Depois do "criar": bash producao/enviar-avisos.sh <e-mail> sistema/storage/app/private/avisos <pasta temporária>
 require __DIR__.'/../sistema/vendor/autoload.php';
 (require __DIR__.'/../sistema/bootstrap/app.php')->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 

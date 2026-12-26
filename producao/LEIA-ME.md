@@ -27,7 +27,9 @@ A primeira publicação com o `leitor` demora mais: a imagem tem cerca de 1,3 GB
 | `segredos\` | `.env` (modelo: `env.producao.exemplo`) e `compose.env` (`BANCO_SENHA_ROOT=...`) |
 | `fotos\` | fotos das receitas e dos perfis (`storage/app/public` do Laravel) |
 | `paginas\` | fotos de páginas impressas à espera de leitura e conferência; privadas (`storage/app/private/paginas`) |
-| `avisos\` | avisos ao administrador à espera do envio; `enviados`, `falhou` e `envios.log` (`storage/app/private/avisos`) |
+| `avisos\` | avisos ao administrador que o app acabou de gravar (`storage/app/private/avisos`) |
+| `avisos-envio\` | controle do envio, fora do alcance dos contêineres: `fila`, `enviados`, `falhou` e `envios.log` |
+| `tarefas\` | cópia do `enviar-avisos.sh` que o Windows executa, também fora do alcance dos contêineres |
 | `backup\` | cópias do backup diário (Fase 11) |
 | `publicar.log` | histórico das publicações |
 
@@ -64,14 +66,14 @@ O backup antes de publicar entra na Fase 11, quando existir o comando de backup.
 ## Avisos por e-mail
 
 O app só grava o aviso em `avisos\`. Quem envia, pela `agentes@`, é a tarefa `\Claude\Bom Bocado - Avisos`, a cada 10 minutos, com o
-`enviar-avisos.sh` (precisa do Outlook aberto na tela do notebook). O destinatário fica na tarefa. Criar ou recriar:
+`enviar-avisos.sh` (precisa do Outlook aberto na tela do notebook). O destinatário fica na tarefa. Criar ou recriar (também depois de mudar o `enviar-avisos.sh`), sempre da pasta do projeto:
 
 ```
 powershell -File producao\criar-tarefa-avisos.ps1 -Para <e-mail>
 ```
 
-Aviso que falha é tentado de hora em hora por um dia e depois vai para `avisos\falhou`; o motivo fica em `avisos\envios.log`. Para mandar de novo,
-devolva o arquivo a `avisos\`. Trocou a chave da API: troque também o `IA_CHAVE_VENCE_EM` em `segredos\.env` e publique.
+Aviso que falha é tentado de hora em hora por um dia e depois vai para `avisos-envio\falhou`; o motivo fica em `avisos-envio\envios.log`. Para mandar de novo,
+mova o arquivo para `avisos-envio\fila`. Trocou a chave da API: troque também o `IA_CHAVE_VENCE_EM` em `segredos\.env` e publique.
 
 ## Ver logs e reiniciar
 
