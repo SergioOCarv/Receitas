@@ -141,16 +141,30 @@ class IndicarTest extends TestCase
         $this->deuCerto($this->indicar());
     }
 
+    /** O nome vai para o e-mail do convite, e muitos programas de e-mail transformam endereço em link. */
+    public function test_nome_com_link_ou_simbolo_e_recusado(): void
+    {
+        foreach (['Veja golpe.example', 'https://golpe', '[Elisa](x)', '<b>Elisa</b>', 'elisa@golpe'] as $nome) {
+            $this->indicar($nome)->assertSessionHasErrors(['nome' => 'Escreva só o nome da pessoa, sem links nem símbolos.']);
+        }
+        $this->assertSame(0, Indicacao::count());
+
+        foreach (["Joana D'Arc", 'Dr. José-Luís', 'Elisa (tia)', 'Ana M. Souza'] as $n => $nome) {
+            $this->deuCerto($this->indicar($nome, "p{$n}@example.com"));
+        }
+        $this->assertSame(4, Indicacao::count());
+    }
+
     public function test_quebra_de_linha_nos_nomes_nao_muda_o_email_do_aviso(): void
     {
         $this->ana->forceFill(['name' => "Ana\nCc: x@example.com"])->save();
 
-        $this->deuCerto($this->indicar("Elisa\r\n\r\n- E-mail:\u{2028}outro@example.com\x07"));
+        $this->deuCerto($this->indicar("Elisa\r\n\r\n- Telefone:\u{2028}123\x07"));
 
-        $this->assertSame('Elisa - E-mail: outro@example.com', Indicacao::sole()->nome);
+        $this->assertSame('Elisa - Telefone: 123', Indicacao::sole()->nome);
         $linhas = explode("\n", $this->avisos()[0]);
         $this->assertSame('Bom Bocado: Ana Cc: x@example.com indicou uma pessoa - teste do docker', $linhas[0]);
-        $this->assertSame('- Nome: Elisa - E-mail: outro@example.com', $linhas[4]);
+        $this->assertSame('- Nome: Elisa - Telefone: 123', $linhas[4]);
         $this->assertSame('- E-mail: elisa@example.com', $linhas[5]);
         $this->assertCount(9, $linhas);
     }

@@ -20,6 +20,9 @@ class IndicacaoController extends Controller
 {
     private const POR_DIA = 5;
 
+    /** O nome vai para o e-mail do convite: nada de link nem de endereço de site. */
+    private const LINK_OU_SIMBOLO = '/[<>\[\]\/\\\\@]|[\p{L}\p{N}-]\.\p{L}{2,}/u';
+
     public function create(): Response
     {
         return Inertia::render('conta/Indicar');
@@ -31,9 +34,9 @@ class IndicacaoController extends Controller
         // Texto que não é texto (uma lista) segue como veio, para a validação recusar.
         $request->merge(array_map(fn ($valor) => is_string($valor) ? UmaLinha::de($valor) : $valor, $request->only('nome', 'email')));
         $dados = $request->validate([
-            'nome' => ['required', 'string', 'max:80'],
+            'nome' => ['required', 'string', 'max:80', 'not_regex:'.self::LINK_OU_SIMBOLO],
             'email' => ['required', 'string', 'email', 'max:255'],
-        ]);
+        ], ['nome.not_regex' => 'Escreva só o nome da pessoa, sem links nem símbolos.']);
 
         $dados['email'] = Str::lower($dados['email']);
 

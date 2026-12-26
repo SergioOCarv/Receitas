@@ -110,6 +110,16 @@ class ConvitesTest extends TestCase
         $this->assertStringContainsString('uma vez', $html);
     }
 
+    /** Desde o passo 63a, o nome pode vir de qualquer usuário: não vira link nem imagem no e-mail. */
+    public function test_o_nome_nao_injeta_link_nem_imagem_no_email(): void
+    {
+        $links = fn (string $nome) => preg_match_all('/<(a|img)\b/', (string) (new ConviteNotification('abc123', $nome, $nome))->toMail(new AnonymousNotifiable)->render());
+
+        foreach (['[Clique aqui](https://golpe.example)', '![x](https://golpe.example/x.png)', '<https://golpe.example>', '<a href="https://golpe.example">x</a>'] as $nome) {
+            $this->assertSame($links('Maria'), $links($nome), $nome);
+        }
+    }
+
     public function test_email_que_ja_tem_conta_e_recusado(): void
     {
         Notification::fake();

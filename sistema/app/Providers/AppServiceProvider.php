@@ -9,6 +9,7 @@ use App\Support\EnderecoSeguro;
 use GuzzleHttp\Client as Guzzle;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -38,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Links em https:// na produção (atrás do Tailscale Funnel).
         EnderecoSeguro::aplicar($this->app->environment(), (string) config('app.url'));
+
+        // Nome digitado por alguém não vira link nem imagem nos e-mails.
+        Markdown::withSecuredEncoding();
 
         $this->limitesDoEsqueciASenha();
         $this->limiteDeAdicionarPessoa();
