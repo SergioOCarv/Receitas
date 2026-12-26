@@ -5,12 +5,19 @@ namespace App\Ia;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Exceptions\APIStatusException;
+use Anthropic\Messages\Message;
 use App\Leitura\FalhaDeLeitura;
+use App\Models\UsoDeIa;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /** O Claude Haiku lê o texto e devolve a receita num formato fixo (passo 55). */
 class ExtratorClaude implements ExtratorDeReceita
 {
+    /** De quem é a leitura: o LerPedido põe no Context (escondido: não vai para o log). */
+    public const USUARIO = 'ia_usuario';
+
     /** Resposta mais o raciocínio da IA, que conta junto. */
     private const MAXIMO_DA_RESPOSTA = 16_000;
 
@@ -124,6 +131,7 @@ class ExtratorClaude implements ExtratorDeReceita
         } catch (APIException $erro) {
             throw $this->falhaDaApi($erro);
         }
+        $this->registrarUso($mensagem); // antes de olhar a resposta: a cortada e a recusada também custam
 
         return match ($mensagem->stopReason) {
             'end_turn' => $this->json($mensagem->content),
@@ -131,6 +139,25 @@ class ExtratorClaude implements ExtratorDeReceita
             'refusal' => throw new FalhaDeLeitura('A inteligência artificial não aceitou ler esse conteúdo.'),
             default => throw ReceitaExtraida::defeito(),
         };
+    }
+
+    /** Falhar aqui não pode custar a receita já lida: só avisa no log. */
+    private function registrarUso(Message $mensagem): void
+    {
+        try {
+            $uso = $mensagem->usage;
+            $entrada = $uso->inputTokens + ($uso->cacheCreationInputTokens ?? 0) + ($uso->cacheReadInputTokens ?? 0);
+
+            UsoDeIa::create([
+                'user_id' => Context::getHidden(self::USUARIO),
+                'modelo' => $this->modelo,
+                'tokens_entrada' => $entrada,
+                'tokens_saida' => $uso->outputTokens,
+                'custo_microdolares' => Preco::microdolares($entrada, $uso->outputTokens),
+            ]);
+        } catch (Throwable $erro) {
+            report($erro);
+        }
     }
 
     /** O raciocínio da IA pode vir antes do texto: procura pelo tipo do bloco, não pela posição. */

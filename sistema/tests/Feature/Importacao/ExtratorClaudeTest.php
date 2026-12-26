@@ -17,6 +17,7 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -25,6 +26,8 @@ use Tests\TestCase;
 /** O texto lido vira receita pelo Claude (passo 55). O SDK é o de verdade; só a internet é simulada. */
 class ExtratorClaudeTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const RECEITA = [
         'eh_receita' => true,
         'titulo' => 'Bolo de coco',

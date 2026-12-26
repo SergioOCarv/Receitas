@@ -7,6 +7,14 @@ return [
 
     'modelo' => 'claude-haiku-5-5',
 
+    // Preço desse modelo em centavos de dólar por milhão de tokens (platform.claude.com, 2026-12-26).
+    // Trocou o modelo, troque os preços. Acima do limite, a chamada inteira paga a faixa maior.
+    'precos' => [
+        'limite_da_entrada' => 100_000,
+        'ate' => ['entrada' => 10, 'saida' => 50],
+        'acima' => ['entrada' => 50, 'saida' => 250],
+    ],
+
     // Por tentativa; o SDK tenta mais uma vez. A soma cabe no --timeout da fila (180 s) com a leitura do link.
     'segundos' => 50,
 ];

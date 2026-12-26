@@ -41,8 +41,7 @@ foreach (array_slice($argv, 1) as $arquivo) {
     } catch (App\Leitura\FalhaDeLeitura $falha) {
         echo 'FALHA: ', $falha->getMessage(), PHP_EOL;
     }
-    // Preço do Haiku 5.5 por milhão de tokens: US$ 0,10 de entrada e US$ 0,50 de saída.
-    $custo = (($uso['input_tokens'] ?? 0) * 0.10 + ($uso['output_tokens'] ?? 0) * 0.50) / 1e6;
+    $custo = App\Ia\Preco::microdolares($uso['input_tokens'] ?? 0, $uso['output_tokens'] ?? 0) / 1e6;
     $total += $custo;
     printf("%d + %d tokens, US$ %.5f, %.1f s\n", $uso['input_tokens'] ?? 0, $uso['output_tokens'] ?? 0, $custo, microtime(true) - $inicio);
 }

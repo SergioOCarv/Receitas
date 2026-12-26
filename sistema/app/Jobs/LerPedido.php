@@ -6,6 +6,7 @@ use App\Acoes\CriarReceitaDoPedido;
 use App\Acoes\PrepararPagina;
 use App\Acoes\SalvarFotoReceita;
 use App\Consultas\LinkNoLivro;
+use App\Ia\ExtratorClaude;
 use App\Ia\ExtratorDeReceita;
 use App\Ia\ReceitaExtraida;
 use App\Ia\SemReceita;
@@ -23,6 +24,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -76,6 +78,7 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
             return;
         }
 
+        Context::addHidden(ExtratorClaude::USUARIO, $pedido->user_id);
         $lido = null;
         try {
             $this->gastarLeitura($pedido->usuario);
