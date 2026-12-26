@@ -1091,9 +1091,9 @@ Decisões minhas neste passo:
 - Criar: `GET receitas/{receita}/paginas/{pagina}` e `POST receitas/{receita}/conferir`, com `ReceitaPolicy::conferir` (quem pode editar).
 - Modificar: `CopiarReceita` leva o `a_conferir`; `prune` da receita apaga as páginas quando era a última do pedido.
 
-- [ ] Testes: a página abre para quem edita, 403 para o membro, 404 para o estranho e sem endereço público; "Conferi" tira o aviso e apaga os arquivos; com duas receitas no envio, só depois da segunda; editar não tira o aviso.
-- [ ] Capturas claras e escuras.
-- [ ] Commit: `Conferir a receita lida de uma foto (passo 56b)`.
+- [x] Testes: a página abre para quem edita, 403 para o membro, 404 para o estranho e sem endereço público; "Conferi" tira o aviso e apaga os arquivos; com duas receitas no envio, só depois da segunda; editar não tira o aviso.
+- [x] Capturas claras e escuras.
+- [x] Commit: `Conferir a receita lida de uma foto (passo 56b)`.
 
 ### Passo 57: aviso e conclusão de rascunhos
 
