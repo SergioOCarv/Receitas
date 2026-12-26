@@ -99,6 +99,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Livros: `LivroController`, telas em `pages/livros/` (opção C de `docs/prototipos/livros.png`: "+" no alto, renomear e apagar nos três pontos). Devolver receitas ao autor é só pela `App\Acoes\DevolverReceitas`; tirar alguém do livro, só pela `RemoverMembro`. Pessoas do livro: `MembroController`. O aviso "Ana pôs você no livro" sai uma vez só (`livro_membros.avisado_em`).
 - Lixeira: `LixeiraController`; a limpeza é o `model:prune` diário (`Receita::prunable`, fotos saem no `pruning`), agendado em `routes/console.php`; "Apagar de vez" usa o mesmo `prune()`.
 - Compartilhar (passo 50): o `sw.js` guarda o envio do Android no Cache do celular (até 1 hora), e `pages/importacao/Compartilhar.vue` o manda para `importacoes`; os nomes do Cache são os mesmos em `sw.js` e `lib/compartilhado.ts`. Vira um `PedidoDeImportacao` pela `App\Acoes\RegistrarPedido`. Link: achar, limpar e comparar só por `App\Support\LinkCompartilhado`. Fotos das páginas no disco `local` (privado).
+- Abrir link de fora: só pelo `App\Leitura\BuscadorSeguro` (recusa a rede de casa e conecta no IP conferido), nunca `Http::get` nem `file_get_contents`. A falha é `FalhaDeLeitura`, com o motivo pronto para o rascunho. Conferir com `scripts/conferir-buscador.php <link>`.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Excluir a conta: só pela `App\Acoes\ExcluirConta`. Depois de apagar o usuário, usar `logoutCurrentDevice()`: o `logout()` comum grava um token no usuário que já não existe. Tabela nova com dado pessoal precisa entrar nela.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
@@ -145,9 +146,9 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Onde paramos
 
-- Data: 2026-12-24
-- Item: C-50a Publicar e testar o Compartilhar no celular
-- Situação: o app não aparecia no menu Compartilhar, nem com foto, mesmo reinstalado. Suspeita (não confirmada): o Chrome instalava com o manifest antigo guardado. Correção `1acab1a` no ar desde 2026-12-24, 20:50; falta o Sergio reinstalar.
-- Próximo passo: ele desinstala, recarrega o site no Chrome, instala e tenta uma foto e um link. Só a foto funciona: acrescentar `text/plain` ao `accept` do manifest. Nenhum: ver `chrome://webapks` e, nos registros do web, se o celular pediu `manifest.webmanifest?v=`. Funcionando: 4 envios (Instagram, YouTube, site, foto), conferir no banco (ficam em `recebido` até o C-56) e seguir para o C-51.
+- Data: 2026-12-26
+- Item: C-54 Leitor do Instagram (pedido do Sergio: Instagram antes de sites e YouTube)
+- Situação: C-51 pronto e testado. O Compartilhar funciona no celular: 3 pedidos em `recebido` na produção (foto, Instagram, YouTube), à espera do C-56; é esperado que não apareçam na lista. No C-50a falta só um envio de site comum.
+- Próximo passo: C-54, começando pela imagem do contêiner `leitor` (descrita no passo 53 do plano), depois C-55 e C-56; C-52 e C-53 em seguida.
 - Bloqueio: nenhum
 - Prazos: chave da API vence em 01/07/2027.

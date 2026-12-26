@@ -7,8 +7,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 7 – Adicionar pelo Compartilhar
-- [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular (não apareceu no menu em 24/12; correção `1acab1a` publicada, falta reinstalar e testar)
-- [ ] C-51 Leitura segura da página
+- [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular (foto, Instagram e YouTube chegaram em 24/12, depois da correção `1acab1a`; falta enviar um site comum)
 - [ ] C-52 Leitor de sites
 - [ ] C-53 Leitor do YouTube
 - [ ] C-54 Leitor do Instagram
@@ -136,3 +135,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ### Fase 7 – Adicionar pelo Compartilhar
 - [x] C-49 Detalhar a fase – 2026-12-24, `6c2d6b8` (P56 a P60 = 1; leitura de foto testada)
 - [x] C-50 App no menu Compartilhar – 2026-12-24, `49e8eaf`, publicado
+- [x] C-51 Leitura segura da página – 2026-12-26, `9a5243e` (ainda não publicada; nada a usa até o C-56)

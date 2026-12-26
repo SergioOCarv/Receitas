@@ -997,8 +997,8 @@ Decisões minhas neste passo:
 - Criar: `app/Leitura/BuscadorSeguro.php`: só `http`/`https` nas portas 80 e 443; resolve o nome e recusa endereço privado, local, de *link-local* e do Tailscale (IPv4 e IPv6); conecta no **mesmo IP conferido**; segue até 5 redirecionamentos, conferindo cada um; no máximo 5 MB de página e 15 MB de imagem; 10 s para conectar e 20 s no total. Reaproveitar o que servir de `App\Support\EnderecoSeguro`.
 - Testes: `tests/Unit/BuscadorSeguroTest.php`.
 
-- [ ] Testes: recusa `localhost`, `127.0.0.1`, `192.168.*`, `10.*`, `172.16.*`, `100.64.*`, `169.254.*`, `::1`, `fd00::`, IP escrito em decimal, nome que aponta para a rede de casa e redirecionamento para ela; corta no tamanho e no tempo; não manda cookies nem dados do app.
-- [ ] Commit: `Leitura segura de páginas (passo 51)`.
+- [x] Testes: recusa `localhost`, `127.0.0.1`, `192.168.*`, `10.*`, `172.16.*`, `100.64.*`, `169.254.*`, `::1`, `fd00::`, IP escrito em decimal, nome que aponta para a rede de casa e redirecionamento para ela; corta no tamanho e no tempo; não manda cookies nem dados do app.
+- [x] Commit: `Leitura segura de páginas (passo 51)`.
 
 ### Passo 52: leitor de sites
 
