@@ -4,7 +4,7 @@
 
 Um livro de receitas para o celular Android. Viu uma receita no Instagram, no YouTube ou num site? Toque em **Compartilhar → Bom Bocado** e pronto: o app lê o link, monta a receita com ingredientes e modo de preparo, escolhe os tipos (quente, gelado, assado, bebida…) e guarda no seu livro. Sem formulário e sem perguntas.
 
-> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias), favoritar, buscar por nome ou ingrediente e filtrar por tipo, favoritas e rascunhos. A tela fica ligada enquanto a receita está aberta. Também dá para criar livros compartilhados e pôr neles quem já tem conta. As receitas podem mudar de livro ou ser copiadas para um livro próprio, e cada pessoa pode excluir a própria conta. Testado em celular Android. Um post do Instagram mandado pelo Compartilhar do Android vira receita sozinho, com a foto. Sites, YouTube e fotos de páginas ainda não. O andamento está no [roteiro](#roteiro) abaixo.
+> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias), favoritar, buscar por nome ou ingrediente e filtrar por tipo, favoritas e rascunhos. A tela fica ligada enquanto a receita está aberta. Também dá para criar livros compartilhados e pôr neles quem já tem conta. As receitas podem mudar de livro ou ser copiadas para um livro próprio, e cada pessoa pode excluir a própria conta. Testado em celular Android. Um post do Instagram ou uma página de receita mandados pelo Compartilhar do Android viram receita sozinhos, com a foto. YouTube e fotos de páginas ainda não. O andamento está no [roteiro](#roteiro) abaixo.
 
 ![Telas do Bom Bocado nos temas claro e escuro](docs/prototipos/telas-bom-bocado.png)
 
@@ -75,6 +75,7 @@ flowchart LR
     App --> Banco[("banco<br/>MariaDB")]
     App --> Fila["fila<br/>(trabalhos em segundo plano)"]
     Fila --> Leitor["leitor<br/>Chromium + yt-dlp"]
+    Leitor --> Porteiro["porteiro<br/>(só os sites da lista)"]
     Fila --> Claude["API da Anthropic<br/>Claude Haiku"]
     Agendador["agendador<br/>(limites e backup)"] --> Banco
 ```

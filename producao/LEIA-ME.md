@@ -14,7 +14,8 @@ Modelo: `C:\Projetos AI\Empresas\IPSim\ERP-IPSim\producao\`.
 | `fila` | `queue:work`: trabalhos em segundo plano (leitura de links e IA, a partir da Fase 7) |
 | `agendador` | `schedule:work`: limites de uso e backup (Fases 8 e 11) |
 | `banco` | MariaDB 11.4, dados no volume `dados-banco` (dentro do WSL) |
-| `leitor` | Chromium sem tela que abre posts do Instagram (o `yt-dlp` do YouTube entra no passo 53). Rede só com a `fila`, sem porta, sem banco e sem segredos |
+| `leitor` | Chromium sem tela que abre posts do Instagram e `yt-dlp` que lê a fala dos vídeos do YouTube. Rede sem internet, só com a `fila` e o `porteiro`; sem porta, sem banco e sem segredos |
+| `porteiro` | A única saída do `leitor` para a internet: só deixa passar os sites da lista de `leitor/porteiro.mjs` (mesma imagem do `leitor`) |
 
 A primeira publicação com o `leitor` demora mais: a imagem tem cerca de 1,3 GB.
 
@@ -36,6 +37,13 @@ A primeira publicação com o `leitor` demora mais: a imagem tem cerca de 1,3 GB
 3. Crie `segredos\compose.env` com a linha `BANCO_SENHA_ROOT=<senha forte>` e ponha a **mesma** senha em `DB_PASSWORD` do `segredos\.env`.
 4. Rode `powershell -File producao\publicar.ps1 -WhatIf` para ver os passos, depois `-Primeira`.
 5. Ligue o Funnel: `tailscale funnel --bg 8095`.
+
+## Se o YouTube parar de ser lido
+
+O YouTube muda com frequência, e o `yt-dlp` precisa acompanhar. Sinal: vários rascunhos com "não conseguiu ler a fala do vídeo".
+Veja o erro com `logs --tail 50 leitor`, troque a versão e o `sha256` no `leitor/Dockerfile` e confira com
+`scripts/conferir-leitor.sh <vídeo>` antes de publicar. Se aparecer `Recusado: "site:443"` no log do `porteiro`, pode faltar um site na lista
+(`manifest.googlevideo.com` é normal: é o vídeo, que o app não baixa).
 
 ## Publicar uma versão nova
 

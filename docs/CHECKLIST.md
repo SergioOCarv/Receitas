@@ -8,7 +8,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fase 7 – Adicionar pelo Compartilhar
 - [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular (foto, Instagram e YouTube chegaram em 24/12, depois da correção `1acab1a`; falta enviar um site comum)
-- [ ] C-53 Leitor do YouTube
 - [ ] C-55a 🙋 Leitura de foto de página impressa (3 fotos novas do Sergio)
 - [ ] C-56a "Fotografar receita" no "+"
 - [ ] C-56b Conferir a receita lida de uma foto
@@ -43,7 +42,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
-- [ ] C-116 Segunda barreira de rede do contêiner `leitor`: um proxy com a lista de sites permitidos, fora do navegador (hoje o bloqueio é do próprio Chromium, com a trava dele ligada). Fazer com o C-53, quando o `yt-dlp` entrar
 - [ ] C-115 Lista desatualizada no "voltar" do celular: depois de desmarcar a estrela na receita, a lista mostra o que mostrava antes (a seta do app já atualiza)
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
@@ -132,7 +130,9 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-49 Detalhar a fase – 2026-12-24, `6c2d6b8` (P56 a P60 = 1; leitura de foto testada)
 - [x] C-50 App no menu Compartilhar – 2026-12-24, `49e8eaf`, publicado
 - [x] C-51 Leitura segura da página – 2026-12-26, `9a5243e`, publicada
-- [x] C-52 Leitor de sites – 2026-12-26, `e7ccc4c` (3 sites reais lidos e extraídos pela IA, cerca de US$ 0,001 cada; ainda não publicado)
+- [x] C-52 Leitor de sites – 2026-12-26, `e7ccc4c` (3 sites reais lidos e extraídos pela IA, cerca de US$ 0,001 cada), publicado
+- [x] C-53 Leitor do YouTube – 2026-12-26, `428a013` (3 vídeos reais viraram receita, com as quantidades conferidas; ainda não publicado)
+- [x] C-116 Porteiro: a única saída do `leitor` para a internet, com lista de sites – 2026-12-26, `428a013` (ainda não publicado)
 - [x] C-54 Leitor do Instagram – 2026-12-26, `ef03058` (contêiner `leitor`), publicado
 - [x] C-55 Chamada ao Claude Haiku – 2026-12-26, `150b0d6` (10 textos reais conferidos, cerca de US$ 0,0007 cada)
 - [x] C-56 Tudo junto na fila – 2026-12-26, `07f572a` (links do Instagram; publicado; o post enviado em 24/12 virou receita na produção. Fotos: C-55a; YouTube: C-53)

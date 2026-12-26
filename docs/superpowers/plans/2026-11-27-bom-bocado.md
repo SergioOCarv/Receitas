@@ -1018,9 +1018,9 @@ Decisões minhas neste passo:
 - Criar: `app/Leitura/LeitorDoYoutube.php`: título e descrição pela página; a transcrição, pelo `leitor`. A transcrição é pedida quando a IA não acha o preparo na descrição (o passo 56 faz a segunda chamada). Pausa entre pedidos, por causa do erro 429.
 - Nos testes, o `leitor` sobe como projeto próprio do Docker, com nome e porta só dele, depois de conferir conflito. Não mexe nos contêineres do `Teste-de-apps-pre-producao`.
 
-- [ ] Testes: descrição com e sem receita; sem legenda; 429 vira motivo claro; `leitor` fora do ar vira motivo claro; endereço fora da lista é recusado pelo `leitor`.
-- [ ] Conferência com os 3 vídeos do passo 1.
-- [ ] Commit: `Leitor do YouTube (passo 53)`.
+- [x] Testes: descrição com e sem receita; sem legenda; 429 vira motivo claro; `leitor` fora do ar vira motivo claro; endereço fora da lista é recusado pelo `leitor`.
+- [x] Conferência com os 3 vídeos do passo 1.
+- [x] Commit: `Leitor do YouTube (passo 53) e porteiro de rede do leitor (C-116)`. Sem o `deno`: o `yt-dlp` usa o Node que já está na imagem.
 
 ### Passo 54: leitor do Instagram
 
