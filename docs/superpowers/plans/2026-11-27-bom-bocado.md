@@ -1150,9 +1150,9 @@ Preço do Haiku 5.5, conferido na página oficial em 2026-12-26: US$ 0,10 por mi
 - Modificar: `LerPedido` troca a constante provisória e o `gastarLeitura` pelo `Limites`.
 - Motivos: "Você já usou as 30 leituras de hoje. Tente de novo amanhã." e "O app chegou ao limite de leituras deste mês. Tente de novo a partir do dia 1º.".
 
-- [ ] Testes: a 30ª passa e a 31ª vira rascunho com o motivo, sem chamar o leitor nem a IA; mudar a cota vale na hora; teto igual ou acima para todos e não gasta a cota; cota zero e teto zero param tudo; virada do dia e do mês em Brasília; "Ler de novo" funciona depois da virada.
-- [ ] Captura do rascunho com cada motivo.
-- [ ] Commit: `Cota diária e teto mensal da IA (passo 61)`.
+- [x] Testes: a 30ª passa e a 31ª vira rascunho com o motivo, sem chamar o leitor nem a IA; mudar a cota vale na hora; teto igual ou acima para todos e não gasta a cota; cota zero e teto zero param tudo; virada do dia e do mês em Brasília; "Ler de novo" funciona depois da virada.
+- [x] Captura do rascunho com cada motivo.
+- [x] Commit: `Cota diária e teto mensal da IA (passo 61)`.
 
 ### Passo 62: tela de administração
 

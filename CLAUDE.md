@@ -109,6 +109,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Rascunho (passo 57): "Ler de novo" é `LerPedido::reenviar`, só quando `Receita::podeSerLidaDeNovo()`; a leitura preenche o mesmo rascunho e nunca troca o que a pessoa escreveu (`CriarReceitaDoPedido::semTrocar`). A cópia de uma receita não leva o `pedido_id`. A lista conta as leituras e avisa do repetido por `App\Consultas\Leituras`, com `usePoll` de 4 s só enquanto houver leitura.
 - IA: só pela interface `App\Ia\ExtratorDeReceita` (`ExtratorClaude`, SDK oficial PHP, `config/ia.php`). A resposta é conferida de novo em `ReceitaExtraida`, e `dados()` já sai no formato do `SalvarReceita`. Toda falha é `FalhaDeLeitura` com o motivo. Mexeu nas instruções: `scripts/conferir-ia.php <texto>...` (gasta da API; os textos de exemplo são `pesquisa/saida/*.entrada.txt`) e comparar quantidade por quantidade.
 - Uso da IA (passo 60): o `ExtratorClaude` grava cada chamada em `uso_ia` (custo em milionésimos de dólar, sempre inteiro); a pessoa vem do `LerPedido`, pelo `Context`. Preços em `config/ia.php`: trocou o modelo, troque os preços. O total do mês (de Brasília) é o `App\Consultas\ConsumoDeIa`.
+- Limites da IA (passo 61): só o `App\Ia\Limites` decide se a leitura acontece (teto do mês antes da cota do dia; zero desliga). Os valores vêm de `Configuracao::atual()`, uma linha só, com os padrões no modelo. Avisos para captura: `leituras-de-teste.php limites`.
 - Fila da importação: `App\Jobs\LerPedido` (enviar só por `LerPedido::enviar`), que grava pela `App\Acoes\CriarReceitaDoPedido`. Leitor de link novo entra em `App\Leitura\Leitores::para`. O `bombocado:retomar-importacoes` (a cada 10 min) relê o que ficou parado. O `retry_after` da fila (240) tem de ser maior que o `--timeout` (180). Do link à receita, de verdade: `scripts/ensaio-importacao.sh <link>...` (gasta da API). Nos testes, `Queue::fake()` em quem cria pedido; `Http::preventStrayRequests()` vale para todos.
 - Foto de página (passo 55a): `LerPedido` prepara cada página com `App\Acoes\PrepararPagina` (em pé, até 2000 px, JPEG; troca a original no disco) e chama `ExtratorDeReceita::dasPaginas`, que devolve `App\Ia\LeituraDePaginas`. Um pedido de foto pode dar até 3 receitas, com `a_conferir` e `duvidas` (título deduzido e trechos), que a tela mostra no aviso (56b). Conferir de verdade: `scripts/dc.sh php ../scripts/conferir-ia.php <foto>[,<foto>]...` (gasta da API; fotos com nomes simples em `pesquisa/privado/teste`).
 - Fotografar receita (passo 56a): o "+" (`BotaoNovaReceita.vue`) abre "Escrever" e "Fotografar receita"; a tela é `pages/importacao/Fotografar.vue` e envia para a mesma rota do Compartilhar, com `livro_id` (é ele que faz voltar para a lista). Toda foto de página passa por `lib/reduzirFoto.ts` (2000 px) antes do envio; HEIC que o navegador não abre vai original.
@@ -160,8 +161,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-61 Cota diária e teto mensal
-- Situação: C-59 fechado (P61 a P64 = 1) e C-60 pronto em `211655b`, ainda não enviado nem publicado. No ar está o C-56b (`a42b413`).
-- Próximo passo: com o OK do Sergio, enviar e publicar; depois o C-61, pelo detalhe no fim do plano.
+- Item: C-62 Tela de administração
+- Situação: C-61 pronto em `633ef72`, ainda não enviado nem publicado. No ar está o C-60 (`5c4375f`).
+- Próximo passo: com o OK do Sergio, enviar e publicar; depois as opções de layout do C-62 em `docs/prototipos/administracao.png`, já com o saldo (62a) e as indicações (63a).
 - Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.
