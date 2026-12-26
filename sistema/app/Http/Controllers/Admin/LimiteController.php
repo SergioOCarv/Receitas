@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Configuracao;
+use App\Support\Dolar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,7 +19,7 @@ class LimiteController extends Controller
 
         return Inertia::render('admin/Limites', [
             'cota' => $limites->cota_diaria,
-            'teto' => number_format($limites->teto_mensal_microdolares / 1_000_000, 2, ',', ''),
+            'teto' => Dolar::paraCampo($limites->teto_mensal_microdolares),
         ]);
     }
 
@@ -35,7 +36,7 @@ class LimiteController extends Controller
 
         Configuracao::atual()->fill([
             'cota_diaria' => $dados['cota_diaria'],
-            'teto_mensal_microdolares' => (int) round((float) str_replace(',', '.', $dados['teto_mensal']) * 100) * 10_000,
+            'teto_mensal_microdolares' => Dolar::microdolares($dados['teto_mensal']),
         ])->save();
 
         return to_route('admin.painel')->with('status', 'Limites salvos.');

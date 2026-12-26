@@ -1,4 +1,4 @@
-// Administração (passo 62): resumo, pessoas, bloquear e desbloquear, limites. Claro e escuro.
+// Administração (passo 62): resumo, pessoas, bloquear e desbloquear, limites e saldo. Claro e escuro.
 //
 // Antes: scripts/dc.sh php ../scripts/usuario-teste.php criar
 //        scripts/dc.sh php ../scripts/administracao-de-teste.php criar
@@ -44,7 +44,7 @@ try {
   await pagina.goto(`${base}/conta`, { waitUntil: 'networkidle' });
   await pagina.getByRole('link', { name: 'Administração' }).tap();
   await pagina.getByText('Gasto estimado em').waitFor();
-  await fotografar('Administração');
+  conferir(await pagina.getByRole('link', { name: 'Informar o saldo da API' }).isVisible(), 'sem saldo, a tela pede um');
 
   await pagina.getByRole('link', { name: 'Pessoas' }).tap();
   await botao('Bloquear Bruno (exemplo)').waitFor();
@@ -61,7 +61,7 @@ try {
   conferir(await botao('Bloquear Bruno (exemplo)').isVisible(), 'desbloquear volta ao normal');
 
   await pagina.getByRole('link', { name: 'Voltar' }).tap();
-  await pagina.getByRole('link', { name: 'Limites' }).tap();
+  await pagina.getByRole('link', { name: 'Limites e saldo' }).tap();
   await pagina.fill('#teto', '1,234');
   await botao('Salvar limites').tap();
   await pagina.getByText('Digite um valor de 0 a 100').waitFor();
@@ -72,6 +72,22 @@ try {
   await pagina.getByText('Limites salvos.').waitFor();
   conferir(await pagina.getByText('30/dia · US$ 2,00').isVisible(), 'salvar volta ao resumo com os limites');
 
+  // O saldo: informado como 0,90, entra logo abaixo do aviso de saldo baixo; depois, 4,80.
+  for (const [valor, rotulo] of [['0,90', 'Saldo baixo'], ['4,80', 'Administração, com o saldo']]) {
+    await pagina.getByRole('link', { name: 'Limites e saldo' }).tap();
+    await pagina.fill('#saldo', valor);
+    if (valor === '4,80') {
+      await pagina.locator('#saldo').scrollIntoViewIfNeeded();
+      await fotografar('Informar o saldo');
+    }
+    await botao('Salvar saldo').tap();
+    await pagina.getByText('Saldo salvo.').waitFor();
+    const saldo = pagina.getByRole('link', { name: `Saldo estimado: US$ ${valor}` });
+    conferir(await saldo.getAttribute('href') === 'https://platform.claude.com/spending/billing' && await saldo.getAttribute('target') === '_blank', `o saldo ${valor} abre a página oficial`);
+    conferir(await pagina.getByText('Saldo baixo.').isVisible() === (valor === '0,90'), `aviso de saldo baixo certo com ${valor}`);
+    await fotografar(rotulo);
+  }
+
   await pagina.getByRole('link', { name: 'Convites' }).tap();
   await pagina.getByText('Davi (exemplo)').first().waitFor();
   await pagina.getByRole('link', { name: 'Voltar' }).tap();
@@ -81,9 +97,9 @@ try {
   await pagina.close();
   await celular.close();
 
-  const montagem = await navegador.newPage({ deviceScaleFactor: 1.5, viewport: { width: 1600, height: 900 } });
+  const montagem = await navegador.newPage({ deviceScaleFactor: 1.5, viewport: { width: 1900, height: 900 } });
   const img = (png) => `<img src="data:image/png;base64,${png.toString('base64')}" style="width:270px;display:block;border:1px solid #ccc;border-radius:12px">`;
-  await montagem.setContent(`<body style="margin:0"><div id="m" style="background:#e5e5e5;padding:16px;display:grid;grid-template-columns:auto auto;gap:20px;width:max-content">
+  await montagem.setContent(`<body style="margin:0"><div id="m" style="background:#e5e5e5;padding:16px;display:grid;grid-template-columns:auto auto auto;gap:20px;width:max-content">
     ${blocos.map(([t, par]) => `<div><div style="font:600 14px system-ui;text-align:center;margin-bottom:8px">${t}</div><div style="display:flex;gap:8px">${par.map(img).join('')}</div></div>`).join('')}</div></body>`);
   await montagem.waitForLoadState('load');
   mkdirSync(resolve('docs/capturas'), { recursive: true });

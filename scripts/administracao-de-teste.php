@@ -19,6 +19,7 @@ $email = fn (string $nome) => Str::slug($nome).'@admin.bombocado.local';
 
 // Refaz do zero: os exemplos anteriores saem antes.
 UsoDeIa::where('modelo', 'exemplo')->delete();
+App\Models\SaldoDeIa::query()->delete(); // no banco de testes, só este script e a captura informam saldo
 Convite::where('email', 'like', '%@admin.bombocado.local')->delete();
 User::where('email', 'like', '%@admin.bombocado.local')->get()->each(fn (User $pessoa) => app(App\Acoes\ExcluirConta::class)->executar($pessoa));
 

@@ -211,7 +211,6 @@ class ExtratorClaudeTest extends TestCase
 
         return [
             'chave inválida' => [401, 'authentication_error', $conta],
-            'sem saldo' => [402, 'billing_error', $conta],
             'sem permissão' => [403, 'permission_error', $conta],
             'pedido recusado' => [400, 'invalid_request_error', $conta],
             'limite de uso' => [429, 'rate_limit_error', $depois],
@@ -234,6 +233,30 @@ class ExtratorClaudeTest extends TestCase
         $this->assertStringContainsString((string) $status, $registros[0]);
         $this->assertStringNotContainsString('chave-secreta', $registros[0]);
         $this->assertStringNotContainsString('Texto da pagina', $registros[0]);
+    }
+
+    /** @return array<string, array{int, array<string, mixed>}> */
+    public static function semCredito(): array
+    {
+        return [
+            'cobrança' => [402, ['type' => 'billing_error', 'message' => 'x']],
+            'limite de gasto da conta' => [400, ['type' => 'invalid_request_error', 'message' => 'x', 'details' => ['error_code' => 'enforced_spend_limit_reached']]],
+            'saldo pré-pago no fim' => [400, ['type' => 'invalid_request_error', 'message' => 'Your credit balance is too low to access the Anthropic API.']],
+        ];
+    }
+
+    #[DataProvider('semCredito')]
+    public function test_falta_de_credito_tem_motivo_proprio_sem_falar_de_dinheiro(int $status, array $erro): void
+    {
+        $registros = [];
+        Event::listen(MessageLogged::class, function (MessageLogged $registro) use (&$registros) {
+            $registros[] = $registro->message;
+        });
+
+        $this->assertFalha('A leitura automática está fora do ar por enquanto. Tente de novo mais tarde.',
+            new Response($status, ['Content-Type' => 'application/json'], json_encode(['type' => 'error', 'error' => $erro])));
+
+        $this->assertSame(['IA sem crédito: confira o saldo e o limite de gasto no console da Anthropic.'], $registros);
     }
 
     public function test_tempo_esgotado(): void

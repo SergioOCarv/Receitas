@@ -3,7 +3,7 @@
 import { dolar } from '@/lib/dolar';
 import { contar } from '@/lib/plural';
 import { Head, Link } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight, Mail, SlidersHorizontal, UsersRound } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, ExternalLink, Mail, SlidersHorizontal, UsersRound } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 /** Valores em milionésimos de dólar. */
@@ -13,6 +13,8 @@ const props = defineProps<{
     leituras: number;
     cota: number;
     teto: number;
+    /** Nulo até o saldo real ser informado. */
+    saldo: { estimado: number; informado: number; em: string } | null;
     pessoas: number;
     convites: number;
     status?: string;
@@ -20,6 +22,10 @@ const props = defineProps<{
 
 const desligada = computed(() => props.cota === 0 || props.teto === 0);
 const porcento = computed(() => (props.teto ? Math.floor((props.gasto / props.teto) * 100) : 0));
+/** Só um aviso na tela: abaixo de US$ 1 é hora de recarregar. */
+const SALDO_BAIXO = 1_000_000;
+/** Onde o saldo de verdade aparece, com o login da Anthropic. */
+const PAGINA_DE_COBRANCA = 'https://platform.claude.com/spending/billing';
 const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisoria text-left text-base font-bold';
 </script>
 
@@ -48,6 +54,30 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
                     <p v-if="porcento >= 100" class="mt-1.5 text-[14px] font-bold">O teto acabou: ninguém lê receitas até o dia 1º.</p>
                 </template>
                 <p v-else class="mt-1.5 text-[14px] font-bold">A leitura automática está desligada nos limites.</p>
+
+                <a
+                    v-if="saldo"
+                    :href="PAGINA_DE_COBRANCA"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-3 flex items-center gap-3 border-t border-[color-mix(in_srgb,var(--bb-texto)_14%,transparent)] pt-3"
+                >
+                    <span class="min-w-0 flex-1">
+                        <b class="block text-[15.5px]">Saldo estimado: {{ dolar(saldo.estimado) }}</b>
+                        <span class="block text-[13.5px] text-bb-texto-suave">Informado em {{ saldo.em }}: {{ dolar(saldo.informado) }}</span>
+                        <b v-if="saldo.estimado < SALDO_BAIXO" class="mt-1 block text-[14px]">Saldo baixo. Toque para ver o valor real e recarregar.</b>
+                    </span>
+                    <ExternalLink class="h-5 w-5 flex-none" />
+                    <span class="sr-only">Abre a página de cobrança da Anthropic</span>
+                </a>
+                <Link
+                    v-else
+                    :href="route('admin.limites')"
+                    class="mt-3 flex min-h-11 items-center gap-3 border-t border-[color-mix(in_srgb,var(--bb-texto)_14%,transparent)] pt-3 text-[15.5px] font-bold"
+                >
+                    <span class="flex-1">Informar o saldo da API</span>
+                    <ChevronRight class="h-5 w-5 flex-none text-bb-texto-suave" />
+                </Link>
             </section>
 
             <nav class="mt-3">
@@ -65,7 +95,7 @@ const item = 'flex min-h-14 w-full items-center gap-3 border-b border-bb-divisor
                 </Link>
                 <Link :href="route('admin.limites')" :class="item">
                     <SlidersHorizontal class="h-5 w-5 flex-none" />
-                    <span class="flex-1">Limites</span>
+                    <span class="flex-1">Limites e saldo</span>
                     <span class="text-right text-[15px] font-medium text-bb-texto-suave">{{ cota }}/dia · {{ dolar(teto) }}</span>
                     <ChevronRight class="h-5 w-5 flex-none text-bb-texto-suave" />
                 </Link>

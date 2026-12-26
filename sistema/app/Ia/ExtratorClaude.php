@@ -176,9 +176,26 @@ class ExtratorClaude implements ExtratorDeReceita
         return null;
     }
 
+    /**
+     * A documentação não diz qual erro vem quando o crédito pré-pago acaba: vale o de cobrança, o de limite de
+     * gasto e, por último, o texto que a API costuma mandar.
+     */
+    private function semCredito(APIStatusException $erro): bool
+    {
+        return $erro->status === 402
+            || $erro->getErrorCode() === 'enforced_spend_limit_reached'
+            || ($erro->status === 400 && str_contains(strtolower((string) $erro->getAPIMessage()), 'credit balance'));
+    }
+
     private function falhaDaApi(APIException $erro): FalhaDeLeitura
     {
         $status = $erro instanceof APIStatusException ? $erro->status : null;
+
+        if ($erro instanceof APIStatusException && $this->semCredito($erro)) {
+            Log::error('IA sem crédito: confira o saldo e o limite de gasto no console da Anthropic.', ['status' => $status]);
+
+            return new FalhaDeLeitura('A leitura automática está fora do ar por enquanto. Tente de novo mais tarde.');
+        }
 
         // Sem a mensagem do erro: ela pode trazer pedaços do pedido.
         Log::error('A IA não respondeu.', ['erro' => class_basename($erro), 'status' => $status]);

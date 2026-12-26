@@ -3,6 +3,7 @@
 namespace App\Consultas;
 
 use App\Models\UsoDeIa;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 
 /** Quanto a IA foi usada, em milionésimos de dólar (estimado) e em leituras. O mês é o de Brasília. */
@@ -17,6 +18,11 @@ class ConsumoDeIa
     public static function doMes(): int
     {
         return (int) self::noMes()->sum('custo_microdolares');
+    }
+
+    public static function desde(DateTimeInterface $quando): int
+    {
+        return (int) UsoDeIa::where('criado_em', '>=', $quando)->sum('custo_microdolares');
     }
 
     public static function leiturasDoMes(): int
