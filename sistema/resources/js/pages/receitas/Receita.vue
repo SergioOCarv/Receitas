@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Tela da receita (passo 33, protótipo C): foto em cima sumindo para baixo, título por cima
 // do fim da foto, etiquetas, ingredientes e modo de preparo. Sem a barra "Bom Bocado".
-// Editar e apagar ficam nos três pontos (passo 34) e a estrela favorita (35). Compartilhar: Fase 9.
+// Editar e apagar ficam nos três pontos (passo 34) e a estrela favorita (35). Compartilhar como imagem: passos 64 e 65.
 import AvisoDeConferencia from '@/components/receitas/AvisoDeConferencia.vue';
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
@@ -10,7 +10,9 @@ import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import PaginasDaReceita from '@/components/receitas/PaginasDaReceita.vue';
 import IconeMedida from '@/components/receitas/IconeMedida.vue';
 import IconeRendimento from '@/components/receitas/IconeRendimento.vue';
+import { compartilharImagens } from '@/lib/compartilharImagens';
 import { enderecoDaLista } from '@/lib/enderecoDaLista';
+import { gerarImagens } from '@/lib/imagemDaReceita';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useTelaLigada } from '@/composables/useTelaLigada';
 import { separarMedidas } from '@/lib/medidas';
@@ -96,6 +98,38 @@ function alternarFavorita() {
     });
 }
 
+// Compartilhar como imagem. As imagens prontas ficam guardadas só enquanto falta o segundo toque.
+const podeCompartilhar = computed(() => props.receita.ingredientes.length > 0 || props.receita.passos.length > 0);
+const gerando = ref(false);
+const avisoDaImagem = ref('');
+let prontas: File[] | null = null;
+watch(
+    () => props.receita,
+    () => (prontas = null),
+);
+
+async function compartilhar() {
+    if (gerando.value) return;
+    gerando.value = true;
+    avisoDaImagem.value = '';
+    try {
+        const insistindo = prontas !== null;
+        const imagens = prontas ?? (await gerarImagens(props.receita));
+        prontas = null;
+        const resultado = await compartilharImagens(imagens, insistindo);
+        if (resultado === 'tocar-de-novo') {
+            prontas = imagens;
+            avisoDaImagem.value = 'A imagem está pronta. Toque de novo no botão de compartilhar.';
+        } else if (resultado === 'baixado') {
+            avisoDaImagem.value = imagens.length > 1 ? 'Imagens baixadas. Elas estão nos downloads do aparelho.' : 'Imagem baixada. Ela está nos downloads do aparelho.';
+        }
+    } catch {
+        avisoDaImagem.value = 'Não consegui gerar a imagem. Tente de novo.';
+    } finally {
+        gerando.value = false;
+    }
+}
+
 const ingredientes = computed(() => props.receita.ingredientes.map(separarMedidas));
 const principal = computed(() => props.receita.tipos[0]?.slug);
 const corDoPasso = computed(() => (principal.value ? corDoTipo(principal.value) : 'var(--bb-azul)'));
@@ -135,8 +169,17 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                 >
                     <Star class="h-5 w-5" :class="favorita ? 'fill-bb-laranja text-bb-laranja' : ''" />
                 </button>
-                <button type="button" :class="botaoDoTopo" class="bg-bb-laranja text-white opacity-55" aria-label="Compartilhar (em breve)" disabled>
-                    <Share2 class="h-5 w-5" />
+                <button
+                    v-if="podeCompartilhar"
+                    type="button"
+                    :class="botaoDoTopo"
+                    class="bg-bb-laranja text-white"
+                    aria-label="Compartilhar como imagem"
+                    :aria-busy="gerando"
+                    @click="compartilhar"
+                >
+                    <LoaderCircle v-if="gerando" class="h-5 w-5 animate-spin" />
+                    <Share2 v-else class="h-5 w-5" />
                 </button>
                 <!-- Sem :modal="false", fechar o menu trava os toques na folha que ele abre. -->
                 <DropdownMenu :modal="false">
@@ -165,6 +208,10 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
 
             <div class="relative px-[18px] pt-[max(17svh,128px)]">
                 <p v-if="status" role="status" class="mb-3 rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">{{ status }}</p>
+
+                <div role="status">
+                    <p v-if="avisoDaImagem" class="mb-3 rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">{{ avisoDaImagem }}</p>
+                </div>
 
                 <h1 class="mb-2.5 break-words font-titulo text-[27px] leading-[1.12]">{{ receita.titulo }}</h1>
 
