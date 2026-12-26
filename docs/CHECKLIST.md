@@ -36,6 +36,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-115 Lista desatualizada no "voltar" do celular: depois de desmarcar a estrela na receita, a lista mostra o que mostrava antes (a seta do app já atualiza)
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
+- [ ] C-118 Segurança: os contêineres podem alterar `C:\Receitas-producao\codigo`, e o `publicar.ps1` roda o `git` dessa pasta no Windows. Montar o código só para leitura (liberando `storage` e `bootstrap/cache`) ou tirar o `.git` do alcance deles
 
 ## Concluídas
 
