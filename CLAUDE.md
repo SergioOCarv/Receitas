@@ -13,7 +13,7 @@ O Sergio faz o projeto **passo a passo, nas horas vagas**: cada passo do plano �
 
 ## Tecnologias e versões
 
-**Laravel 12.74** (starter kit `laravel/vue-starter-kit`: Vue 3 + Inertia + TypeScript + Tailwind; telas de login em `sistema/resources/js/pages/auth/`), PHP 8.5, MariaDB 11.4, Vite + `vite-plugin-pwa`, `intervention/image` 3 sobre **Imagick** (o GD não lê HEIC), Node 26 (no Windows, para o `npm`), Playwright (capturas de tela). Produção: Docker no WSL do notebook VPS-Claude, porta 8095, publicado pelo Tailscale Funnel em **https://vps-claude.tail263835.ts.net/** (ligar: `tailscale funnel --bg <porta>`; desligar: `tailscale funnel --https=443 off`; ver: `tailscale funnel status`).
+**Laravel 12.78** (starter kit `laravel/vue-starter-kit`: Vue 3 + Inertia + TypeScript + Tailwind; telas de login em `sistema/resources/js/pages/auth/`), PHP 8.5, MariaDB 11.4, Vite + `vite-plugin-pwa`, `intervention/image` 3 sobre **Imagick** (o GD não lê HEIC), Node 26 (no Windows, para o `npm`), Playwright (capturas de tela). Produção: Docker no WSL do notebook VPS-Claude, porta 8095, publicado pelo Tailscale Funnel em **https://vps-claude.tail263835.ts.net/** (ligar: `tailscale funnel --bg <porta>`; desligar: `tailscale funnel --https=443 off`; ver: `tailscale funnel status`).
 
 ## Estrutura de pastas
 
@@ -102,6 +102,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Abrir link de fora: só pelo `App\Leitura\BuscadorSeguro` (recusa a rede de casa e conecta no IP conferido), nunca `Http::get` nem `file_get_contents`. A falha é `FalhaDeLeitura`, com o motivo pronto para o rascunho. Conferir com `scripts/conferir-buscador.php <link>`.
 - Instagram: `App\Leitura\LeitorDoInstagram` pede a legenda ao contêiner `leitor` (`producao/leitor/`: Node + Chromium sem tela, só acha endereços do Instagram, rede só com a `fila`). Testes: `npm test` em `producao/leitor`; posts reais: `scripts/conferir-leitor.sh <link>...` (sobe e remove um leitor próprio; não rodar junto com o `testes.sh`, porque o WSL não responde a tempo). Link repetido: `App\Consultas\LinkNoLivro`, com o endereço final do post.
 - IA: só pela interface `App\Ia\ExtratorDeReceita` (`ExtratorClaude`, SDK oficial PHP, `config/ia.php`). A resposta é conferida de novo em `ReceitaExtraida`, e `dados()` já sai no formato do `SalvarReceita`. Toda falha é `FalhaDeLeitura` com o motivo. Mexeu nas instruções: `scripts/conferir-ia.php <texto>...` (gasta da API; os textos de exemplo são `pesquisa/saida/*.entrada.txt`) e comparar quantidade por quantidade.
+- Fila da importação: `App\Jobs\LerPedido` (enviar só por `LerPedido::enviar`), que grava pela `App\Acoes\CriarReceitaDoPedido`. Leitor novo entra em `App\Leitura\Leitores::para`; sem leitor, o pedido fica guardado em `recebido`, e o `bombocado:retomar-importacoes` (a cada 10 min) o lê quando houver. O `retry_after` da fila (240) tem de ser maior que o `--timeout` (180). Do link à receita, de verdade: `scripts/ensaio-importacao.sh <link>...` (gasta da API). Nos testes, `Queue::fake()` em quem cria pedido; `Http::preventStrayRequests()` vale para todos.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
 - Excluir a conta: só pela `App\Acoes\ExcluirConta`. Depois de apagar o usuário, usar `logoutCurrentDevice()`: o `logout()` comum grava um token no usuário que já não existe. Tabela nova com dado pessoal precisa entrar nela.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Tela de convites em `/admin/convites`.
@@ -149,8 +150,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-56 Tudo junto na fila
-- Situação: C-51, C-54 e C-55 prontos e testados com posts e textos reais, ainda sem publicar. Na produção há 3 pedidos em `recebido` (foto, Instagram, YouTube) à espera do C-56. No C-50a falta só um envio de site comum.
-- Próximo passo: C-56 (junto, o C-114: ingrediente comprido com "½" estoura o `nome_busca`); C-52 e C-53 em seguida (pedido do Sergio: Instagram primeiro).
-- Bloqueio: nenhum. Decidir quando fazer o C-117 (pacotes com avisos de segurança).
+- Item: C-56 Tudo junto na fila (pronto; falta publicar)
+- Situação: C-51, C-54, C-55, C-56, C-114 e C-117 prontos e testados, sem publicar. Na produção há 3 pedidos em `recebido`: o do Instagram será lido sozinho depois de publicar; foto e YouTube esperam o C-55a e o C-53.
+- Próximo passo: publicar (com o OK do Sergio; a imagem do `leitor` tem 1,3 GB) e conferir o pedido do Instagram. Depois, C-52 e C-53 (com o C-116); o C-57 mostra o motivo do rascunho na tela.
+- Bloqueio: nenhum. No C-50a falta o Sergio enviar um site comum.
 - Prazos: chave da API vence em 01/07/2027.

@@ -49,6 +49,8 @@ Quem sai ou é removido leva as receitas que criou, inclusive as da lixeira, par
 |---|---|---|---|
 | Mandar um link ou até 4 fotos | Quem entrou no app; vai para o livro padrão da pessoa | Quem não entrou (cai no login, e o envio espera no celular por até 1 hora); outro site não envia pela pessoa: a tela pede um toque | `CompartilharTest` |
 
+Leitura do link pela fila: até 30 por pessoa por dia. Pedido de conta bloqueada espera, sem gastar leitura nem IA. Quem perdeu o acesso ao livro escolhido recebe a receita no livro pessoal (`LerPedidoTest`).
+
 As fotos das páginas ficam numa pasta privada, sem endereço público.
 
 ## Conta

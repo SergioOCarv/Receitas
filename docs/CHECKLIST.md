@@ -11,7 +11,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-52 Leitor de sites
 - [ ] C-53 Leitor do YouTube
 - [ ] C-55a 🙋 Leitura de foto de página impressa (3 fotos novas do Sergio)
-- [ ] C-56 Tudo junto na fila
 - [ ] C-56a "Fotografar receita" no "+"
 - [ ] C-56b Conferir a receita lida de uma foto
 - [ ] C-57 Aviso e conclusão de rascunhos
@@ -45,10 +44,8 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
-- [ ] C-117 Atualizar os pacotes do Laravel: o `composer audit` de 2026-12-26 aponta 42 avisos de segurança em 10 pacotes (Symfony, Guzzle, Laravel e outros), alguns graves. Fazer antes do C-74 (convidar pessoas)
 - [ ] C-116 Segunda barreira de rede do contêiner `leitor`: um proxy com a lista de sites permitidos, fora do navegador (hoje o bloqueio é do próprio Chromium, com a trava dele ligada). Fazer com o C-53, quando o `yt-dlp` entrar
 - [ ] C-115 Lista desatualizada no "voltar" do celular: depois de desmarcar a estrela na receita, a lista mostra o que mostrava antes (a seta do app já atualiza)
-- [ ] C-114 Ingrediente perto de 300 caracteres com "½", "ß" e afins: o `nome_busca` fica maior que a coluna e o MariaDB recusa a gravação (cortar em 300, como no `titulo_busca`)
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 
@@ -138,3 +135,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-51 Leitura segura da página – 2026-12-26, `9a5243e` (ainda não publicada; nada a usa até o C-56)
 - [x] C-54 Leitor do Instagram – 2026-12-26, `ef03058` (contêiner `leitor`; ainda não publicado)
 - [x] C-55 Chamada ao Claude Haiku – 2026-12-26, `150b0d6` (10 textos reais conferidos, cerca de US$ 0,0007 cada)
+- [x] C-56 Tudo junto na fila – 2026-12-26, `07f572a` (links do Instagram; ensaio com posts reais; ainda não publicado. Fotos: C-55a; sites: C-52; YouTube: C-53)
+- [x] C-114 Corte do `nome_busca` em 300 caracteres – 2026-12-26, `07f572a`
+- [x] C-117 Pacotes com avisos de segurança atualizados – 2026-12-26, `e3fdf4e` (`composer audit` limpo; no npm sobram 12 avisos moderados, só em ferramentas de desenvolvimento; ainda não publicado)

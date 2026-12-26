@@ -1064,8 +1064,9 @@ Decisões minhas neste passo:
 - Criar: `bombocado:retomar-importacoes`, a cada 10 minutos: relê os pedidos `recebido` sem trabalho na fila e os presos em `lendo`. É ele que lê o que foi enviado desde o passo 50a. Depois de 3 tentativas, rascunho.
 - Modificar: `producao/compose.yaml`: fila com `--queue=default,importacao` (e-mails primeiro) e `--timeout=180`; `DB_QUEUE_RETRY_AFTER=240`, sempre maior que o `timeout`.
 
-- [ ] Testes: link vira receita; foto com duas receitas vira duas; cada falha vira rascunho com o motivo e o link; o trabalho rodado duas vezes não duplica; quem perdeu o livro recebe no pessoal; a 31ª leitura do dia não chama a IA; conta bloqueada ou excluída no meio não quebra a fila; capa que falha não derruba a receita.
-- [ ] Commit: `Receita criada pela fila a partir do link ou da foto (passo 56)`.
+- [ ] Teste que falta, com o passo 55a: foto com duas receitas vira duas.
+- [x] Testes: link vira receita; cada falha vira rascunho com o motivo e o link; o trabalho rodado duas vezes não duplica; quem perdeu o livro recebe no pessoal; a 31ª leitura do dia não chama a IA; conta bloqueada ou excluída no meio não quebra a fila; capa que falha não derruba a receita.
+- [x] Commit: `Receita criada pela fila a partir do link (passo 56)`. A parte da foto entra com o passo 55a; `Leitores::para` ganha os sites no 52 e o YouTube no 53.
 
 ### Passo 56a: "Fotografar receita" no "+"
 
