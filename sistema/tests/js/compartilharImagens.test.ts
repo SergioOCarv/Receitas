@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { afterEach, test } from 'node:test';
+import { afterEach, mock, test } from 'node:test';
 import { compartilharImagens } from '../../resources/js/lib/compartilharImagens.ts';
 
 const arquivos = [new File(['a'], 'bolo-1.jpg', { type: 'image/jpeg' }), new File(['b'], 'bolo-2.jpg', { type: 'image/jpeg' })];
 const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')!;
 let baixados: string[] = [];
+mock.timers.enable({ apis: ['setTimeout'] }); // o endereço baixado só é solto depois de 1 minuto
 
 /** Celular de mentira: `share` nulo é o navegador que não compartilha. */
 function celular(share: ((dados: { files: File[] }) => Promise<void>) | null, aceita = true) {

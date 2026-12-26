@@ -20,6 +20,9 @@ Route::redirect('dashboard', 'receitas');
 // Fora do login e do CSRF (bootstrap/app.php): é o Android quem chama. Não grava nada.
 Route::post('compartilhar', [ImportacaoController::class, 'semServiceWorker']);
 
+// Página base que o celular guarda para abrir sem internet (passo 67). Não leva dado de ninguém.
+Route::get('sem-conexao', fn () => Inertia::render('SemConexao'))->name('sem-conexao');
+
 Route::middleware('auth')->group(function () {
     Route::get('compartilhar', [ImportacaoController::class, 'create'])->name('importacoes.create');
     Route::post('importacoes', [ImportacaoController::class, 'store'])->name('importacoes.store');
@@ -29,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('receitas', [ReceitaController::class, 'index'])->name('receitas.index');
     Route::get('receitas/nova', [ReceitaController::class, 'create'])->name('receitas.create');
     Route::post('receitas', [ReceitaController::class, 'store'])->name('receitas.store');
+    Route::get('receitas/guardadas', [ReceitaController::class, 'guardadas'])->name('receitas.guardadas');
     Route::get('receitas/{receita}', [ReceitaController::class, 'show'])->whereNumber('receita')->name('receitas.show');
 
     // A permissão vai na rota para ser conferida antes da validação: quem não participa do

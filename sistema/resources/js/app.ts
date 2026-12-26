@@ -1,11 +1,12 @@
 import '../css/app.css';
 
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { initializeTheme } from './composables/useAppearance';
+import { aoAbrirTela } from './lib/receitasGuardadas';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -22,6 +23,9 @@ declare module 'vite/client' {
 
 // Na produção o build roda sem o .env (ele fica nos segredos): o nome fixo evita cair em "Laravel".
 const appName = import.meta.env.VITE_APP_NAME || 'Bom Bocado';
+
+// As receitas guardadas no celular (passo 67) acompanham quem está na conta.
+router.on('navigate', (evento) => aoAbrirTela(evento.detail.page));
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,

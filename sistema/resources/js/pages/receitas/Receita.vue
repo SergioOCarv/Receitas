@@ -13,12 +13,13 @@ import IconeRendimento from '@/components/receitas/IconeRendimento.vue';
 import { compartilharImagens } from '@/lib/compartilharImagens';
 import { enderecoDaLista } from '@/lib/enderecoDaLista';
 import { gerarImagens } from '@/lib/imagemDaReceita';
+import { guardarReceita } from '@/lib/receitasGuardadas';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useTelaLigada } from '@/composables/useTelaLigada';
 import { separarMedidas } from '@/lib/medidas';
 import { corDoTipo } from '@/lib/tipos';
 import type { LivroDaLista, ReceitaCompleta } from '@/types/receitas';
-import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage, usePoll } from '@inertiajs/vue3';
 import { ArrowLeft, BookX, Copy, FolderInput, EllipsisVertical, FileText, LoaderCircle, Pencil, RotateCw, Share2, Star, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
@@ -35,6 +36,14 @@ const props = defineProps<{
 }>();
 
 useTelaLigada();
+
+// Fica no celular, para abrir sem internet (passo 67). A cópia acompanha o que mudar nesta tela.
+const pagina = usePage();
+watch(
+    () => props.receita,
+    () => guardarReceita(pagina),
+    { immediate: true },
+);
 
 // "Ler de novo" (passo 57): enquanto a leitura não termina, a tela pergunta de tempos em tempos.
 const formLer = useForm({});

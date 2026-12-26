@@ -16,6 +16,7 @@ use App\Models\Tipo;
 use App\Models\User;
 use App\Support\LivroDaPessoa;
 use App\Support\Tipos;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -137,6 +138,16 @@ class ReceitaController extends Controller
     }
 
     /** A tela da receita (passo 33). Apagada ou de livro alheio: 404. */
+    /** Das receitas guardadas no celular, as que a pessoa ainda pode ver (passo 67). As outras saem de lá. */
+    public function guardadas(Request $request, ListaDeReceitas $lista): JsonResponse
+    {
+        $request->validate(['ids' => ['required', 'string', 'max:6000', 'regex:/^\d{1,18}(,\d{1,18}){0,299}$/']]);
+
+        return response()->json([
+            'ids' => $lista->para($request->user(), [])->whereKey(explode(',', $request->query('ids')))->get()->modelKeys(),
+        ]);
+    }
+
     public function show(Request $request, Receita $receita, ListaDeReceitas $lista): Response
     {
         Gate::authorize('ver', $receita);
