@@ -1234,3 +1234,26 @@ Decisões minhas neste passo:
 - Rascunho sem ingredientes nem preparo não tem o que compartilhar: o botão não aparece.
 - [x] Testes em `tests/js/compartilharImagens.test.ts` e, com o Compartilhar simulado, `scripts/capturar-compartilhar-imagem.mjs`.
 - [x] Commit: `Botão de compartilhar a receita como imagem (passo 65)`.
+
+---
+
+## Detalhe técnico – Fase 10
+
+Detalhado no passo 67 (2026-12-26). Decisões minhas:
+- **Quem guarda é a tela da receita** (`lib/receitasGuardadas.ts`); **quem entrega sem internet é o `sw.js`**. Com internet, tudo vem da rede, como hoje.
+- **Sem internet, a lista mostra só as receitas guardadas**, montada pelo `sw.js`: nada aparece sem abrir. A miniatura é a própria foto.
+- **O app também fica guardado** (telas, letras e a página base, cerca de 1,2 MB), refeito quando sai versão nova. A página base vem de `/sem-conexao`, sem dado de ninguém.
+- **Servidor fora do ar (502, 503 ou 504) vale como sem internet.**
+- **Até 200 receitas**, as abertas por último.
+- **Privacidade:** a cópia some ao sair da conta, ao trocar de pessoa e na tela de login. A receita apagada, ou de um livro de que a pessoa saiu, some na próxima vez que a lista abrir com internet (`GET receitas/guardadas` diz quais ela ainda vê) ou quando a receita der 404.
+
+### Passo 67: guardar as receitas abertas
+
+- Criar: `lib/receitasGuardadas.ts`, `pages/SemConexao.vue` (simples; o passo 68 cuida dos avisos), rotas `sem-conexao` e `receitas/guardadas`.
+- Modificar: `public/sw.js`, `app.ts`, `Receita.vue`.
+- [x] Testes: `tests/js/sw.test.ts` (o `sw.js` de verdade, com rede e cache de mentira), `GuardadasTest` (só o que a pessoa vê) e `scripts/conferir-sem-internet.mjs` (navegador sem rede).
+- [x] Commit: `Receitas abertas ficam no celular (passo 67)`.
+
+### Passo 68: aviso "sem conexão"
+
+- Faixa "Sem internet" na lista e na receita; o que precisa do servidor (adicionar, editar, buscar, filtrar, favoritar) avisa em vez de falhar. Captura para o Sergio.

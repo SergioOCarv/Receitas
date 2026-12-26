@@ -15,7 +15,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-66 🙋 Publicar e compartilhar no WhatsApp
 
 ### Fase 10 – Sem internet
-- [ ] C-67 Detalhar a fase e guardar as receitas abertas
 - [ ] C-68 Aviso "sem conexão"
 - [ ] C-69 🙋 Publicar e testar em modo avião
 
@@ -138,5 +137,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-62a Saldo estimado da API – 2026-12-26, `b7713c2` (publicado em 2026-12-26; falta o Sergio informar o saldo real)
 - [x] C-63 Caixa de avisos pela `agentes@` – 2026-12-26, `3cfd237` (textos aprovados; publicado em `b064e7b`; tarefa de avisos ligada em 2026-12-26)
 - [x] C-63a Indicar alguém – 2026-12-26, `bfd2b53` (formulário 1, lista A, texto do aviso aprovado; publicado em `0e0aaa8`)
-- [x] C-64 Detalhar a Fase 9 e gerar a imagem 9:16 – 2026-12-26, `c40df45` (opção 3; falta publicar)
-- [x] C-65 Compartilhamento do Android – 2026-12-26, `9ab5074` (falta publicar e testar no celular, C-66)
+- [x] C-64 Detalhar a Fase 9 e gerar a imagem 9:16 – 2026-12-26, `c40df45` (opção 3; publicado em `c2e5443`)
+- [x] C-65 Compartilhamento do Android – 2026-12-26, `9ab5074` (publicado em `c2e5443`; falta testar no celular, C-66)
+- [x] C-67 Detalhar a Fase 10 e guardar as receitas abertas – 2026-12-26, `c37b059` (sai junto com o C-68)

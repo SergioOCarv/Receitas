@@ -80,6 +80,7 @@ node scripts/capturar-administracao.mjs        # Administração (antes: usuario
 node scripts/capturar-indicar.mjs              # indicar alguém e a lista de indicações (antes: o mesmo do capturar-administracao)
 node scripts/capturar-imagem.mjs               # a imagem 9:16 da receita (antes: npm run build; não usa dados de teste)
 node scripts/capturar-compartilhar-imagem.mjs  # o botão de compartilhar, com o Android simulado (antes: o mesmo do capturar-receita)
+node scripts/conferir-sem-internet.mjs         # receitas guardadas, com a rede cortada (antes: o mesmo do capturar-receita)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -96,7 +97,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Peças do app
 
-- PWA: `sistema/public/manifest.webmanifest` e `sw.js` feitos à mão (o `vite-plugin-pwa` gera o service worker em `public/build/`, que não controlaria o app todo); endereços relativos (`./`) para servir em `/receitas` e na raiz; registro em `sistema/resources/views/app.blade.php` com `asset()`. O `sw.js` só intercepta o `POST` de `compartilhar`; o cache das receitas vem na Fase 10. O endereço do manifest leva `?v=` com o hash do conteúdo (`app.blade.php`).
+- PWA: `sistema/public/manifest.webmanifest` e `sw.js` feitos à mão (o `vite-plugin-pwa` gera o service worker em `public/build/`, que não controlaria o app todo); endereços relativos (`./`) para servir em `/receitas` e na raiz; registro em `sistema/resources/views/app.blade.php` com `asset()`. O `sw.js` intercepta o `POST` de `compartilhar` e as leituras do app (Fase 10). O endereço do manifest leva `?v=` com o hash do conteúdo (`app.blade.php`).
 - Visual: cores em `sistema/resources/css/tema.css` (`--bb-*` e `--tipo-*`, claro e `.dark`), classes `bg-bb-*`, `text-bb-*`, `font-titulo` (Unbounded). O tema segue sempre o celular. Página de conferência `/amostra` (só local).
 - Tipos de receita: lista única em `App\Support\Tipos`, comparada com `resources/js/lib/tipos.ts` pelo `TiposTest`.
 - Foto (perfil e receita): conferências e limites num lugar só, `App\Support\LeitorDeImagem` (tamanho, quadros, pontos somados e teto do ImageMagick). Não contornar.
@@ -125,6 +126,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Avisos ao administrador (passo 63): só pela `App\Avisos\CaixaDeAvisos::gravar` (chave única por aviso; nunca lança erro). Quando avisar e os textos aprovados: `AvisosDeIa`, chamado pelo `bombocado:conferir-avisos` a cada 10 min. Quem envia é a tarefa `\Claude\Bom Bocado - Avisos` (`producao/enviar-avisos.sh`, testado por `scripts/conferir-enviar-avisos.sh`; roda da cópia em `C:\Receitas-producao\tarefas`: mudou, rode o `criar-tarefa-avisos.ps1`). Tarefa do Windows nunca roda script de `codigo\`, que os contêineres podem alterar. Aviso novo: texto aprovado uma vez pelo Sergio. Teste de ponta a ponta: `scripts/avisos-de-teste.php`.
 - Indicar alguém (passo 63a, `docs/prototipos/indicar.png`): `IndicacaoController` e, na Administração, `Admin\IndicacaoController`; a lista fica na tela de convites. A resposta a quem indica é sempre a mesma, e o limite de 5 por dia conta também os repetidos: o app não revela quem tem conta. Só o `EnviarConvite` marca a indicação como convidada. Texto digitado por alguém que vai para e-mail passa antes por `App\Support\UmaLinha`; nos e-mails do Laravel, o `Markdown::withSecuredEncoding()` (`AppServiceProvider`) impede que ele vire link ou imagem.
 - Imagem da receita (passo 64, opção 3 de `docs/prototipos/imagem-compartilhar.png`): desenhada no celular por `lib/imagemDaReceita.ts`; onde vai cada texto é só conta, em `lib/paginasDaImagem.ts` (testes em `tests/js`). Igual nos dois temas: as cores da rosquinha são as `CORES_DA_IMAGEM` de `lib/tipos.ts`; mudou o `tema.css`, o teste avisa. Quem entrega ao Android é o `lib/compartilharImagens.ts` (passo 65): ele só abre logo depois de um toque, então a demora pede outro toque, e sem suporte a imagem é baixada.
+- Sem internet (passo 67): `lib/receitasGuardadas.ts` guarda e apaga; o `sw.js` entrega, com os mesmos nomes de cache, e monta a lista só com as guardadas. As telas servidas assim têm a prop `semConexao`. A cópia some na tela de login, ao trocar de pessoa e quando `GET receitas/guardadas` ou um 404 diz que ela não vê mais. A página base é `/sem-conexao`, buscada sem cookies: nunca pôr dado de pessoa nela. Prop nova da `Lista.vue` precisa entrar também na `listaDasGuardadas()` do `sw.js`.
 
 ## Para a Fase 7 (resultado da Fase 0)
 
@@ -170,8 +172,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-66 Publicar e compartilhar no WhatsApp
-- Situação: C-64 e C-65 prontos (`9ab5074`), falta publicar. No ar está o C-63a (`0e0aaa8`).
-- Próximo passo: com o OK do Sergio, enviar e publicar; ele testa no celular o botão laranja da receita (C-66). Depois, o C-67 (Fase 10, sem internet).
-- Bloqueio: do Sergio: informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
+- Item: C-68 Aviso "sem conexão"
+- Situação: C-64 e C-65 no ar (`c2e5443`). C-67 pronto (`c37b059`), não enviado; publicar junto com o C-68.
+- Próximo passo: C-68 (faixa "Sem internet" e avisos ao tentar o que precisa do servidor), começando pelas opções de visual; depois, enviar e publicar (C-69).
+- Bloqueio: do Sergio: C-66 (botão laranja no WhatsApp, com receita curta e longa); informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.
