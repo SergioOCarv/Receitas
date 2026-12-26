@@ -1199,6 +1199,9 @@ Preço do Haiku 5.5, conferido na página oficial em 2026-12-26: US$ 0,10 por mi
 - **A resposta à pessoa é sempre a mesma**, mesmo que o e-mail já tenha conta, convite ou indicação: o app não revela quem usa o Bom Bocado. Nesses casos nada é gravado.
 - Modificar: `ExcluirConta` apaga as indicações feitas pela pessoa e as que têm o e-mail dela.
 
-- [ ] Testes: até 5 por dia; repetido não grava e responde igual; convidar e recusar; toque duplo manda um convite; nome com quebra de linha não muda o e-mail do aviso; 403 a quem não é administrador; exclusão da conta.
-- [ ] Capturas claras e escuras.
-- [ ] Commit: `Indicar alguém (passo 63a)`.
+- **O limite de 5 por dia conta todo envio**, também o repetido, que não é gravado: senão, o limite diria quem já tem conta.
+- Quem recebe convite por qualquer caminho (formulário ou "Reenviar") sai das indicações pendentes: a regra está no `EnviarConvite`.
+
+- [x] Testes: até 5 por dia; repetido não grava e responde igual; convidar e recusar; toque duplo manda um convite; nome com quebra de linha não muda o e-mail do aviso; 403 a quem não é administrador; exclusão da conta.
+- [x] Capturas claras e escuras.
+- [x] Commit: `Indicar alguém (passo 63a)`.

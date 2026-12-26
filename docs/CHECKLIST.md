@@ -11,9 +11,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, publicado em 2026-12-26; a foto enviada em 24/12 virou receita na produção; falta conferir com 3 fotos novas do Sergio: letra cursiva, tremida ou escura, e direto da câmera)
 - [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
 
-### Fase 8 – Limites de uso da IA
-- [ ] C-63a Indicar alguém (opções em `docs/prototipos/indicar.png`; falta o Sergio escolher e aprovar o texto do aviso)
-
 ### Fase 9 – Compartilhar como imagem
 - [ ] C-64 Detalhar a fase e gerar a imagem 9:16
 - [ ] C-65 Compartilhamento do Android
@@ -37,6 +34,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 - [ ] C-118 Segurança: os contêineres podem alterar `C:\Receitas-producao\codigo`, e o `publicar.ps1` roda o `git` dessa pasta no Windows. Montar o código só para leitura (liberando `storage` e `bootstrap/cache`) ou tirar o `.git` do alcance deles
+- [ ] C-119 Apagar depois de um prazo os avisos já enviados em `C:\Receitas-producao\avisos-envio\enviados` (desde o C-63a, guardam nome e e-mail de quem foi indicado)
 
 ## Concluídas
 
@@ -141,3 +139,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-62 Tela de administração – 2026-12-26, `fcd204e` (opção 1; publicado em 2026-12-26)
 - [x] C-62a Saldo estimado da API – 2026-12-26, `b7713c2` (publicado em 2026-12-26; falta o Sergio informar o saldo real)
 - [x] C-63 Caixa de avisos pela `agentes@` – 2026-12-26, `3cfd237` (textos aprovados; publicado em `b064e7b`; tarefa de avisos ligada em 2026-12-26)
+- [x] C-63a Indicar alguém – 2026-12-26, `bfd2b53` (formulário 1, lista A, texto do aviso aprovado; falta publicar)

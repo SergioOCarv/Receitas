@@ -60,15 +60,17 @@ As fotos das páginas ficam numa pasta privada, sem endereço público.
 
 | Ação | Quem pode | Quem não pode | Teste |
 |---|---|---|---|
+| Indicar alguém, até 5 por dia | Quem entrou no app | Quem não entrou. O app não diz se o e-mail já tem conta, convite ou indicação: a resposta é sempre a mesma | `IndicarTest` |
 | Excluir a própria conta (na hora, com a senha) | Qualquer pessoa | O único administrador que consegue entrar (403) | `ExcluirContaTest` |
 
-Ao excluir a conta: o livro pessoal e a lixeira da pessoa somem, com as fotos; as receitas dela nos livros dos outros ficam como "autor removido"; cada livro compartilhado dela passa ao membro mais antigo ou, sem membros, é apagado com as receitas. Os pedidos de importação e as fotos das páginas também somem. O convite que a pessoa aceitou é apagado, e os que ela enviou como administradora passam a outro administrador.
+Ao excluir a conta: o livro pessoal e a lixeira da pessoa somem, com as fotos; as receitas dela nos livros dos outros ficam como "autor removido"; cada livro compartilhado dela passa ao membro mais antigo ou, sem membros, é apagado com as receitas. Os pedidos de importação e as fotos das páginas também somem, assim como as indicações que ela fez e as que têm o e-mail dela. O convite que a pessoa aceitou é apagado, e os que ela enviou como administradora passam a outro administrador.
 
 ## Administração
 
 | Ação | Quem pode | Quem não pode | Teste |
 |---|---|---|---|
 | Ver o consumo e o saldo da IA, ajustar os limites, informar o saldo, convidar | Só o administrador | Todos os outros (403) | `so_o_administrador_entra` (`PainelTest`), `ConvitesTest` |
+| Ver as indicações, convidar ou recusar quem foi indicado | Só o administrador | Todos os outros (403) | `IndicacoesTest` |
 | Bloquear e desbloquear alguém | Só o administrador, menos a si mesmo (403) | Todos os outros (403) | `bloquear_tira...`, `ninguem_bloqueia...` (`PainelTest`) |
 
 A tela mostra o nome, o e-mail, o número de leituras e o gasto de cada pessoa, nunca o que ela leu (`pessoas_mostra_o_uso...`). Quem é bloqueado sai de todos os aparelhos; as receitas ficam nos livros, e os envios esperam o desbloqueio.

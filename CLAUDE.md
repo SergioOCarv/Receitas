@@ -77,6 +77,7 @@ node scripts/capturar-rascunho.mjs             # rascunho, "Ler de novo" e leitu
 node scripts/capturar-fotografar.mjs           # "Fotografar receita" (antes: o mesmo do capturar-livros, com o usuário recém-criado)
 node scripts/capturar-conferir.mjs             # aviso, página e "Conferi" (antes: usuario-teste.php criar; no Git Bash)
 node scripts/capturar-administracao.mjs        # Administração (antes: usuario-teste.php criar e administracao-de-teste.php criar)
+node scripts/capturar-indicar.mjs              # indicar alguém e a lista de indicações (antes: o mesmo do capturar-administracao)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -120,6 +121,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Excluir a conta: só pela `App\Acoes\ExcluirConta`. Depois de apagar o usuário, usar `logoutCurrentDevice()`: o `logout()` comum grava um token no usuário que já não existe. Tabela nova com dado pessoal precisa entrar nela.
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Administração (passo 62, opção 1 de `docs/prototipos/administracao.png`): `/admin` com resumo e menu; pessoas, limites e convites em telas próprias. O consumo vem só do `ConsumoDeIa`; `uso_ia.leitura` é um código sorteado que junta as chamadas da mesma leitura. Valor em dólar na tela: `lib/dolar.ts`; digitado: `App\Support\Dolar`. Saldo (passo 62a): `SaldoDeIa::atual()->estimado()`, o último valor informado menos o gasto depois dele. A falta de crédito é reconhecida em `ExtratorClaude::semCredito` (a API não documenta o erro do pré-pago: conferir se um dia acontecer).
 - Avisos ao administrador (passo 63): só pela `App\Avisos\CaixaDeAvisos::gravar` (chave única por aviso; nunca lança erro). Quando avisar e os textos aprovados: `AvisosDeIa`, chamado pelo `bombocado:conferir-avisos` a cada 10 min. Quem envia é a tarefa `\Claude\Bom Bocado - Avisos` (`producao/enviar-avisos.sh`, testado por `scripts/conferir-enviar-avisos.sh`; roda da cópia em `C:\Receitas-producao\tarefas`: mudou, rode o `criar-tarefa-avisos.ps1`). Tarefa do Windows nunca roda script de `codigo\`, que os contêineres podem alterar. Aviso novo: texto aprovado uma vez pelo Sergio. Teste de ponta a ponta: `scripts/avisos-de-teste.php`.
+- Indicar alguém (passo 63a, `docs/prototipos/indicar.png`): `IndicacaoController` e, na Administração, `Admin\IndicacaoController`; a lista fica na tela de convites. A resposta a quem indica é sempre a mesma, e o limite de 5 por dia conta também os repetidos: o app não revela quem tem conta. Só o `EnviarConvite` marca a indicação como convidada. Texto digitado por alguém que vai para e-mail passa antes por `App\Support\UmaLinha`.
 
 ## Para a Fase 7 (resultado da Fase 0)
 
@@ -166,7 +168,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-26
 - Item: C-63a Indicar alguém
-- Situação: C-63 no ar (`b064e7b`), com a tarefa `\Claude\Bom Bocado - Avisos` ligada. Do C-63a só existem as opções de layout (`docs/prototipos/indicar.png`), sem código.
-- Próximo passo: o Sergio escolhe o formulário (1, 2 ou 3) e a lista (A ou B) e aprova o texto do aviso; depois, o código do C-63a pelo plano.
+- Situação: C-63a pronto em `bfd2b53`, ainda não enviado nem publicado. No ar está o C-63 (`b064e7b`), com a tarefa `\Claude\Bom Bocado - Avisos` ligada.
+- Próximo passo: com o OK do Sergio, enviar e publicar o C-63a (tem migração, que o `publicar.ps1` aplica). Depois, o C-64.
 - Bloqueio: do Sergio: informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.

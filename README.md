@@ -145,7 +145,7 @@ O trabalho está dividido em 12 fases e 77 passos pequenos, cada um feito e test
 | 5 | Lista, busca e filtros | Concluída |
 | 6 | Livros compartilhados e exclusão de conta | Concluída |
 | 7 | Adicionar receitas pelo Compartilhar do Android | |
-| 8 | Limites de uso da IA, avisos e indicações | |
+| 8 | Limites de uso da IA, avisos e indicações | Concluída |
 | 9 | Compartilhar a receita como imagem | |
 | 10 | Uso sem internet | |
 | 11 | Backup, revisão de segurança, perguntas frequentes e lançamento | |
