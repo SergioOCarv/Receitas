@@ -1205,3 +1205,30 @@ Preço do Haiku 5.5, conferido na página oficial em 2026-12-26: US$ 0,10 por mi
 - [x] Testes: até 5 por dia; repetido não grava e responde igual; convidar e recusar; toque duplo manda um convite; nome com quebra de linha não muda o e-mail do aviso; 403 a quem não é administrador; exclusão da conta.
 - [x] Capturas claras e escuras.
 - [x] Commit: `Indicar alguém (passo 63a)`.
+
+---
+
+## Detalhe técnico – Fase 9
+
+Detalhado no passo 64 (2026-12-26). Decisões do Sergio (`docs/prototipos/imagem-compartilhar.png`):
+- **P65 = 3:** a imagem leva a receita **completa, em lista**: um ingrediente por linha, com a quantidade, e os passos numerados.
+- **P66:** receita que não cabe em duas imagens **continua na terceira**; o texto nunca é cortado (receita extrema, com uns 30 ingredientes e 22 passos longos, chega à quarta).
+
+Decisões minhas neste passo:
+- **Tudo no celular**, em canvas, 1080 × 1920, JPEG. Nada vai para o servidor.
+- **Ordem para caber:** primeiro a foto diminui (de 46% até 22% da altura), depois a letra (de 48 até 38 px). Se ainda não couber, a primeira imagem fica com a foto e os ingredientes, e a segunda, com o preparo. Se nem assim, o texto corre de uma imagem para a outra, sem partir um item ao meio.
+- **Igual nos dois temas:** a rosquinha da receita sem foto usa sempre as cores claras (`CORES_DA_IMAGEM`, conferidas com o `tema.css` por um teste).
+
+### Passo 64: gerar a imagem
+
+- Criar: `resources/js/lib/paginasDaImagem.ts` → `montarPaginas(receita, medir)`: só contas, sem canvas, com testes em `tests/js/paginasDaImagem.test.ts`.
+- Criar: `resources/js/lib/imagemDaReceita.ts` → `gerarImagens(receita): Promise<File[]>`: fontes, foto, desenho e arquivos.
+- Criar: `scripts/capturar-imagem.mjs`: receita curta com foto, longa sem foto e muito longa.
+- [x] Testes: tudo o que está na receita aparece, uma vez e na ordem; nada passa da margem nem do rodapé; curta em uma imagem, longa em duas, muito longa em três; palavra comprida quebra; seção vazia não aparece.
+- [x] Commit: `Imagem da receita para compartilhar (passo 64)`.
+
+### Passo 65: compartilhar pelo Android
+
+- Modificar: `pages/receitas/Receita.vue`: o botão laranja gera as imagens e chama o `navigator.share` com os arquivos. Sem suporte, baixa as imagens. Cancelar não é erro.
+- O Android só abre o compartilhamento logo depois de um toque: se a geração demorar demais, a tela pede outro toque.
+- Rascunho sem ingredientes nem preparo não tem o que compartilhar: o botão não aparece.

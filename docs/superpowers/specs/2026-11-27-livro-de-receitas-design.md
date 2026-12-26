@@ -138,8 +138,8 @@ O mesmo formulário serve para criar e editar: título, foto (câmera ou galeria
 - **Apagar** mostra antes uma tela de confirmação. A receita apagada vai para **"Apagadas recentemente"** (nas opções do usuário), onde pode ser restaurada por 30 dias. Depois disso, o app a apaga de vez, com a foto (P47, 2026-12-11).
 
 ### 5.10 Compartilhar como imagem
-- Gera uma **imagem vertical 9:16 (formato de story)**: foto em cima, título, ingredientes e modo de preparo resumidos e o nome do app discreto no rodapé.
-- Receita longa: a fonte diminui até um limite; se ainda não couber, viram **duas imagens** **(decisão minha sobre o limite)**.
+- Gera uma **imagem vertical 9:16 (formato de story)**: foto em cima, título, a receita **completa em lista** (ingredientes com quantidade e passos numerados; P65, 2026-12-26) e o nome do app discreto no rodapé.
+- Receita longa: a fonte diminui até um limite; se ainda não couber, viram **duas imagens**, e a que não cabe em duas continua na terceira, sem cortar texto (P66, 2026-12-26).
 - Gerada **no próprio celular** (desenho em canvas) e entregue ao **compartilhamento nativo do Android** (`navigator.share` com arquivo), onde a pessoa escolhe WhatsApp, Instagram etc. **(decisão minha sobre a técnica)**.
 
 ### 5.11 Sem internet

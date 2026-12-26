@@ -78,6 +78,7 @@ node scripts/capturar-fotografar.mjs           # "Fotografar receita" (antes: o 
 node scripts/capturar-conferir.mjs             # aviso, página e "Conferi" (antes: usuario-teste.php criar; no Git Bash)
 node scripts/capturar-administracao.mjs        # Administração (antes: usuario-teste.php criar e administracao-de-teste.php criar)
 node scripts/capturar-indicar.mjs              # indicar alguém e a lista de indicações (antes: o mesmo do capturar-administracao)
+node scripts/capturar-imagem.mjs               # a imagem 9:16 da receita (antes: npm run build; não usa dados de teste)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -122,6 +123,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Administrador: `bombocado:criar-admin {email} {nome}`; já existe na produção e no banco de testes. Administração (passo 62, opção 1 de `docs/prototipos/administracao.png`): `/admin` com resumo e menu; pessoas, limites e convites em telas próprias. O consumo vem só do `ConsumoDeIa`; `uso_ia.leitura` é um código sorteado que junta as chamadas da mesma leitura. Valor em dólar na tela: `lib/dolar.ts`; digitado: `App\Support\Dolar`. Saldo (passo 62a): `SaldoDeIa::atual()->estimado()`, o último valor informado menos o gasto depois dele. A falta de crédito é reconhecida em `ExtratorClaude::semCredito` (a API não documenta o erro do pré-pago: conferir se um dia acontecer).
 - Avisos ao administrador (passo 63): só pela `App\Avisos\CaixaDeAvisos::gravar` (chave única por aviso; nunca lança erro). Quando avisar e os textos aprovados: `AvisosDeIa`, chamado pelo `bombocado:conferir-avisos` a cada 10 min. Quem envia é a tarefa `\Claude\Bom Bocado - Avisos` (`producao/enviar-avisos.sh`, testado por `scripts/conferir-enviar-avisos.sh`; roda da cópia em `C:\Receitas-producao\tarefas`: mudou, rode o `criar-tarefa-avisos.ps1`). Tarefa do Windows nunca roda script de `codigo\`, que os contêineres podem alterar. Aviso novo: texto aprovado uma vez pelo Sergio. Teste de ponta a ponta: `scripts/avisos-de-teste.php`.
 - Indicar alguém (passo 63a, `docs/prototipos/indicar.png`): `IndicacaoController` e, na Administração, `Admin\IndicacaoController`; a lista fica na tela de convites. A resposta a quem indica é sempre a mesma, e o limite de 5 por dia conta também os repetidos: o app não revela quem tem conta. Só o `EnviarConvite` marca a indicação como convidada. Texto digitado por alguém que vai para e-mail passa antes por `App\Support\UmaLinha`; nos e-mails do Laravel, o `Markdown::withSecuredEncoding()` (`AppServiceProvider`) impede que ele vire link ou imagem.
+- Imagem da receita (passo 64, opção 3 de `docs/prototipos/imagem-compartilhar.png`): desenhada no celular por `lib/imagemDaReceita.ts`; onde vai cada texto é só conta, em `lib/paginasDaImagem.ts` (testes em `tests/js`). Igual nos dois temas: as cores da rosquinha são as `CORES_DA_IMAGEM` de `lib/tipos.ts`; mudou o `tema.css`, o teste avisa.
 
 ## Para a Fase 7 (resultado da Fase 0)
 
@@ -167,8 +169,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-64 Imagem 9:16 da receita
-- Situação: C-63a no ar (`0e0aaa8`). Do C-64 só existem as opções do que vai escrito na imagem (`docs/prototipos/imagem-compartilhar.png`), sem código.
-- Próximo passo: o Sergio escolhe a opção (1, 2 ou 3); depois, detalhar a Fase 9 no plano e escrever o desenho em canvas.
+- Item: C-65 Compartilhar a imagem pelo Android
+- Situação: C-63a no ar (`0e0aaa8`). C-64 pronto em `c40df45`, não enviado nem publicado: gera a imagem, mas nenhuma tela a usa ainda.
+- Próximo passo: C-65 (o botão laranja da receita gera e compartilha); depois, enviar e publicar os dois juntos e testar no WhatsApp (C-66).
 - Bloqueio: do Sergio: informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.
