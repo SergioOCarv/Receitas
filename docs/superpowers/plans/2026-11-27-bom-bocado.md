@@ -1258,3 +1258,30 @@ Detalhado no passo 67 (2026-12-26). Decisões minhas:
 
 - Faixa "Sem internet" na lista e na receita; o que precisa do servidor (adicionar, editar, buscar, filtrar, favoritar) avisa em vez de falhar. Captura para o Sergio.
 - [x] Feito em 2026-12-26: `lib/semInternet.ts`, `FaixaSemInternet.vue`, `RecadoSemInternet.vue`, `PrecisaDeInternet.vue`; testes em `tests/js/semInternet.test.ts` e `scripts/conferir-aviso-sem-internet.mjs`.
+
+## Detalhe técnico – Fase 11
+
+### Passo 70: backup diário
+
+- Criar: `App\Operacao\Backup`, comando `bombocado:backup [--diario]`, `config/backup.php`, `tests/Feature/BackupTest.php`.
+- Modificar: `routes/console.php` (de hora em hora, uma cópia por dia), `producao/compose.yaml` (`BACKUP_PASTA`), `producao/publicar.ps1` (cópia antes das migrações).
+- A cópia só ganha o nome final quando está completa; as antigas só saem depois de uma nova dar certo.
+- [x] Testes e uma cópia real do banco de testes (MariaDB).
+- [ ] Publicar e conferir a primeira cópia da produção.
+- [ ] Levar a cópia mais nova para fora do notebook (decisão do Sergio).
+
+### Passo 71: aviso de falha
+
+- `bombocado:conferir-avisos` passa a olhar a data da cópia mais nova: sem cópia há mais de 26 horas, grava o aviso na caixa. Pega também o caso de o backup nem ter rodado. Texto aprovado antes pelo Sergio.
+
+### Passo 72: ensaio de restauração
+
+- Script que restaura a última cópia num banco só do ensaio (`receitas_ensaio`), compara as contagens das tabelas com a produção, confere se cada foto citada no banco está na cópia e apaga o banco do ensaio.
+
+### Passo 73: revisão de segurança e README
+
+- `/security-review` do app inteiro, busca de segredos em todo o histórico do Git e README.
+
+### Passo 73a: FAQ
+
+- As 16 perguntas do design 5.13; respostas aprovadas pelo Sergio antes do código.

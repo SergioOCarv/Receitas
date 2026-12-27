@@ -31,11 +31,11 @@ $Passos += 'Criar o link sistema/.env -> /segredos/.env e liberar storage e boot
 $Passos += 'composer install --no-dev'
 $Passos += "Compilar o front-end num conteiner $ImagemNode (npm ci + npm run build, ASSET_URL vazio; precisa do vendor/ do composer)"
 if ($Primeira) { $Passos += 'PRIMEIRA: criar o banco receitas' }
+if (-not $Primeira) { $Passos += 'Backup do banco e das fotos (se falhar, para aqui)' }
 $Passos += 'migrate --force, storage:link, config:cache, route:cache, view:cache'
 $Passos += 'queue:restart'
 $Passos += "Conferir http://localhost:$Porta/login (precisa responder 200)"
 $Passos += 'Mostrar a versao publicada (commit) e gravar no log'
-$Passos += '(Backup antes de publicar: entra na Fase 11, quando existir o comando de backup)'
 
 if ($WhatIf) {
   Write-Host 'MODO SIMULACAO (-WhatIf): nada sera executado. Passos:'
@@ -140,6 +140,9 @@ if ($Primeira) {
   if ($rc -ne 0) { throw 'Falha ao criar o banco receitas' }
 }
 
+# A configuracao guardada ainda e a da versao anterior.
+Wsl-Artisan config:clear
+if (-not $Primeira) { Wsl-Artisan bombocado:backup }
 Wsl-Artisan migrate --force
 Wsl-Artisan storage:link --force
 Wsl-Artisan config:cache

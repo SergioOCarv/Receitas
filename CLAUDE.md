@@ -129,6 +129,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Imagem da receita (passo 64, opção 3 de `docs/prototipos/imagem-compartilhar.png`): desenhada no celular por `lib/imagemDaReceita.ts`; onde vai cada texto é só conta, em `lib/paginasDaImagem.ts` (testes em `tests/js`). Igual nos dois temas: as cores da rosquinha são as `CORES_DA_IMAGEM` de `lib/tipos.ts`; mudou o `tema.css`, o teste avisa. Quem entrega ao Android é o `lib/compartilharImagens.ts` (passo 65): ele só abre logo depois de um toque, então a demora pede outro toque, e sem suporte a imagem é baixada.
 - Sem internet (passo 67): `lib/receitasGuardadas.ts` guarda e apaga; o `sw.js` entrega, com os mesmos nomes de cache, e monta a lista só com as guardadas. As telas servidas assim têm a prop `semConexao`. A cópia some na tela de login, ao trocar de pessoa e quando `GET receitas/guardadas` ou um 404 diz que ela não vê mais. A página base é `/sem-conexao`, buscada sem cookies: nunca pôr dado de pessoa nela. Prop nova da `Lista.vue` precisa entrar também na `listaDasGuardadas()` do `sw.js`.
 - Aviso "Sem internet" (passo 68, opção B de `docs/prototipos/sem-internet.png`): `lib/semInternet.ts` decide se há conexão (servidor fora do ar conta como sem) e, ligado no `app.ts`, transforma em recado toda falha de rede do Inertia, em qualquer tela. Botão novo que precisa do servidor: `if (barrado()) return` no toque, ou envolver com `PrecisaDeInternet.vue` (não serve para elemento `fixed`: o toque cairia no que está atrás). Na volta, só recarrega a tela que veio do celular.
+- Backup (passo 70): `App\Operacao\Backup`, pelo `bombocado:backup` (diário no agendador e antes de cada publicação); só roda com `BACKUP_PASTA` (vem do `compose.yaml`). Pasta nova com arquivo que não pode se perder precisa entrar nele. No Docker de testes, só como root: o `mariadb-dump` é bloqueado para o `ipsim`.
 
 ## Para a Fase 7 (resultado da Fase 0)
 
@@ -174,8 +175,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-69 Publicar e testar em modo avião
-- Situação: C-64 e C-65 no ar (`c2e5443`). C-67 e C-68 (`421d25e`) prontos e testados, sem publicar.
-- Próximo passo: com o OK do Sergio, enviar e publicar; ele testa em modo avião (C-69). Depois, C-70 (backup).
-- Bloqueio: do Sergio: C-66 (botão laranja no WhatsApp, com receita curta e longa); informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
+- Item: C-70 Backup diário
+- Situação: C-67 e C-68 enviados para publicação (`22c6123`). C-70 com código pronto e testado, sem publicar; falta decidir a cópia fora do notebook.
+- Próximo passo: publicar o C-70 e conferir a primeira cópia; depois, C-71 (aviso de falha, texto a aprovar).
+- Bloqueio: do Sergio: C-69 (modo avião); C-66 (botão laranja no WhatsApp, com receita curta e longa); informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.

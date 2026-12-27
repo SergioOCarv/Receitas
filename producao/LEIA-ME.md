@@ -61,7 +61,11 @@ reinicia a fila e confere se `http://localhost:8095/login` (com o host do `APP_U
 **Parou no meio** (por exemplo, `Wsl/Service/WSAETIMEDOUT` depois de montar uma imagem): rode de novo logo em seguida, sem outro trabalho no Docker.
 Os passos podem ser repetidos, e até lá a produção fica com o código novo sem os pacotes e as migrações.
 
-O backup antes de publicar entra na Fase 11, quando existir o comando de backup.
+## Backup
+
+O contêiner `agendador` faz uma cópia por dia, logo depois da meia-noite, em `C:\Receitas-producao\backup\bombocado-AAAA-MM-DD-HHMMSS\`: `banco.sql.gz`, `fotos.tar.gz` e `paginas.tar.gz`. Se falhar, tenta de novo a cada hora. Ficam 30 dias (e sempre as 7 últimas). O `publicar.ps1` também faz uma cópia antes de mexer no banco e para se ela falhar.
+
+Fazer uma agora: `wsl -d Ubuntu-24.04 -- docker exec -u www-data receitas-producao-web-1 php artisan bombocado:backup`
 
 ## Avisos por e-mail
 

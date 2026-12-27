@@ -8,6 +8,7 @@ x-app: &app
   restart: unless-stopped
   environment:
     TZ: America/Sao_Paulo
+    BACKUP_PASTA: /backup
   volumes:
     - /mnt/c/Receitas-producao/codigo:/app
     - /mnt/c/Receitas-producao/segredos:/segredos:ro

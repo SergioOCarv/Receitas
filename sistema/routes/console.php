@@ -17,3 +17,9 @@ Schedule::command('bombocado:retomar-importacoes')->everyTenMinutes();
 
 // Limite, saldo e chave da IA (passo 63). Quem envia o e-mail é a tarefa do notebook.
 Schedule::command('bombocado:conferir-avisos')->everyTenMinutes();
+
+// Uma cópia por dia, logo depois da meia-noite de Brasília (passo 70). De hora em hora, para tentar de novo
+// se falhar ou se o notebook estava desligado.
+if (config('backup.pasta')) {
+    Schedule::command('bombocado:backup --diario')->hourlyAt(30)->withoutOverlapping(60);
+}
