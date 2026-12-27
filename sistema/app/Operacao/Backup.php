@@ -2,6 +2,8 @@
 
 namespace App\Operacao;
 
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
@@ -18,9 +20,11 @@ class Backup
     /** Mesmo vencidas, as últimas ficam: o backup pode ter passado semanas parado. */
     public const SEMPRE_FICAM = 7;
 
-    private const FUSO = 'America/Sao_Paulo';
+    public const FUSO = 'America/Sao_Paulo';
 
     private const NOME = '/^bombocado-(\d{4}-\d{2}-\d{2})-\d{6}$/';
+
+    private const FALHA = 'backup.ultima-falha';
 
     /**
      * @return string a pasta da cópia
@@ -28,6 +32,34 @@ class Backup
      * @throws RuntimeException com o motivo, sem senha
      */
     public function fazer(): string
+    {
+        try {
+            $copia = $this->copiar();
+        } catch (RuntimeException $erro) {
+            // Com o banco fora do ar, nem o motivo dá para guardar.
+            rescue(fn () => Cache::forever(self::FALHA, $erro->getMessage()));
+            throw $erro;
+        }
+        rescue(fn () => Cache::forget(self::FALHA));
+
+        return $copia;
+    }
+
+    /** O motivo, se a última tentativa falhou. */
+    public static function ultimaFalha(): ?string
+    {
+        return Cache::get(self::FALHA);
+    }
+
+    public function ultimaCopia(): ?Carbon
+    {
+        $pasta = rtrim((string) config('backup.pasta'), '/');
+        $nome = basename((string) array_key_last(is_dir($pasta) ? $this->copias($pasta) : []));
+
+        return $nome === '' ? null : Carbon::createFromFormat('Y-m-d-His', substr($nome, strlen('bombocado-')), self::FUSO);
+    }
+
+    private function copiar(): string
     {
         $pasta = $this->pasta();
         $this->apagarRestos($pasta);
