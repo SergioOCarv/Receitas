@@ -176,7 +176,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-26
 - Item: C-70 Backup diário
-- Situação: C-67 e C-68 enviados para publicação (`22c6123`). C-70 com código pronto e testado, sem publicar; falta decidir a cópia fora do notebook.
+- Situação: C-67 e C-68 no ar (`22c6123`). C-70 com código pronto e testado, sem publicar; falta decidir a cópia fora do notebook.
 - Próximo passo: publicar o C-70 e conferir a primeira cópia; depois, C-71 (aviso de falha, texto a aprovar).
 - Bloqueio: do Sergio: C-69 (modo avião); C-66 (botão laranja no WhatsApp, com receita curta e longa); informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
 - Prazos: chave da API vence em 01/07/2027.
