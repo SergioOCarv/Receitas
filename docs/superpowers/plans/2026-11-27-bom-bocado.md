@@ -1273,6 +1273,7 @@ Detalhado no passo 67 (2026-12-26). Decisões minhas:
 ### Passo 71: aviso de falha
 
 - `bombocado:conferir-avisos` passa a olhar a data da cópia mais nova: sem cópia há mais de 26 horas, grava o aviso na caixa. Pega também o caso de o backup nem ter rodado. Texto aprovado antes pelo Sergio.
+- [x] Feito em 2026-12-26: `App\Avisos\AvisoDeBackup`, `AvisoDeBackupTest` e e-mail de teste (`scripts/avisos-de-teste.php backup`).
 
 ### Passo 72: ensaio de restauração
 

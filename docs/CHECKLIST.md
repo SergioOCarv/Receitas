@@ -18,7 +18,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-69 🙋 Publicar e testar em modo avião
 
 ### Fase 11 – Backup, segurança e lançamento
-- [ ] C-71 Aviso de falha do backup
 - [ ] C-72 Ensaio de restauração
 - [ ] C-73 Revisão de segurança e README
 - [ ] C-73a FAQ (perguntas frequentes)
@@ -140,3 +139,4 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-67 Detalhar a Fase 10 e guardar as receitas abertas – 2026-12-26, `c37b059` (publicado em `22c6123`)
 - [x] C-68 Aviso "sem conexão" – 2026-12-26, `421d25e` (faixa preta, opção B; publicado em `22c6123`)
 - [x] C-70 Detalhar a Fase 11 e backup diário – 2026-12-26, `fabb893` (publicado em `9d85f95`; a cópia mais nova vai também ao OneDrive)
+- [x] C-71 Aviso de falha do backup – 2026-12-26, `0c6a489` (falta publicar)
