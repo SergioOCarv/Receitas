@@ -67,6 +67,22 @@ O contêiner `agendador` faz uma cópia por dia, logo depois da meia-noite, em `
 
 Fazer uma agora: `wsl -d Ubuntu-24.04 -- docker exec -u www-data receitas-producao-web-1 php artisan bombocado:backup`
 
+### Restaurar
+
+Ensaiar antes, sem tocar na produção: `scripts/ensaio-restauracao.sh [pasta-da-cópia]` (restaura no Docker de testes, compara com a produção e apaga tudo no fim).
+
+De verdade, dentro do WSL (`wsl -d Ubuntu-24.04`), com `C=/mnt/c/Receitas-producao/backup/bombocado-...`. **Troca o banco inteiro pelo da cópia**: faça antes um backup do estado atual.
+
+```bash
+docker stop receitas-producao-web-1 receitas-producao-fila-1 receitas-producao-agendador-1
+zcat $C/banco.sql.gz | docker exec -i receitas-producao-banco-1 sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot receitas'
+tar -xzf $C/fotos.tar.gz -C /mnt/c/Receitas-producao/fotos
+tar -xzf $C/paginas.tar.gz -C /mnt/c/Receitas-producao/paginas
+docker start receitas-producao-web-1 receitas-producao-fila-1 receitas-producao-agendador-1
+```
+
+Em outro computador: monte a produção pela "Primeira publicação" e depois restaure. Os segredos não estão no backup: a `APP_KEY` e as senhas são criadas de novo, e a chave da API sai do console da Anthropic.
+
 ## Avisos por e-mail
 
 O app só grava o aviso em `avisos\`. Quem envia, pela `agentes@`, é a tarefa `\Claude\Bom Bocado - Avisos`, a cada 10 minutos, com o

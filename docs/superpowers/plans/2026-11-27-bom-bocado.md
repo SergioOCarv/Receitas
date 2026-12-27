@@ -1278,6 +1278,7 @@ Detalhado no passo 67 (2026-12-26). Decisões minhas:
 ### Passo 72: ensaio de restauração
 
 - Script que restaura a última cópia num banco só do ensaio (`receitas_ensaio`), compara as contagens das tabelas com a produção, confere se cada foto citada no banco está na cópia e apaga o banco do ensaio.
+- [x] Feito em 2026-12-26: aprovado com a cópia real; reprova cópia com banco cortado, tabela vazia ou foto faltando.
 
 ### Passo 73: revisão de segurança e README
 

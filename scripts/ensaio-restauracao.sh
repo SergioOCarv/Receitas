@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Ensaio de restauração (passo 72): prova que a cópia mais nova da produção volta a ser um app inteiro.
+# Restaura num banco só do ensaio, no Docker de testes, compara com a produção (só leitura), confere as fotos
+# e apaga tudo no fim. Mostra só contagens: nenhum dado de pessoa vai para a tela.
+# Uso (Git Bash): scripts/ensaio-restauracao.sh [pasta-da-cópia]
+if [ -z "$NO_WSL" ] && ! command -v docker >/dev/null 2>&1; then
+  aqui=$(cd "$(dirname "$0")" && pwd -W); aqui="/mnt/c${aqui#C:}"
+  MSYS_NO_PATHCONV=1 exec wsl.exe -d Ubuntu-24.04 -- env NO_WSL=1 bash "$aqui/ensaio-restauracao.sh" "$@"
+fi
+set -uo pipefail
+ENSAIO=receitas_ensaio
+APP=Teste-de-apps-pre-producao
+COPIA="${1:-$(ls -d /mnt/c/Receitas-producao/backup/bombocado-* | sort | tail -1)}"
+problemas=0
+ok() { echo "ok: $*"; }
+falha() { echo "FALHOU: $*"; problemas=1; }
+teste() { docker exec -i Teste-de-apps-pre-producao-banco sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot -N "$@"' sh "$@"; }
+producao() { docker exec -i receitas-producao-banco-1 sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot -N receitas "$@"' sh "$@"; }
+
+[ -f "$COPIA/banco.sql.gz" ] || { echo "Cópia não encontrada: $COPIA"; exit 1; }
+echo "Cópia: $(basename "$COPIA")"
+# Um banco com esse nome só existe se um ensaio foi interrompido: quem decide apagar é uma pessoa.
+[ -z "$(teste -e "SHOW DATABASES LIKE '$ENSAIO'")" ] || { echo "O banco $ENSAIO já existe. Confira e apague antes."; exit 1; }
+# A cópia não pode escolher outro banco: o servidor de testes é dividido com outros projetos.
+if zcat "$COPIA/banco.sql.gz" | grep -qiE '^(USE |CREATE DATABASE|DROP DATABASE)'; then echo "A cópia troca de banco: recusada."; exit 1; fi
+
+tmp=$(mktemp -d)
+limpar() { teste -e "DROP DATABASE IF EXISTS $ENSAIO"; rm -rf "$tmp"; }
+trap limpar EXIT
+
+inicio=$SECONDS
+teste -e "CREATE DATABASE $ENSAIO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" || exit 1
+# O erro do MariaDB repete o trecho da cópia, com dados de pessoas: só o número e a linha saem na tela.
+if zcat "$COPIA/banco.sql.gz" | teste "$ENSAIO" 2>"$tmp/erro"; then ok "o banco voltou"; else falha "o banco não voltou: $(grep -oE '^ERROR [0-9]+ \([0-9A-Z]+\)( at line [0-9]+)?' "$tmp/erro" | head -1)"; exit 1; fi
+mkdir "$tmp/fotos" "$tmp/paginas"
+tar -xzf "$COPIA/fotos.tar.gz" -C "$tmp/fotos" && tar -xzf "$COPIA/paginas.tar.gz" -C "$tmp/paginas" && ok "as fotos voltaram" || falha "as fotos não voltaram"
+echo "Tempo da restauração: $((SECONDS - inicio)) s"
+
+# Contagens. As tabelas de movimento mudam a cada minuto, com o app em uso.
+movimento=' cache cache_locks sessions jobs job_batches failed_jobs '
+tabelas=$(producao -e "SHOW TABLES" | tr -d '\r')
+[ "$tabelas" = "$(teste "$ENSAIO" -e "SHOW TABLES" | tr -d '\r')" ] && ok "as mesmas $(wc -w <<<"$tabelas") tabelas" || falha "as tabelas são diferentes"
+for t in $tabelas; do
+  a=$(producao -e "SELECT COUNT(*) FROM \`$t\`"); b=$(teste "$ENSAIO" -e "SELECT COUNT(*) FROM \`$t\`")
+  if [ "$a" = "$b" ]; then printf '  %-24s %s\n' "$t" "$b"
+  elif [[ "$movimento" == *" $t "* ]]; then printf '  %-24s %s (agora %s: muda com o uso)\n' "$t" "$b" "$a"
+  else falha "$t: $b na cópia, $a na produção"; fi
+done
+
+# Cada foto citada no banco restaurado precisa estar na cópia.
+faltam=0; total=0
+conferir_arquivos() { while IFS= read -r arquivo; do [ -n "$arquivo" ] || continue; total=$((total + 1)); [ -s "$1/$arquivo" ] || faltam=$((faltam + 1)); done < <(teste "$ENSAIO" -e "$2" | tr -d '\r'); }
+conferir_arquivos "$tmp/fotos" "SELECT foto FROM receitas WHERE foto IS NOT NULL UNION SELECT foto_miniatura FROM receitas WHERE foto_miniatura IS NOT NULL UNION SELECT foto FROM users WHERE foto IS NOT NULL"
+conferir_arquivos "$tmp" "SELECT arquivo FROM paginas_do_pedido"
+[ $faltam = 0 ] && ok "as $total fotos citadas no banco estão na cópia" || falha "$faltam de $total fotos citadas no banco não estão na cópia"
+
+# O app de verdade lê o banco restaurado?
+if docker exec -u ipsim -w /projetos/Pessoal/Receitas/sistema -e DB_DATABASE=$ENSAIO "$APP" php ../scripts/ensaio-restauracao.php; then ok "o app abre as receitas restauradas"; else falha "o app não abriu as receitas restauradas"; fi
+
+[ $problemas = 0 ] && echo "Ensaio aprovado." || echo "Ensaio com problemas."
+exit $problemas

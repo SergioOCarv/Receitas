@@ -82,6 +82,7 @@ node scripts/capturar-imagem.mjs               # a imagem 9:16 da receita (antes
 node scripts/capturar-compartilhar-imagem.mjs  # o botão de compartilhar, com o Android simulado (antes: o mesmo do capturar-receita)
 node scripts/conferir-sem-internet.mjs         # receitas guardadas, com a rede cortada (antes: o mesmo do capturar-receita)
 node scripts/conferir-aviso-sem-internet.mjs   # faixa e recados, com a rede cortada (antes: o mesmo do capturar-receita)
+scripts/ensaio-restauracao.sh                  # restaura a cópia mais nova da produção no Docker de testes, confere e apaga (15 s)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
 # Dados de teste e conferências (só fora da produção), todos com scripts/dc.sh php ../scripts/<arquivo>
@@ -175,7 +176,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-26
-- Item: C-72 Ensaio de restauração
+- Item: C-73 Revisão de segurança e README
 - Situação: no ar até o C-70 (`9d85f95`). C-71 pronto e testado (`0c6a489`), sem publicar. A primeira ida da cópia ao OneDrive é às 3h30 de 27/12/2026.
 - Próximo passo: publicar o C-71; ver em `C:\Automacao\backup\backup.log` se a rodada de 27/12 saiu sem o AVISO do Bom Bocado; depois, C-72.
 - Bloqueio: do Sergio: C-69 (modo avião); C-66 (botão laranja no WhatsApp, com receita curta e longa); informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
