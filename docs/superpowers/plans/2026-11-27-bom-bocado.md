@@ -1267,8 +1267,8 @@ Detalhado no passo 67 (2026-12-26). Decisões minhas:
 - Modificar: `routes/console.php` (de hora em hora, uma cópia por dia), `producao/compose.yaml` (`BACKUP_PASTA`), `producao/publicar.ps1` (cópia antes das migrações).
 - A cópia só ganha o nome final quando está completa; as antigas só saem depois de uma nova dar certo.
 - [x] Testes e uma cópia real do banco de testes (MariaDB).
-- [ ] Publicar e conferir a primeira cópia da produção.
-- [ ] Levar a cópia mais nova para fora do notebook (decisão do Sergio).
+- [x] Publicar e conferir a primeira cópia da produção.
+- [x] Levar a cópia mais nova para o OneDrive, sem os segredos (decisão do Sergio, 2026-12-26): `C:\Automacao\backup\backup-diario.ps1`, às 3h30.
 
 ### Passo 71: aviso de falha
 
