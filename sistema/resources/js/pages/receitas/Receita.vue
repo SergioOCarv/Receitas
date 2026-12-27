@@ -6,6 +6,7 @@ import AvisoDeConferencia from '@/components/receitas/AvisoDeConferencia.vue';
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
 import FolhaTirarDoLivro from '@/components/receitas/FolhaTirarDoLivro.vue';
+import PrecisaDeInternet from '@/components/PrecisaDeInternet.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import PaginasDaReceita from '@/components/receitas/PaginasDaReceita.vue';
 import IconeMedida from '@/components/receitas/IconeMedida.vue';
@@ -14,6 +15,7 @@ import { compartilharImagens } from '@/lib/compartilharImagens';
 import { enderecoDaLista } from '@/lib/enderecoDaLista';
 import { gerarImagens } from '@/lib/imagemDaReceita';
 import { guardarReceita } from '@/lib/receitasGuardadas';
+import { barrado, RECADO_DA_ESTRELA, semInternet } from '@/lib/semInternet';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useTelaLigada } from '@/composables/useTelaLigada';
 import { separarMedidas } from '@/lib/medidas';
@@ -91,7 +93,7 @@ watch(
 );
 
 function alternarFavorita() {
-    if (enviando.value) return;
+    if (enviando.value || barrado(RECADO_DA_ESTRELA)) return;
     favorita.value = !favorita.value;
 
     router.visit(route(favorita.value ? 'receitas.favoritar' : 'receitas.desfavoritar', props.receita.id), {
@@ -106,6 +108,10 @@ function alternarFavorita() {
         },
     });
 }
+
+// Tudo o que está nos três pontos precisa do servidor.
+const menuAberto = ref(false);
+const mudarMenu = (abrir: boolean) => (menuAberto.value = abrir && !barrado());
 
 // Compartilhar como imagem. As imagens prontas ficam guardadas só enquanto falta o segundo toque.
 const podeCompartilhar = computed(() => props.receita.ingredientes.length > 0 || props.receita.passos.length > 0);
@@ -174,9 +180,10 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                     class="ml-auto"
                     :aria-label="favorita ? 'Tirar das favoritas' : 'Favoritar'"
                     :aria-pressed="favorita"
+                    :aria-disabled="semInternet"
                     @click="alternarFavorita"
                 >
-                    <Star class="h-5 w-5" :class="favorita ? 'fill-bb-laranja text-bb-laranja' : ''" />
+                    <Star class="h-5 w-5" :class="[favorita && 'fill-bb-laranja text-bb-laranja', semInternet && 'opacity-40']" />
                 </button>
                 <button
                     v-if="podeCompartilhar"
@@ -191,9 +198,9 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                     <Share2 v-else class="h-5 w-5" />
                 </button>
                 <!-- Sem :modal="false", fechar o menu trava os toques na folha que ele abre. -->
-                <DropdownMenu :modal="false">
-                    <DropdownMenuTrigger :class="[botaoDoTopo, fundoDoBotao]" aria-label="Mais opções">
-                        <EllipsisVertical class="h-5 w-5" />
+                <DropdownMenu :modal="false" :open="menuAberto" @update:open="mudarMenu">
+                    <DropdownMenuTrigger :class="[botaoDoTopo, fundoDoBotao]" aria-label="Mais opções" :aria-disabled="semInternet">
+                        <EllipsisVertical class="h-5 w-5" :class="{ 'opacity-40': semInternet }" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" class="min-w-44 rounded-xl border-bb-divisoria bg-bb-fundo text-bb-texto">
                         <DropdownMenuItem v-if="pode.editar" as-child :class="[itemDoMenu, 'focus:text-bb-texto']">
@@ -244,31 +251,33 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                         </p>
                         <p v-else class="break-words text-[15px] font-medium leading-snug">{{ receita.motivo ?? 'Esta receita ainda não está pronta.' }}</p>
                     </div>
-                    <div v-if="pode.editar && !receita.lendo" class="mt-3.5 flex flex-col gap-2">
-                        <Link
-                            :href="route('receitas.edit', receita.id)"
-                            class="flex h-12 items-center justify-center gap-2 rounded-xl bg-bb-texto text-[15px] font-bold text-bb-fundo"
-                        >
-                            <Pencil class="h-[18px] w-[18px]" aria-hidden="true" /> Completar rascunho
-                        </Link>
-                        <button
-                            v-if="paginas.length"
-                            type="button"
-                            class="flex h-12 items-center justify-center gap-2 rounded-xl bg-bb-campo text-[15px] font-bold"
-                            @click="vendoPaginas = true"
-                        >
-                            <FileText class="h-[18px] w-[18px]" aria-hidden="true" /> Ver a página
-                        </button>
-                        <button
-                            v-if="pode.lerDeNovo"
-                            type="button"
-                            class="flex h-12 items-center justify-center gap-2 rounded-xl bg-bb-campo text-[15px] font-bold disabled:opacity-60"
-                            :disabled="formLer.processing"
-                            @click="formLer.post(route('receitas.ler-de-novo', receita.id), { preserveScroll: true, replace: true })"
-                        >
-                            <RotateCw class="h-[18px] w-[18px]" aria-hidden="true" /> Ler de novo
-                        </button>
-                    </div>
+                    <PrecisaDeInternet v-if="pode.editar && !receita.lendo" class="mt-3.5">
+                        <div class="flex flex-col gap-2">
+                            <Link
+                                :href="route('receitas.edit', receita.id)"
+                                class="flex h-12 items-center justify-center gap-2 rounded-xl bg-bb-texto text-[15px] font-bold text-bb-fundo"
+                            >
+                                <Pencil class="h-[18px] w-[18px]" aria-hidden="true" /> Completar rascunho
+                            </Link>
+                            <button
+                                v-if="paginas.length"
+                                type="button"
+                                class="flex h-12 items-center justify-center gap-2 rounded-xl bg-bb-campo text-[15px] font-bold"
+                                @click="vendoPaginas = true"
+                            >
+                                <FileText class="h-[18px] w-[18px]" aria-hidden="true" /> Ver a página
+                            </button>
+                            <button
+                                v-if="pode.lerDeNovo"
+                                type="button"
+                                class="flex h-12 items-center justify-center gap-2 rounded-xl bg-bb-campo text-[15px] font-bold disabled:opacity-60"
+                                :disabled="formLer.processing"
+                                @click="formLer.post(route('receitas.ler-de-novo', receita.id), { preserveScroll: true, replace: true })"
+                            >
+                                <RotateCw class="h-[18px] w-[18px]" aria-hidden="true" /> Ler de novo
+                            </button>
+                        </div>
+                    </PrecisaDeInternet>
                 </section>
 
                 <AvisoDeConferencia

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aviso "Sem internet": lista e receita</title>
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/dm-sans/400.css">
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/dm-sans/700.css">
+<link rel="stylesheet" href="../../sistema/node_modules/@fontsource/unbounded/700.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; color: #121212; }
+  #montagem { padding: 22px; width: max-content; background: #d9d9de; }
+  .fila { display: flex; gap: 28px; margin-bottom: 26px; }
+  .coluna { width: 340px; }
+  h2 { margin: 0 0 3px; font-size: 19px; text-align: center; }
+  .legenda { margin: 0 0 10px; font-size: 14px; line-height: 1.3; min-height: 37px; text-align: center; color: #44444a; }
+  .tela { height: 560px; border-radius: 22px; background: #fff; overflow: hidden; position: relative; }
+  .dentro { padding: 0 18px; }
+  svg { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; width: 20px; height: 20px; flex: none; }
+  .topo { display: flex; align-items: center; justify-content: space-between; height: 62px; } .topo b { font: 700 21px Unbounded; letter-spacing: -.02em; }
+  .bola { width: 36px; height: 36px; border-radius: 50%; background: #ff6fa5; color: #fff; font-weight: 700; display: grid; place-items: center; }
+  .cartao { background: #f1f1f1; border-radius: 12px; padding: 12px 15px; display: flex; gap: 11px; align-items: center; font-size: 15px; line-height: 1.3; margin-bottom: 11px; }
+  .cartao span, .faixa span { font-weight: 400; }
+  .faixa { background: #121212; color: #fff; min-height: 38px; display: flex; gap: 9px; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; } .faixa svg { width: 17px; height: 17px; }
+  .busca { height: 46px; border-radius: 12px; background: #f1f1f1; display: flex; gap: 11px; align-items: center; padding: 0 14px; color: #6b6b70; font-size: 15px; }
+  .chips { display: flex; gap: 7px; margin: 10px 0 12px; } .chips i { font: 700 13px 'DM Sans'; background: #f1f1f1; border-radius: 11px; height: 38px; padding: 0 13px; display: grid; place-items: center; } .chips i:first-child { background: #121212; color: #fff; }
+  .item { display: flex; gap: 13px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 700; font-size: 16px; } .foto { width: 64px; height: 64px; border-radius: 15px; flex: none; }
+  .tag { display: inline-block; color: #fff; font-size: 11.5px; border-radius: 9px; padding: 2px 8px; margin: 4px 4px 0 0; }
+  .mais { position: absolute; right: 18px; bottom: 18px; width: 56px; height: 56px; border-radius: 50%; background: #121212; color: #fff; display: grid; place-items: center; }
+  .apagado { opacity: .38; }
+  .recado { position: absolute; left: 14px; right: 14px; bottom: 88px; background: #121212; color: #fff; border-radius: 12px; padding: 13px 16px; font-size: 15px; line-height: 1.3; box-shadow: 0 6px 20px #0004; }
+  .baixo { bottom: 16px; }
+  .capa { height: 188px; background: linear-gradient(#fff0 55%, #fff), linear-gradient(130deg, #ff9d3c, #d9534f 45%, #ffd23f); position: relative; }
+  .capa .b { position: absolute; top: 12px; width: 42px; height: 42px; border-radius: 50%; background: #fffd; display: grid; place-items: center; }
+  .capa h3 { position: absolute; left: 18px; bottom: 0; margin: 0; font: 700 23px/1.15 Unbounded; letter-spacing: -.02em; }
+  h4 { font: 700 15px Unbounded; margin: 16px 0 2px; } .ing { border-bottom: 1px solid #eee; padding: 9px 0; font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="montagem"></div>
+<script>
+  const s = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+  const nuvem = s('<path d="m2 2 20 20M5.8 5.8A7 7 0 0 0 9 19h8.500a4.500 4.500 0 0 0 1.300-.2M21.500 16.500A4.500 4.500 0 0 0 17.500 10h-1.800A7 7 0 0 0 10 5.100"/>'),
+    lupa = s('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'), mais = s('<path d="M5 12h14M12 5v14"/>'), seta = s('<path d="M19 12H5M12 19l-7-7 7-7"/>'), pontos = s('<path d="M12 5v.01M12 12v.01M12 19v.01"/>'),
+    estrela = s('<path d="m12 3 2.800 5.700 6.200.9-4.500 4.400 1.100 6.200L12 17.300 6.400 20.200l1.100-6.200L3 9.600l6.200-.9z"/>'), partilha = s('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.600 13.500 6.800 4M15.400 6.500l-6.800 4"/>');
+  const topo = '<div class="topo"><b>Bom Bocado</b><div class="bola">A</div></div>';
+  const busca = `<div class="busca">${lupa}Buscar por nome ou ingrediente</div><div class="chips"><i>Todas</i><i>★ Favoritas</i><i>Assado</i></div>`;
+  const item = (n, cor, tags) => `<div class="item"><div class="foto" style="background:${cor}"></div><div>${n}<br>${tags.map(([t, c]) => `<span class="tag" style="background:${c}">${t}</span>`).join('')}</div></div>`;
+  const itens = item('Sorvete de manga', '#4fb3ff', [['Gelado', '#4fb3ff'], ['Sobremesa', '#d6458c']]) + item('Frango assado', 'linear-gradient(130deg,#ff9d3c,#d9534f 45%,#ffd23f)', [['Assado', '#c8873a'], ['Salgado', '#6b7280']]);
+  const cartao = `<div class="cartao">${nuvem}<div><b>Sem internet</b><br><span>Só as receitas que você já abriu.</span></div></div>`;
+  const faixa = (t) => `<div class="faixa">${nuvem}<div>Sem internet${t}</div></div>`;
+  const recado = (t, c = '') => `<div class="recado ${c}">${t}</div>`;
+  const capa = (e, p) => `<div class="capa"><div class="b" style="left:14px">${seta}</div>${e === null ? '' : `<div class="b" style="right:110px"><div class="${e}" style="display:grid">${estrela}</div></div>`}<div class="b" style="right:${p === null ? 14 : 62}px;background:#ff6b2c;color:#fff">${partilha}</div>${p === null ? '' : `<div class="b" style="right:14px"><div class="${p}" style="display:grid">${pontos}</div></div>`}<h3>Frango assado<br>com batatas</h3></div>`;
+  const corpo = '<h4>Ingredientes</h4><div class="ing">1 frango inteiro</div><div class="ing">6 batatas médias</div><div class="ing">3 dentes de alho</div>';
+  const coluna = ([n, l, t]) => `<div class="coluna"><h2>${n}</h2><p class="legenda">${l}</p><div class="tela">${t}</div></div>`;
+  const listas = [
+    ['Opção A · cartão cinza', 'Igual aos outros avisos da lista. Nada muda nos botões; tocar num deles mostra o recado', `<div class="dentro">${topo}${cartao}${busca}${itens}</div>${recado('Sem internet. A busca volta com a conexão.')}<div class="mais">${mais}</div>`],
+    ['Opção B · faixa preta no alto', 'Igual em todas as telas. O que não funciona fica apagado; tocar mostra o recado', `${faixa(' · <span>só as receitas já abertas</span>')}<div class="dentro">${topo}<div class="apagado">${busca}</div>${itens}</div>${recado('Sem internet. A busca volta com a conexão.')}<div class="mais apagado">${mais}</div>`],
+    ['Opção C · no lugar da busca', 'O que não funciona some: busca, filtros e "+". O aviso ocupa o lugar deles', `<div class="dentro">${topo}${cartao}${itens}</div>`],
+  ];
+  const receitas = [
+    ['A · na receita', 'Cartão abaixo do título', `${capa('', '')}<div class="dentro"><div style="height:12px"></div>${cartao.replace('Só as receitas que você já abriu.', 'Esta receita está guardada no celular.')}${corpo}</div>${recado('Sem internet. Não deu para favoritar.', 'baixo')}`],
+    ['B · na receita', 'A mesma faixa, acima da foto', `${faixa('')}${capa('apagado', 'apagado')}<div class="dentro">${corpo}</div>${recado('Sem internet. Não deu para favoritar.', 'baixo')}`],
+    ['C · na receita', 'Só fica o compartilhar, que funciona sem internet', `${capa(null, null)}<div class="dentro"><div style="height:12px"></div>${cartao.replace('Só as receitas que você já abriu.', 'Esta receita está guardada no celular.')}${corpo}</div>`],
+  ];
+  document.getElementById('montagem').innerHTML = [listas, receitas].map((f) => `<div class="fila">${f.map(coluna).join('')}</div>`).join('');
+</script>
+</body>
+</html>

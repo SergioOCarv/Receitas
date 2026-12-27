@@ -2,6 +2,7 @@
 // Tela inicial: as receitas dos livros da pessoa, a mais recente primeiro (passo 31), com
 // busca por nome e ingrediente (passo 39), filtros em chips (passo 40) e seletor de livro (41).
 import LogoBomBocado from '@/components/LogoBomBocado.vue';
+import PrecisaDeInternet from '@/components/PrecisaDeInternet.vue';
 import BotaoNovaReceita from '@/components/receitas/BotaoNovaReceita.vue';
 import CampoDeBusca from '@/components/receitas/CampoDeBusca.vue';
 import ChipsDeFiltro from '@/components/receitas/ChipsDeFiltro.vue';
@@ -9,6 +10,7 @@ import LinhaReceita from '@/components/receitas/LinhaReceita.vue';
 import SeletorDeLivro from '@/components/receitas/SeletorDeLivro.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { enderecoDaLista } from '@/lib/enderecoDaLista';
+import { avisar, barrado, RECADO_DA_BUSCA } from '@/lib/semInternet';
 import type { FiltrosDeChip, ItemDaLista, LivroDaLista, TipoDaReceita } from '@/types/receitas';
 import { Head, router, usePage, usePoll } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
@@ -32,7 +34,7 @@ const carregando = ref(false);
 
 // A página seguinte vem só com a lista e o número da próxima; o Inertia junta ao fim.
 function verMais() {
-    if (!props.proxima) return;
+    if (!props.proxima || barrado()) return;
     router.reload({
         only: ['receitas', 'proxima'],
         data: { page: props.proxima },
@@ -56,6 +58,7 @@ function soOsChips({ tipo, favoritas, rascunhos }: FiltrosDeChip): FiltrosDeChip
 // Uma visita comum (não parcial), que traz a lista inteira; só o "Ver mais" emenda.
 function filtrar() {
     clearTimeout(espera);
+    if (barrado(RECADO_DA_BUSCA)) return;
     enviada = busca.value.trim();
     const { tipo, favoritas, rascunhos } = chips.value;
     router.get(
@@ -67,7 +70,12 @@ function filtrar() {
             ...(favoritas && { favoritas: 1 }),
             ...(rascunhos && { rascunhos: 1 }),
         },
-        { preserveState: true, replace: true },
+        {
+            preserveState: true,
+            replace: true,
+            // A rede caiu agora: veio a lista do celular, sem filtro.
+            onSuccess: ({ props }) => props.semConexao && avisar(RECADO_DA_BUSCA),
+        },
     );
 }
 
@@ -185,11 +193,13 @@ function desfazerApagar(id: number) {
             {{ lendo === 1 ? 'Lendo 1 receita…' : `Lendo ${lendo} receitas…` }}
         </p>
 
-        <div v-if="!semNenhumaReceita" class="px-[18px] pt-2.5">
-            <CampoDeBusca :model-value="busca" @update:model-value="esperarEBuscar" @buscar="buscar" />
-        </div>
-        <SeletorDeLivro v-if="!semNenhumaReceita && livros.length > 1" :livros="livros" :escolhido="livro" @escolher="mudarLivro" />
-        <ChipsDeFiltro v-if="!semNenhumaReceita" :tipos="props.chips.tipos" :rascunhos="props.chips.rascunhos" :filtros="chips" @mudar="mudarChips" />
+        <PrecisaDeInternet v-if="!semNenhumaReceita" :recado="RECADO_DA_BUSCA">
+            <div class="px-[18px] pt-2.5">
+                <CampoDeBusca :model-value="busca" @update:model-value="esperarEBuscar" @buscar="buscar" />
+            </div>
+            <SeletorDeLivro v-if="livros.length > 1" :livros="livros" :escolhido="livro" @escolher="mudarLivro" />
+            <ChipsDeFiltro :tipos="props.chips.tipos" :rascunhos="props.chips.rascunhos" :filtros="chips" @mudar="mudarChips" />
+        </PrecisaDeInternet>
 
         <div v-if="semNenhumaReceita" class="flex flex-col items-center px-8 pt-[18vh] text-center">
             <LogoBomBocado class="mb-5 h-[72px] w-[72px] opacity-90" />

@@ -5,8 +5,11 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
+import FaixaSemInternet from './components/FaixaSemInternet.vue';
+import RecadoSemInternet from './components/RecadoSemInternet.vue';
 import { initializeTheme } from './composables/useAppearance';
 import { aoAbrirTela } from './lib/receitasGuardadas';
+import { acompanhar } from './lib/semInternet';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -26,12 +29,14 @@ const appName = import.meta.env.VITE_APP_NAME || 'Bom Bocado';
 
 // As receitas guardadas no celular (passo 67) acompanham quem está na conta.
 router.on('navigate', (evento) => aoAbrirTela(evento.detail.page));
+// Faixa e recados de "Sem internet" (passo 68), em todas as telas.
+acompanhar(router, () => route('sem-conexao'));
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
     resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
-        createApp({ render: () => h(App, props) })
+        createApp({ render: () => [h(FaixaSemInternet), h(App, props), h(RecadoSemInternet)] })
             .use(plugin)
             .use(ZiggyVue)
             .mount(el);
