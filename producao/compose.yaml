@@ -10,7 +10,9 @@ x-app: &app
     TZ: America/Sao_Paulo
     BACKUP_PASTA: /backup
   volumes:
-    - /mnt/c/Receitas-producao/codigo:/app
+    # So o app. O resto do codigo (.git, publicar.ps1 e este arquivo) o notebook executa na publicacao:
+    # se os conteineres pudessem altera-lo, uma invasao do app chegaria ao Windows (passo 73).
+    - /mnt/c/Receitas-producao/codigo/sistema:/app/sistema
     - /mnt/c/Receitas-producao/segredos:/segredos:ro
     - /mnt/c/Receitas-producao/backup:/backup
     # Fotos das receitas e dos perfis: fora da pasta do codigo, para o git e as publicacoes nao mexerem nelas.

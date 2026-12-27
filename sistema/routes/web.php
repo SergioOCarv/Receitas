@@ -25,7 +25,7 @@ Route::get('sem-conexao', fn () => Inertia::render('SemConexao'))->name('sem-con
 
 Route::middleware('auth')->group(function () {
     Route::get('compartilhar', [ImportacaoController::class, 'create'])->name('importacoes.create');
-    Route::post('importacoes', [ImportacaoController::class, 'store'])->name('importacoes.store');
+    Route::post('importacoes', [ImportacaoController::class, 'store'])->middleware('throttle:enviar-receita')->name('importacoes.store');
 
     Route::get('receitas/fotografar', [ImportacaoController::class, 'fotografar'])->name('importacoes.fotografar');
 

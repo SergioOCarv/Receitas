@@ -12,6 +12,11 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    /** Erros do mesmo lugar em 10 minutos, somando todas as contas (passo 73). Entrar certo não zera. */
+    private const ERROS_POR_LUGAR = 30;
+
+    private const SEGUNDOS_DO_LUGAR = 600;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -56,6 +61,7 @@ class LoginRequest extends FormRequest
 
         if (! $entrou) {
             RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->chaveDoLugar(), self::SEGUNDOS_DO_LUGAR);
 
             throw ValidationException::withMessages([
                 'email' => $bloqueada ? User::MENSAGEM_BLOQUEADA : trans('auth.failed'),
@@ -72,13 +78,19 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        $barrada = match (true) {
+            RateLimiter::tooManyAttempts($this->throttleKey(), 5) => $this->throttleKey(),
+            RateLimiter::tooManyAttempts($this->chaveDoLugar(), self::ERROS_POR_LUGAR) => $this->chaveDoLugar(),
+            default => null,
+        };
+
+        if (! $barrada) {
             return;
         }
 
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = RateLimiter::availableIn($barrada);
 
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [
@@ -86,6 +98,11 @@ class LoginRequest extends FormRequest
                 'minutes' => ceil($seconds / 60),
             ]),
         ]);
+    }
+
+    private function chaveDoLugar(): string
+    {
+        return 'login-do-lugar|'.$this->ip();
     }
 
     /**

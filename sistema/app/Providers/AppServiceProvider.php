@@ -45,6 +45,17 @@ class AppServiceProvider extends ServiceProvider
 
         $this->limitesDoEsqueciASenha();
         $this->limiteDeAdicionarPessoa();
+        $this->limiteDeEnvios();
+    }
+
+    /** Links e fotos para ler: 60 por hora e por pessoa. As fotos ficam no disco até a leitura (passo 73). */
+    private function limiteDeEnvios(): void
+    {
+        RateLimiter::for('enviar-receita', fn (Request $request) => Limit::perHour(60)
+            ->by('enviar-receita|'.$request->user()?->id)
+            ->response(fn () => back()->withErrors([
+                'link' => 'Você mandou muitas receitas em pouco tempo. Tente de novo mais tarde.',
+            ])));
     }
 
     /**

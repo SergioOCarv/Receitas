@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Sem endereço próprio: as páginas fotografadas só saem pela tela de conferência.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
