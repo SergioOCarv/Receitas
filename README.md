@@ -4,7 +4,7 @@
 
 Um livro de receitas para o celular Android. Viu uma receita no Instagram, no YouTube ou num site? Toque em **Compartilhar → Bom Bocado** e pronto: o app lê o link, monta a receita com ingredientes e modo de preparo, escolhe os tipos (quente, gelado, assado, bebida…) e guarda no seu livro. Sem formulário e sem perguntas.
 
-> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias), favoritar, buscar por nome ou ingrediente e filtrar por tipo, favoritas e rascunhos. A tela fica ligada enquanto a receita está aberta. Também dá para criar livros compartilhados e pôr neles quem já tem conta. As receitas podem mudar de livro ou ser copiadas para um livro próprio, e cada pessoa pode excluir a própria conta. Testado em celular Android. Um post do Instagram, um vídeo do YouTube ou uma página de receita mandados pelo Compartilhar do Android viram receita sozinhos, com a foto. Fotos de páginas impressas (revista, livro, folheto) também, até 4 por envio; letra à mão ainda não. A receita lida de foto chega com um aviso para conferir as quantidades, com a página aberta ao lado dos ingredientes. O andamento está no [roteiro](#roteiro) abaixo.
+> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias), favoritar, buscar por nome ou ingrediente e filtrar por tipo, favoritas e rascunhos. A tela fica ligada enquanto a receita está aberta. Também dá para criar livros compartilhados e pôr neles quem já tem conta. As receitas podem mudar de livro ou ser copiadas para um livro próprio, e cada pessoa pode excluir a própria conta. Testado em celular Android. Um post do Instagram, um vídeo do YouTube ou uma página de receita mandados pelo Compartilhar do Android viram receita sozinhos, com a foto. Fotos de páginas impressas (revista, livro, folheto) também, até 4 por envio; letra à mão ainda não. A receita lida de foto chega com um aviso para conferir as quantidades, com a página aberta ao lado dos ingredientes. O botão laranja transforma a receita em imagem para mandar no WhatsApp. As receitas já abertas continuam no celular quando a internet cai, e o servidor faz um backup por dia. Falta terminar os testes no celular e escrever as perguntas frequentes antes de convidar as primeiras pessoas. O andamento está no [roteiro](#roteiro) abaixo.
 
 ![Telas do Bom Bocado nos temas claro e escuro](docs/prototipos/telas-bom-bocado.png)
 
@@ -90,10 +90,14 @@ Cada caixa é um contêiner Docker, menos o Funnel e a API da Anthropic, que sã
 - **Excluir a conta** apaga o livro pessoal e os dados da pessoa na hora, sem precisar pedir a ninguém.
 - **Leitura de links:** o servidor só abre endereços `http` e `https` públicos, nunca endereços da rede interna, e com limite de tempo e de tamanho.
 - **Limites de uso:** cada pessoa tem uma cota diária de receitas lidas pela IA, e há um teto de gasto mensal para o app todo.
+- **Contêineres separados:** o leitor de links abre páginas de terceiros, por isso não vê o banco, as senhas nem as fotos, e só alcança o Instagram e o YouTube. O app não consegue alterar os scripts de publicação.
+- **Tentativas de senha:** errar demais bloqueia a conta por um minuto; errar em muitas contas a partir do mesmo lugar bloqueia o lugar por até 10 minutos.
+- **Backup:** uma cópia diária do banco e das fotos fica guardada por 30 dias, e a mais nova vai também para fora do computador. A restauração já foi ensaiada com uma cópia de verdade ([`scripts/ensaio-restauracao.sh`](scripts/ensaio-restauracao.sh)). Quem exclui a conta some do app na hora e das cópias em até 30 dias.
+- **Fotos:** o endereço de cada foto é um nome sorteado, impossível de adivinhar, mas quem recebe esse endereço consegue abrir a foto sem entrar no app.
 
 ## Rodando o projeto
 
-O app já tem as contas, as receitas escritas à mão, a busca e os filtros; os livros compartilhados e a leitura de links ainda vão chegar. Você precisa de PHP 8.5 com Composer, Node 26, um MariaDB 11.4 (ou outro banco aceito pelo Laravel) e o Imagick no PHP, que lê as fotos HEIC dos celulares.
+Você precisa de PHP 8.5 com Composer, Node 26, um MariaDB 11.4 (ou outro banco aceito pelo Laravel) e o Imagick no PHP, que lê as fotos HEIC dos celulares.
 
 ```bash
 cd sistema
@@ -104,7 +108,10 @@ php artisan migrate
 npm install && npm run build
 php artisan serve               # abre em http://localhost:8000
 php artisan test                # roda os testes
+php artisan queue:work --queue=default,importacao   # em outro terminal: lê os links e envia os e-mails
 ```
+
+A leitura de links precisa também de uma chave da API da Anthropic (`ANTHROPIC_API_KEY` no `.env`). Sites comuns são lidos pelo próprio app. O Instagram e a fala dos vídeos do YouTube dependem do contêiner `leitor`, que está em [`producao/leitor/`](producao/leitor/). Para montar tudo com Docker, veja [`producao/LEIA-ME.md`](producao/LEIA-ME.md).
 
 Os ícones são gerados a partir dos desenhos em `sistema/resources/icone/` com `node scripts/gerar-icones.mjs` (na raiz, depois de `npm install`; usa o Microsoft Edge instalado).
 
@@ -144,11 +151,11 @@ O trabalho está dividido em 12 fases e 77 passos pequenos, cada um feito e test
 | 4 | Receitas feitas à mão, com foto | Concluída |
 | 5 | Lista, busca e filtros | Concluída |
 | 6 | Livros compartilhados e exclusão de conta | Concluída |
-| 7 | Adicionar receitas pelo Compartilhar do Android | |
+| 7 | Adicionar receitas pelo Compartilhar do Android | Pronta, em teste no celular |
 | 8 | Limites de uso da IA, avisos e indicações | Concluída |
-| 9 | Compartilhar a receita como imagem | |
-| 10 | Uso sem internet | |
-| 11 | Backup, revisão de segurança, perguntas frequentes e lançamento | |
+| 9 | Compartilhar a receita como imagem | Pronta, em teste no celular |
+| 10 | Uso sem internet | Pronta, em teste no celular |
+| 11 | Backup, revisão de segurança, perguntas frequentes e lançamento | Em andamento |
 
 ## Como o projeto é feito
 

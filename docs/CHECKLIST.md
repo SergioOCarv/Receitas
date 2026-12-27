@@ -18,7 +18,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-69 🙋 Publicar e testar em modo avião
 
 ### Fase 11 – Backup, segurança e lançamento
-- [ ] C-73 Revisão de segurança e README
 - [ ] C-73a FAQ (perguntas frequentes)
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
@@ -26,8 +25,9 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-115 Lista desatualizada no "voltar" do celular: depois de desmarcar a estrela na receita, a lista mostra o que mostrava antes (a seta do app já atualiza)
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
-- [ ] C-118 Segurança: os contêineres podem alterar `C:\Receitas-producao\codigo`, e o `publicar.ps1` roda o `git` dessa pasta no Windows. Montar o código só para leitura (liberando `storage` e `bootstrap/cache`) ou tirar o `.git` do alcance deles
 - [ ] C-119 Apagar depois de um prazo os avisos já enviados em `C:\Receitas-producao\avisos-envio\enviados` (desde o C-63a, guardam nome e e-mail de quem foi indicado)
+- [ ] C-120 Segurança (depende do OK do Sergio): usuário próprio do app no banco da produção, no lugar do `root`, e o `compose.env` fora do alcance dos contêineres
+- [ ] C-121 Capturas reais no README, no lugar do protótipo (precisa de receitas com fotos de verdade que possam ser públicas)
 
 ## Concluídas
 
@@ -138,5 +138,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-67 Detalhar a Fase 10 e guardar as receitas abertas – 2026-12-26, `c37b059` (publicado em `22c6123`)
 - [x] C-68 Aviso "sem conexão" – 2026-12-26, `421d25e` (faixa preta, opção B; publicado em `22c6123`)
 - [x] C-70 Detalhar a Fase 11 e backup diário – 2026-12-26, `fabb893` (publicado em `9d85f95`; a cópia mais nova vai também ao OneDrive)
-- [x] C-71 Aviso de falha do backup – 2026-12-26, `0c6a489` (falta publicar)
+- [x] C-71 Aviso de falha do backup – 2026-12-26, `0c6a489` (publicado em `f100718`)
 - [x] C-72 Ensaio de restauração – 2026-12-26 (aprovado: 25 tabelas, 8 receitas, 12 fotos; `scripts/ensaio-restauracao.sh`)
+- [x] C-73 Revisão de segurança e README – 2026-12-26, `8fcee25` (falta publicar)
+- [x] C-118 Contêineres sem acesso ao `.git` e aos scripts de publicação – 2026-12-26, `8fcee25` (falta publicar)
