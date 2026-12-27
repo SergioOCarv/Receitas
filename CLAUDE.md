@@ -34,7 +34,7 @@ scripts/         dc.sh (comando no contêiner de testes), capturas, dados de tes
 package.json     ferramentas da raiz (playwright-core para as capturas); o app tem o próprio em sistema/
 ```
 
-Fora do projeto: `C:\Receitas-producao\` (`segredos`, `fotos`, `backup`).
+Fora do projeto: `C:\Receitas-producao\` (`segredos`, `segredos-banco`, `fotos`, `backup`).
 
 ## Comandos
 
@@ -143,10 +143,10 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Decisões em vigor
 
-- Repositório `SergioOCarv/Receitas`, **público** a pedido do Sergio: segredos só em `.env` e em `C:\Receitas-producao\segredos`. Licença **MIT** (P42).
+- Repositório `SergioOCarv/Receitas`, **público** a pedido do Sergio: segredos só em `.env`, em `C:\Receitas-producao\segredos` e em `segredos-banco`. Commits com o e-mail anônimo do GitHub (`git config user.email` deste repositório; decisão de 2026-12-26). Licença **MIT** (P42).
 - Design aprovado (P1 a P36): só o Sergio cria contas; livro pessoal + livros compartilhados (membros adicionam; só o autor edita e apaga; o dono do livro "tira do livro" e a receita volta ao livro pessoal do autor).
 - Visual "Cor por tipo" (opção C), nome **Bom Bocado**, ícone de rosquinha com fundo azul (B), botão de compartilhar laranja com o símbolo de três círculos.
-- Senha do banco de produção gerada pelo Claude e gravada só em `C:\Receitas-producao\segredos\` (P43).
+- Senhas do banco de produção geradas pelo Claude (P43): a do app (usuário `receitas`, que só alcança o próprio banco) em `segredos\.env`; a do root em `segredos-banco\compose.env`, que nenhum contêiner do app enxerga. Quem cria o usuário é o `producao/usuario-do-banco.sh`, a cada publicação (C-120).
 - Login sempre lembra, sem caixinha (P44); o usuário edita o próprio nome (P45); lista de convites com "Reenviar" e "Cancelar" (P46).
 - Mudar ou redefinir a senha desconecta os outros aparelhos.
 - Apagar receita: tela de confirmação e lixeira "Apagadas recentemente" por 30 dias (P47). Porções e tempo em texto livre, até 40 caracteres (P48).

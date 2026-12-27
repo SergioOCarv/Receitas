@@ -1283,7 +1283,7 @@ Detalhado no passo 67 (2026-12-26). Decisões minhas:
 ### Passo 73: revisão de segurança e README
 
 - `/security-review` do app inteiro, busca de segredos em todo o histórico do Git e README.
-- [x] Feito em 2026-12-26. Nenhum segredo no Git. Corrigido: contêineres que podiam alterar o `.git` e os scripts que o notebook executa (C-118), cabeçalhos de segurança, limite de login por lugar, limite de envios por hora e disco privado com endereço próprio. Testes em `SegurancaTest`. A decidir: C-120.
+- [x] Feito em 2026-12-26. Nenhum segredo no Git. Corrigido: contêineres que podiam alterar o `.git` e os scripts que o notebook executa (C-118), cabeçalhos de segurança, limite de login por lugar, limite de envios por hora e disco privado com endereço próprio. Testes em `SegurancaTest`. Decidido depois: usuário próprio do app no banco (C-120) e commits com o e-mail anônimo do GitHub.
 - Aceito: foto com endereço público sorteado; sem HSTS, que valeria para todas as portas do notebook; 5 avisos moderados do `npm audit`, só em ferramentas de compilação.
 
 ### Passo 73a: FAQ

@@ -26,7 +26,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 - [ ] C-119 Apagar depois de um prazo os avisos já enviados em `C:\Receitas-producao\avisos-envio\enviados` (desde o C-63a, guardam nome e e-mail de quem foi indicado)
-- [ ] C-120 Segurança (depende do OK do Sergio): usuário próprio do app no banco da produção, no lugar do `root`, e o `compose.env` fora do alcance dos contêineres
 - [ ] C-121 Capturas reais no README, no lugar do protótipo (precisa de receitas com fotos de verdade que possam ser públicas)
 
 ## Concluídas
@@ -141,4 +140,5 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-71 Aviso de falha do backup – 2026-12-26, `0c6a489` (publicado em `f100718`)
 - [x] C-72 Ensaio de restauração – 2026-12-26 (aprovado: 25 tabelas, 8 receitas, 12 fotos; `scripts/ensaio-restauracao.sh`)
 - [x] C-73 Revisão de segurança e README – 2026-12-26, `8fcee25` (falta publicar)
+- [x] C-120 Usuário próprio do app no banco da produção, no lugar do `root` – 2026-12-26 (falta publicar)
 - [x] C-118 Contêineres sem acesso ao `.git` e aos scripts de publicação – 2026-12-26, `8fcee25` (falta publicar)

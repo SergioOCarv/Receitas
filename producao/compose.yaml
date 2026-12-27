@@ -1,5 +1,5 @@
 # Bom Bocado em producao (notebook VPS-Claude, WSL2). Subir/atualizar: producao/publicar.ps1.
-# Senha do banco: segredos\compose.env (fora do Git), lida com --env-file.
+# Senha do root do banco: segredos-banco\compose.env (fora do Git e do alcance dos conteineres do app), lida com --env-file.
 # Publicado na internet pelo Tailscale Funnel, que repassa para 127.0.0.1:8095.
 name: receitas-producao
 

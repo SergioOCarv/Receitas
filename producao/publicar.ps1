@@ -16,12 +16,12 @@ $Segredos = Join-Path $Raiz 'segredos'
 $Log = Join-Path $Raiz 'publicar.log'
 $WslRaiz = '/mnt/c/Receitas-producao'
 $Porta = 8095
-$Compose = @('compose', '-p', 'receitas-producao', '-f', "$WslRaiz/codigo/producao/compose.yaml", '--env-file', "$WslRaiz/segredos/compose.env")
+$Compose = @('compose', '-p', 'receitas-producao', '-f', "$WslRaiz/codigo/producao/compose.yaml", '--env-file', "$WslRaiz/segredos-banco/compose.env")
 # Imagem do Node para compilar o front-end (Vite). Linux limpo, descartavel.
 $ImagemNode = 'node:24-bookworm-slim'
 
 $Passos = @()
-$Passos += 'Conferir as pastas e os segredos (segredos\.env e segredos\compose.env)'
+$Passos += 'Conferir as pastas e os segredos (segredos\.env e segredos-banco\compose.env)'
 $Passos += 'Pedir para digitar "producao"'
 if ($Primeira) { $Passos += 'PRIMEIRA: gerar a APP_KEY e gravar em segredos\.env (se estiver vazia)' }
 $Passos += 'Conferir que a pasta de producao nao tem mudanca local (git status --porcelain vazio)'
@@ -30,7 +30,7 @@ $Passos += 'docker compose up -d --build (imagem, banco, web, fila, agendador)'
 $Passos += 'Criar o link sistema/.env -> /segredos/.env e liberar storage e bootstrap/cache'
 $Passos += 'composer install --no-dev'
 $Passos += "Compilar o front-end num conteiner $ImagemNode (npm ci + npm run build, ASSET_URL vazio; precisa do vendor/ do composer)"
-if ($Primeira) { $Passos += 'PRIMEIRA: criar o banco receitas' }
+$Passos += 'Criar ou acertar o banco e o usuario do app (nunca o root)'
 if (-not $Primeira) { $Passos += 'Backup do banco e das fotos (se falhar, para aqui)' }
 $Passos += 'migrate --force, storage:link, config:cache, route:cache, view:cache'
 $Passos += 'queue:restart'
@@ -74,10 +74,11 @@ foreach ($pasta in @($Raiz, $Segredos, (Join-Path $Raiz 'backup'), (Join-Path $R
   if (-not (Test-Path $pasta)) { throw "Pasta $pasta nao existe. Veja producao\LEIA-ME.md (Primeira publicacao)." }
 }
 $ArqEnv = Join-Path $Segredos '.env'
-$ArqCompose = Join-Path $Segredos 'compose.env'
-if (-not (Test-Path $ArqCompose)) { throw 'Falta segredos\compose.env (BANCO_SENHA_ROOT). Veja LEIA-ME.md.' }
+# Senha do root do banco: numa pasta que nenhum conteiner monta (C-120).
+$ArqCompose = Join-Path $Raiz 'segredos-banco\compose.env'
+if (-not (Test-Path $ArqCompose)) { throw 'Falta segredos-banco\compose.env (BANCO_SENHA_ROOT). Veja LEIA-ME.md.' }
 if (-not (Test-Path $ArqEnv)) { throw 'Falta segredos\.env (copie de producao\env.producao.exemplo e preencha).' }
-if (-not (Select-String -Path $ArqCompose -Pattern '^BANCO_SENHA_ROOT=.+' -Quiet)) { throw 'BANCO_SENHA_ROOT vazio em segredos\compose.env.' }
+if (-not (Select-String -Path $ArqCompose -Pattern '^BANCO_SENHA_ROOT=.+' -Quiet)) { throw 'BANCO_SENHA_ROOT vazio em segredos-banco\compose.env.' }
 if (-not (Select-String -Path $ArqEnv -Pattern '^DB_PASSWORD=.+' -Quiet)) { throw 'DB_PASSWORD vazio em segredos\.env.' }
 
 # 2. confirmacao
@@ -124,21 +125,9 @@ Wsl-Compose exec -T -u www-data web composer install --no-dev --no-interaction -
 # ASSET_URL vazio: o app fica na raiz.
 Wsl-Docker run --rm -v "$WslRaiz/codigo/sistema:/app" -w /app -e ASSET_URL= -e 'VITE_APP_NAME=Bom Bocado' $ImagemNode sh -c 'npm ci --no-audit --no-fund && npm run build'
 
-if ($Primeira) {
-  # O $MARIADB_ROOT_PASSWORD precisa chegar intacto ao conteiner: o wsl.exe repassa os argumentos por um shell
-  # que expandiria a variavel (vazia). Por isso o comando vai num .sh temporario, sem a senha na linha de comando.
-  $sh = Join-Path $env:TEMP 'receitas-criar-banco.sh'
-  $linhas = @(
-    'set -e',
-    ('docker ' + ($Compose -join ' ') + ' exec -T banco sh -c ''mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -e "CREATE DATABASE IF NOT EXISTS receitas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"''')
-  )
-  Gravar-Utf8SemBom $sh (($linhas -join "`n") + "`n")
-  $shWsl = '/mnt/c/' + ($sh.Substring(3) -replace '\\', '/')
-  & wsl.exe -d Ubuntu-24.04 -- bash $shWsl
-  $rc = $LASTEXITCODE
-  Remove-Item $sh -ErrorAction SilentlyContinue
-  if ($rc -ne 0) { throw 'Falha ao criar o banco receitas' }
-}
+# Banco e usuario do app: num .sh, porque o wsl.exe repassa os argumentos por um shell que expandiria as variaveis.
+& wsl.exe -d Ubuntu-24.04 -- bash "$WslRaiz/codigo/producao/usuario-do-banco.sh" "$WslRaiz/segredos/.env" receitas-producao-banco-1
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao acertar o usuario do banco (usuario-do-banco.sh)' }
 
 # A configuracao guardada ainda e a da versao anterior.
 Wsl-Artisan config:clear

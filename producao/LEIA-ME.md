@@ -24,7 +24,8 @@ A primeira publicação com o `leitor` demora mais: a imagem tem cerca de 1,3 GB
 | Pasta | Conteúdo |
 |---|---|
 | `codigo\` | clone do repositório (ninguém edita à mão: só o `publicar.ps1`) |
-| `segredos\` | `.env` (modelo: `env.producao.exemplo`) e `compose.env` (`BANCO_SENHA_ROOT=...`) |
+| `segredos\` | `.env` do app (modelo: `env.producao.exemplo`) |
+| `segredos-banco\` | `compose.env` (`BANCO_SENHA_ROOT=...`), que nenhum contêiner do app enxerga |
 | `fotos\` | fotos das receitas e dos perfis (`storage/app/public` do Laravel) |
 | `paginas\` | fotos de páginas impressas à espera de leitura e conferência; privadas (`storage/app/private/paginas`) |
 | `avisos\` | avisos ao administrador que o app acabou de gravar (`storage/app/private/avisos`) |
@@ -35,9 +36,9 @@ A primeira publicação com o `leitor` demora mais: a imagem tem cerca de 1,3 GB
 
 ## Primeira publicação
 
-1. Crie `C:\Receitas-producao\` com as subpastas `segredos`, `fotos`, `paginas`, `avisos` e `backup` (o `codigo` é clonado pelo script).
+1. Crie `C:\Receitas-producao\` com as subpastas `segredos`, `segredos-banco`, `fotos`, `paginas`, `avisos` e `backup` (o `codigo` é clonado pelo script).
 2. Copie `env.producao.exemplo` para `segredos\.env`. Deixe a `APP_KEY` vazia (o script gera).
-3. Crie `segredos\compose.env` com a linha `BANCO_SENHA_ROOT=<senha forte>` e ponha a **mesma** senha em `DB_PASSWORD` do `segredos\.env`.
+3. Crie `segredos-banco\compose.env` com a linha `BANCO_SENHA_ROOT=<senha forte>` e ponha **outra** senha em `DB_PASSWORD` do `segredos\.env` (24 letras e números ou mais). O script cria o usuário do app com ela.
 4. Rode `powershell -File producao\publicar.ps1 -WhatIf` para ver os passos, depois `-Primeira`.
 5. Ligue o Funnel: `tailscale funnel --bg 8095`.
 
