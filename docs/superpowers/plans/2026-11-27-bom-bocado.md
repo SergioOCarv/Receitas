@@ -1289,3 +1289,4 @@ Detalhado no passo 67 (2026-12-26). Decisões minhas:
 ### Passo 73a: FAQ
 
 - As 16 perguntas do design 5.13; respostas aprovadas pelo Sergio antes do código.
+- [x] Feito em 2026-12-26: `resources/textos/perguntas-frequentes.md`, `App\Support\PerguntasFrequentes`, `pages/conta/Perguntas.vue`; `PerguntasFrequentesTest` e `scripts/capturar-perguntas.mjs`.
