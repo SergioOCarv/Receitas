@@ -1257,3 +1257,4 @@ Detalhado no passo 67 (2026-12-26). Decisões minhas:
 ### Passo 68: aviso "sem conexão"
 
 - Faixa "Sem internet" na lista e na receita; o que precisa do servidor (adicionar, editar, buscar, filtrar, favoritar) avisa em vez de falhar. Captura para o Sergio.
+- [x] Feito em 2026-12-26: `lib/semInternet.ts`, `FaixaSemInternet.vue`, `RecadoSemInternet.vue`, `PrecisaDeInternet.vue`; testes em `tests/js/semInternet.test.ts` e `scripts/conferir-aviso-sem-internet.mjs`.
