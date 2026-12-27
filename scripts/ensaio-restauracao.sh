@@ -21,17 +21,20 @@ producao() { docker exec -i receitas-producao-banco-1 sh -c 'MYSQL_PWD="$MARIADB
 echo "Cópia: $(basename "$COPIA")"
 # Um banco com esse nome só existe se um ensaio foi interrompido: quem decide apagar é uma pessoa.
 [ -z "$(teste -e "SHOW DATABASES LIKE '$ENSAIO'")" ] || { echo "O banco $ENSAIO já existe. Confira e apague antes."; exit 1; }
-# A cópia não pode escolher outro banco: o servidor de testes é dividido com outros projetos.
-if zcat "$COPIA/banco.sql.gz" | grep -qiE '^(USE |CREATE DATABASE|DROP DATABASE)'; then echo "A cópia troca de banco: recusada."; exit 1; fi
 
 tmp=$(mktemp -d)
-limpar() { teste -e "DROP DATABASE IF EXISTS $ENSAIO"; rm -rf "$tmp"; }
+limpar() { teste -e "DROP DATABASE IF EXISTS $ENSAIO; DROP USER IF EXISTS '$ENSAIO'@'localhost'"; rm -rf "$tmp"; }
 trap limpar EXIT
 
+# O app pode escrever na pasta das cópias, e o servidor de testes é dividido com outros projetos. Por isso quem carrega
+# a cópia é um usuário só do ensaio, que não alcança outro banco, com os comandos de sistema do cliente desligados.
+senha=$(head -c 24 /dev/urandom | base64 | tr -d '/+=')
+carregar() { MYSQL_PWD="$senha" docker exec -i -e MYSQL_PWD Teste-de-apps-pre-producao-banco mariadb --sandbox -u"$ENSAIO" "$ENSAIO"; }
+
 inicio=$SECONDS
-teste -e "CREATE DATABASE $ENSAIO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" || exit 1
+teste -e "CREATE DATABASE $ENSAIO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER '$ENSAIO'@'localhost' IDENTIFIED BY '$senha'; GRANT ALL ON $ENSAIO.* TO '$ENSAIO'@'localhost'" || exit 1
 # O erro do MariaDB repete o trecho da cópia, com dados de pessoas: só o número e a linha saem na tela.
-if zcat "$COPIA/banco.sql.gz" | teste "$ENSAIO" 2>"$tmp/erro"; then ok "o banco voltou"; else falha "o banco não voltou: $(grep -oE '^ERROR [0-9]+ \([0-9A-Z]+\)( at line [0-9]+)?' "$tmp/erro" | head -1)"; exit 1; fi
+if zcat "$COPIA/banco.sql.gz" | carregar 2>"$tmp/erro"; then ok "o banco voltou"; else falha "o banco não voltou: $(grep -oE '^ERROR [0-9]+ \([0-9A-Z]+\)( at line [0-9]+)?' "$tmp/erro" | head -1)"; exit 1; fi
 mkdir "$tmp/fotos" "$tmp/paginas"
 tar -xzf "$COPIA/fotos.tar.gz" -C "$tmp/fotos" && tar -xzf "$COPIA/paginas.tar.gz" -C "$tmp/paginas" && ok "as fotos voltaram" || falha "as fotos não voltaram"
 echo "Tempo da restauração: $((SECONDS - inicio)) s"
