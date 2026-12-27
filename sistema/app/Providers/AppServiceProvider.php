@@ -7,6 +7,7 @@ use App\Ia\ExtratorClaude;
 use App\Ia\ExtratorDeReceita;
 use App\Support\EnderecoSeguro;
 use GuzzleHttp\Client as Guzzle;
+use App\Support\LugarDeAcesso;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Markdown;
@@ -77,7 +78,7 @@ class AppServiceProvider extends ServiceProvider
     {
         foreach (['pedir-link', 'nova-senha'] as $nome) {
             RateLimiter::for($nome, fn (Request $request) => Limit::perMinute(6)
-                ->by($request->ip())
+                ->by(LugarDeAcesso::de($request))
                 ->response(fn (Request $request, array $cabecalhos) => back()->withErrors([
                     'email' => trans('auth.throttle', ['seconds' => $cabecalhos['Retry-After'] ?? 60]),
                 ])));

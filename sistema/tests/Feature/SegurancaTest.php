@@ -35,6 +35,23 @@ class SegurancaTest extends TestCase
         $this->assertAuthenticatedAs($usuario);
     }
 
+    /** Em IPv6, cada casa recebe uma faixa /64: trocar de endereço dentro dela não escapa do limite. */
+    public function test_a_faixa_ipv6_conta_como_um_lugar_so(): void
+    {
+        $usuario = User::factory()->create();
+        $entrar = fn (string $ip, string $email, string $senha) => $this->withServerVariables(['REMOTE_ADDR' => $ip])
+            ->post('/login', ['email' => $email, 'password' => $senha]);
+
+        for ($i = 1; $i <= 30; $i++) {
+            $entrar("2001:db8:1:2::{$i}", "alguem{$i}@example.com", 'errada');
+        }
+        $entrar('2001:db8:1:2:ffff::1', $usuario->email, 'password')->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $entrar('2001:db8:1:3::1', $usuario->email, 'password');
+        $this->assertAuthenticatedAs($usuario);
+    }
+
     public function test_entrar_certo_nao_zera_os_erros_do_lugar(): void
     {
         $usuario = User::factory()->create();

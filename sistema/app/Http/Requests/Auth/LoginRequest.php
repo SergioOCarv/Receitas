@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use App\Support\LugarDeAcesso;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -102,7 +103,7 @@ class LoginRequest extends FormRequest
 
     private function chaveDoLugar(): string
     {
-        return 'login-do-lugar|'.$this->ip();
+        return 'login-do-lugar|'.LugarDeAcesso::de($this);
     }
 
     /**
@@ -110,6 +111,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->string('email')).'|'.LugarDeAcesso::de($this));
     }
 }
