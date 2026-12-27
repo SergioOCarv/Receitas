@@ -75,7 +75,7 @@ De verdade, dentro do WSL (`wsl -d Ubuntu-24.04`), com `C=/mnt/c/Receitas-produc
 
 ```bash
 docker stop receitas-producao-web-1 receitas-producao-fila-1 receitas-producao-agendador-1
-zcat $C/banco.sql.gz | docker exec -i receitas-producao-banco-1 sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb --sandbox -uroot receitas'
+zcat $C/banco.sql.gz | docker exec -i receitas-producao-banco-1 sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb --sandbox --local-infile=0 -uroot receitas'
 tar -xzf $C/fotos.tar.gz -C /mnt/c/Receitas-producao/fotos
 tar -xzf $C/paginas.tar.gz -C /mnt/c/Receitas-producao/paginas
 docker start receitas-producao-web-1 receitas-producao-fila-1 receitas-producao-agendador-1
