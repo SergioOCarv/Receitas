@@ -42,10 +42,10 @@ try {
     new MutationObserver(() => (window.troca = performance.now())).observe(document.documentElement, { attributeFilter: ['class'] });
   });
   await botao.tap();
-  await fotografar('Bolinha no meio da animação', 250);
+  await fotografar('Logo antes da troca', 120);
   await fotografar('Escuro');
   const demora = await pagina.evaluate(() => window.troca - window.toque);
-  conferir(demora >= 700 && demora < 1100, `a bolinha se anima primeiro, e o app muda no fim (${Math.round(demora)} ms)`);
+  conferir(demora >= 340 && demora < 600, `o app muda no meio da animação da bolinha (${Math.round(demora)} ms)`);
   conferir((await escuro()) && (await guardado()) === 'escuro', 'tocar troca para o escuro e guarda');
   await botao.tap();
   await botao.tap();
