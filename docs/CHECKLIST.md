@@ -7,7 +7,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 7 – Adicionar pelo Compartilhar
-- [ ] C-50a 🙋 Publicar e testar o Compartilhar no celular (foto, Instagram e YouTube chegaram em 24/12, depois da correção `1acab1a`; falta enviar um site comum)
 - [ ] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, publicado em 2026-12-26; a foto enviada em 24/12 virou receita na produção; falta conferir com 3 fotos novas do Sergio: letra cursiva, tremida ou escura, e direto da câmera)
 - [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
 
@@ -117,6 +116,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fase 8
 - [x] C-59 Detalhar a fase – 2026-12-26, `f525048` (P61 a P64 = 1)
+- [x] C-50a Publicar e testar o Compartilhar no celular – 2026-12-28 (foto, Instagram, YouTube e um site comum; o "Bolo de fubá simples" entrou igual ao original)
 - [x] C-60 Registro de uso – 2026-12-26, `211655b` (conferido com uma leitura real; publicado em 2026-12-26)
 - [x] C-61 Cota diária e teto mensal – 2026-12-26, `633ef72` (30 por dia e US$ 2 por mês; publicado em 2026-12-26)
 - [x] C-62 Tela de administração – 2026-12-26, `fcd204e` (opção 1; publicado em 2026-12-26)

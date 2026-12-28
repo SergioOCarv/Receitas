@@ -188,5 +188,5 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Item: C-115 (lista em dia no "voltar" do celular)
 - Situação: tudo o que está pronto está no ar (`93a3002`). As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
 - Próximo passo: acompanhar a primeira receita definitiva do Sergio; depois, avulsos (C-107, C-113) enquanto ele faz os testes no celular.
-- Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58; C-74.
+- Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-58; C-74.
 - Prazos: chave da API vence em 01/07/2027.
