@@ -63,6 +63,7 @@ node scripts/capturar-lixeira.mjs              # desfazer, restaurar e apagar de
 node scripts/capturar-favorito.mjs             # estrela na receita e na lista (antes: o mesmo do capturar-receita)
 node scripts/conferir-tela-ligada.mjs          # trava da tela na receita (antes: o mesmo do capturar-receita)
 node scripts/conferir-voltar.mjs               # "voltar" do celular com a lista em dia (antes: usuario-teste.php criar e receitas-de-teste.php criar muitas)
+node scripts/capturar-tema.mjs                 # botão de tema claro e escuro (antes: o mesmo do capturar-receita)
 node scripts/capturar-busca.mjs                # busca sem acento e sem resultado (antes: o mesmo do capturar-receita)
 node scripts/capturar-filtros.mjs              # chips de filtro (antes: o mesmo do capturar-receita)
 node scripts/capturar-livros.mjs               # seletor de livro (antes: usuario-teste.php criar e receitas-de-teste.php criar livros)
@@ -103,7 +104,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Peças do app
 
 - PWA: `sistema/public/manifest.webmanifest` e `sw.js` feitos à mão (o `vite-plugin-pwa` gera o service worker em `public/build/`, que não controlaria o app todo); endereços relativos (`./`) para servir em `/receitas` e na raiz; registro em `sistema/resources/views/app.blade.php` com `asset()`. O `sw.js` intercepta o `POST` de `compartilhar` e as leituras do app (Fase 10). O endereço do manifest leva `?v=` com o hash do conteúdo (`app.blade.php`).
-- Visual: cores em `sistema/resources/css/tema.css` (`--bb-*` e `--tipo-*`, claro e `.dark`), classes `bg-bb-*`, `text-bb-*`, `font-titulo` (Unbounded). O tema segue sempre o celular. Página de conferência `/amostra` (só local).
+- Visual: cores em `sistema/resources/css/tema.css` (`--bb-*` e `--tipo-*`, claro e `.dark`), classes `bg-bb-*`, `text-bb-*`, `font-titulo` (Unbounded). O tema segue o celular até a pessoa tocar no botão do alto da lista (C-113, opção A de `docs/prototipos/botao-tema.png`): a escolha fica no aparelho (`bb-tema`), e voltar ao tema do celular a apaga. A regra está no `composables/useAppearance.ts` e se repete no script do `<head>` (`app.blade.php`), que evita piscar. O desenho vem da biblioteca (BIB-012): `BotaoTema.vue`, `lib/bolinhaDoTema.ts` e `css/botao-tema-bolinha.css`. Página de conferência `/amostra` (só local).
 - Tipos de receita: lista única em `App\Support\Tipos`, comparada com `resources/js/lib/tipos.ts` pelo `TiposTest`.
 - Foto (perfil e receita): conferências e limites num lugar só, `App\Support\LeitorDeImagem` (tamanho, quadros, pontos somados e teto do ImageMagick). Não contornar.
 - Receitas: `App\Acoes\SalvarReceita` e `SalvarFotoReceita` (`preparar` antes de gravar qualquer coisa); permissões em `ReceitaPolicy` e `LivroPolicy` (404 para quem não participa do livro, 403 para quem participa sem poder); nas rotas de editar e apagar a permissão vai na rota (`->can`), antes da validação.
@@ -185,8 +186,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-28
-- Item: C-115 (lista em dia no "voltar" do celular)
-- Situação: tudo o que está pronto está no ar (`93a3002`). As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
-- Próximo passo: acompanhar a primeira receita definitiva do Sergio; depois, avulsos (C-107, C-113) enquanto ele faz os testes no celular.
+- Item: C-113 (botão de tema claro e escuro)
+- Situação: C-113 pronto e testado, falta publicar. O resto está no ar (`93a3002`). As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
+- Próximo passo: publicar o C-113 com o OK do Sergio; conferir o C-107 no próximo reinício do notebook (em 20/12 o banco e o Funnel voltaram sozinhos) enquanto ele faz os testes no celular.
 - Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-58; C-74.
 - Prazos: chave da API vence em 01/07/2027.

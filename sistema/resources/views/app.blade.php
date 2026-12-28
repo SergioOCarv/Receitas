@@ -16,6 +16,16 @@
         <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="#17171B" media="(prefers-color-scheme: dark)">
 
+        {{-- O tema antes da primeira pintura, para não piscar o errado (C-113). A regra é a do useAppearance.ts. --}}
+        <script>
+            (function () {
+                var escolhido = null;
+                try { escolhido = localStorage.getItem('bb-tema'); } catch (erro) {}
+                var escuro = escolhido === 'escuro' || (escolhido !== 'claro' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', escuro);
+            })();
+        </script>
+
         @routes
         @vite(['resources/js/app.ts'])
         @inertiaHead

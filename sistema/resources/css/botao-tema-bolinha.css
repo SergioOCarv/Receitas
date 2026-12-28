@@ -1,0 +1,184 @@
+/* Copiado da Biblioteca-Codigos: BIB-012 · botao-tema-bolinha v1.0.0. Usado pelo BotaoTema.vue. */
+
+/* Registrados para poderem ser animados */
+@property --tb-angulo {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 225deg;
+}
+
+@property --tb-brilho {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7f93ff;
+}
+
+.tb-bolinha {
+  --tb-tam: 56px;              /* diâmetro; o resto acompanha */
+  --tb-duracao: .7s;
+  --tb-brilho-noite: #7f93ff;
+  --tb-brilho-dia: #ffab2e;
+  --tb-pixel-noite: #f4f5ff;
+  --tb-pixel-dia: #35302f;
+  --tb-foco: #a99cff;
+
+  /* valores do estado de noite */
+  --tb-angulo: 225deg;         /* para onde o brilho aponta (o JS soma uma volta a cada troca) */
+  --tb-brilho: var(--tb-brilho-noite);
+  --tb-miolo: #e8ecff;
+  --tb-forca: 1;               /* intensidade do brilho: sobe com o dedo em cima */
+
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--tb-tam);
+  height: var(--tb-tam);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;  /* sem espera nem zoom no toque duplo */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    --tb-angulo var(--tb-duracao) cubic-bezier(.65, 0, .35, 1),
+    --tb-brilho calc(var(--tb-duracao) * .45) ease calc(var(--tb-duracao) * .35);
+}
+
+.tb-bolinha[aria-checked="false"] {
+  --tb-brilho: var(--tb-brilho-dia);
+  --tb-miolo: #ffe59a;
+}
+
+/* Área de toque de pelo menos 44px, mesmo que a bolinha seja menor */
+.tb-bolinha::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((var(--tb-tam) - 44px) / 2));
+  border-radius: 50%;
+}
+
+/* Com o dedo em cima: só o brilho aumenta, nada sai do lugar */
+.tb-bolinha.tb-apertado,
+.tb-bolinha:active {
+  --tb-forca: 1.8;
+}
+
+.tb-bolinha:focus-visible {
+  outline: 3px solid var(--tb-foco);
+  outline-offset: 6px;
+}
+
+.tb-bolinha > span,
+.tb-bolinha canvas {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Clarão em volta, deslocado na direção do brilho */
+.tb-clarao {
+  box-shadow:
+    calc(sin(var(--tb-angulo)) * var(--tb-tam) * .16)
+    calc(cos(var(--tb-angulo)) * var(--tb-tam) * -.16)
+    calc(var(--tb-tam) * .42 * var(--tb-forca))
+    calc(var(--tb-tam) * .02 * var(--tb-forca))
+    color-mix(in srgb, var(--tb-brilho) 50%, transparent);
+  transition: box-shadow .15s ease;
+}
+
+/* Vidro: camada da noite e camada do dia */
+.tb-vidro {
+  overflow: hidden;
+}
+
+.tb-vidro::before,
+.tb-vidro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.tb-vidro::before {
+  background: linear-gradient(165deg, #3b3a44, #24232d 60%, #2b2b40);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .18);
+}
+
+.tb-vidro::after {
+  background: linear-gradient(160deg, #fff 30%, #e4e0da);
+  box-shadow:
+    inset 0 1px 1px #fff,
+    inset 0 -1px 3px rgba(60, 50, 40, .18);
+  opacity: 0;
+  transition: opacity calc(var(--tb-duracao) * .4) ease calc(var(--tb-duracao) * .3);
+}
+
+.tb-bolinha[aria-checked="false"] .tb-vidro::after {
+  opacity: 1;
+}
+
+/* Luz dentro do vidro, na direção do brilho */
+.tb-bolinha .tb-luz {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at
+      calc(50% + sin(var(--tb-angulo)) * 50%)
+      calc(50% - cos(var(--tb-angulo)) * 50%),
+    var(--tb-brilho) 0,
+    transparent 62%);
+}
+
+/* Aro aceso: um anel logo fora da bolinha, visível só na direção do brilho */
+.tb-bolinha .tb-halo {
+  inset: calc(var(--tb-tam) * -.04);
+  filter:
+    drop-shadow(0 0 calc(var(--tb-tam) * .04 * var(--tb-forca)) var(--tb-brilho))
+    drop-shadow(0 0 calc(var(--tb-tam) * .14 * var(--tb-forca)) var(--tb-brilho));
+}
+
+.tb-aro {
+  position: absolute;
+  inset: 0;
+  padding: max(2px, calc(var(--tb-tam) * .032));
+  border-radius: 50%;
+  background: conic-gradient(
+    from calc(var(--tb-angulo) - 110deg),
+    transparent,
+    var(--tb-brilho) 40deg,
+    var(--tb-miolo) 110deg,
+    var(--tb-brilho) 180deg,
+    transparent 220deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Pixels da lua e do sol */
+.tb-bolinha canvas {
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sem animação para quem pede menos movimento, e na primeira pintura */
+.tb-bolinha.tb-sem-animacao,
+.tb-bolinha.tb-sem-animacao *,
+.tb-bolinha.tb-sem-animacao *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-bolinha,
+  .tb-bolinha *,
+  .tb-bolinha *::after {
+    transition: none !important;
+  }
+}

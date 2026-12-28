@@ -6,6 +6,7 @@
 
 /* Cores e temas claro/escuro do Bom Bocado */
 @import './tema.css';
+@import './botao-tema-bolinha.css';
 
 @tailwind base;
 @tailwind components;
