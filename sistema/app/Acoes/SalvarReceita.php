@@ -3,6 +3,7 @@
 namespace App\Acoes;
 
 use App\Models\Receita;
+use App\Support\PartesDosIngredientes;
 use App\Support\TextoDeBusca;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +30,7 @@ class SalvarReceita
             ])->save();
 
             $receita->ingredientes()->delete();
-            foreach (self::linhas($dados['ingredientes'] ?? null) as $ordem => $texto) {
+            foreach (PartesDosIngredientes::doFormulario($dados['ingredientes'] ?? null) as $ordem => $texto) {
                 $receita->ingredientes()->create([
                     'ordem' => $ordem,
                     'texto' => $texto,

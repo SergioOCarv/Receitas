@@ -45,7 +45,7 @@ class LerDeNovoTest extends TestCase
             {
                 return ReceitaExtraida::daResposta([
                     'eh_receita' => true, 'titulo' => 'Bolo de coco', 'descricao' => 'Fofo.', 'porcoes' => '8 fatias', 'tempo' => '1 h',
-                    'ingredientes' => ['3 ovos'], 'passos' => ['Asse.'], 'tipos' => ['doce'], 'idioma_original' => 'pt',
+                    'ingredientes' => ['3 ovos'], 'passos' => ['Asse.'], 'tipos' => ['doce'], 'idioma_original' => 'pt', 'preparo_incompleto' => false,
                 ]);
             }
 

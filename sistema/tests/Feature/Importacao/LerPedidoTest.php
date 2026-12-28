@@ -62,15 +62,15 @@ class LerPedidoTest extends TestCase
     }
 
     /** @param  ?\Closure  $antes  roda durante a chamada da IA */
-    private function ia(?FalhaDeLeitura $falha = null, ?\Closure $antes = null): void
+    private function ia(?FalhaDeLeitura $falha = null, ?\Closure $antes = null, bool $incompleto = false): void
     {
-        $responder = function () use ($falha, $antes): ReceitaExtraida {
+        $responder = function () use ($falha, $antes, $incompleto): ReceitaExtraida {
             $this->chamadasDaIa++;
             $antes && $antes();
 
             return $falha ? throw $falha : ReceitaExtraida::daResposta([
                 'eh_receita' => true, 'titulo' => 'Bolo de coco', 'descricao' => 'Fofo.', 'porcoes' => '8 fatias', 'tempo' => '',
-                'ingredientes' => ['3 ovos', '1 coco'], 'passos' => ['Bata.', 'Asse.'], 'tipos' => ['doce', 'assado'], 'idioma_original' => 'en',
+                'ingredientes' => ['3 ovos', '1 coco'], 'passos' => ['Bata.', 'Asse.'], 'tipos' => ['doce', 'assado'], 'idioma_original' => 'en', 'preparo_incompleto' => $incompleto,
             ]);
         };
 
@@ -115,7 +115,7 @@ class LerPedidoTest extends TestCase
 
     /**
      * Um vídeo com a descrição e a fala dadas (nula = sem legenda). A IA de mentira acha os ingredientes
-     * onde houver "ovos" e o preparo onde houver "asse".
+     * onde houver "ovos", o preparo onde houver "asse" e o acha incompleto sem "bata".
      */
     private function lerVideo(string $descricao, ?string $fala): PedidoDeImportacao
     {
@@ -140,7 +140,7 @@ class LerPedidoTest extends TestCase
                 return ReceitaExtraida::daResposta([
                     'eh_receita' => str_contains($texto, 'ovos'), 'titulo' => 'Bolo', 'descricao' => '', 'porcoes' => '', 'tempo' => '',
                     'ingredientes' => str_contains($texto, 'ovos') ? ['3 ovos'] : [], 'passos' => str_contains($texto, 'asse') ? ['Asse.'] : [],
-                    'tipos' => ['doce'], 'idioma_original' => 'pt',
+                    'tipos' => ['doce'], 'idioma_original' => 'pt', 'preparo_incompleto' => ! str_contains($texto, 'bata'),
                 ]);
             }
 
@@ -155,7 +155,7 @@ class LerPedidoTest extends TestCase
 
     public function test_video_com_a_receita_na_descricao_nao_pede_a_fala(): void
     {
-        $this->assertSame('pronto', $this->lerVideo('3 ovos, asse', 'nada')->situacao);
+        $this->assertSame('pronto', $this->lerVideo('3 ovos, bata, asse', 'nada')->situacao);
         Http::assertNothingSent();
         $this->assertSame(1, $this->chamadasDaIa);
     }
@@ -171,6 +171,26 @@ class LerPedidoTest extends TestCase
 
         Receita::sole()->forceDelete();
         $this->assertSame('pronto', $this->lerVideo('Olá, pessoal!', '3 ovos, asse')->situacao);
+    }
+
+    public function test_video_com_so_parte_do_preparo_na_descricao_usa_a_fala(): void
+    {
+        $this->assertSame("3 ovos, asse\nTranscrição da fala:\nbata antes", $this->lerVideo('3 ovos, asse', 'bata antes')->texto_lido);
+        $this->assertSame(2, $this->chamadasDaIa);
+        $this->assertFalse(Receita::sole()->preparo_incompleto);
+
+        Receita::sole()->forceDelete();
+        $this->assertSame('pronto', $this->lerVideo('3 ovos, asse', null)->situacao); // sem legenda, fica o que havia
+        $this->assertSame(['Asse.'], Receita::sole()->passos->pluck('texto')->all());
+        $this->assertTrue(Receita::sole()->preparo_incompleto);
+    }
+
+    public function test_post_com_so_parte_do_preparo_vira_receita_marcada(): void
+    {
+        $this->ia(incompleto: true);
+
+        $this->assertSame('pronto', $this->ler($this->pedir())->situacao);
+        $this->assertTrue(Receita::sole()->preparo_incompleto);
     }
 
     public function test_video_sem_fala_fica_com_os_ingredientes_da_descricao(): void

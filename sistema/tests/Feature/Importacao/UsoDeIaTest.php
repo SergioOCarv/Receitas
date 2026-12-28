@@ -70,7 +70,7 @@ class UsoDeIaTest extends TestCase
             'id' => 'msg_1', 'type' => 'message', 'role' => 'assistant', 'model' => 'claude-haiku-5-5',
             'content' => [['type' => 'text', 'citations' => null, 'text' => json_encode([
                 'eh_receita' => true, 'titulo' => 'Bolo', 'descricao' => '', 'porcoes' => '', 'tempo' => '', 'ingredientes' => ['3 ovos'],
-                'passos' => ['Asse.'], 'tipos' => ['doce'], 'idioma_original' => 'pt', ...$mudancas,
+                'passos' => ['Asse.'], 'tipos' => ['doce'], 'idioma_original' => 'pt', 'preparo_incompleto' => false, ...$mudancas,
             ])]],
             'stop_reason' => $parou, 'stop_sequence' => null, 'stop_details' => null,
             'usage' => ['input_tokens' => 3000, 'output_tokens' => 1200, ...$uso],

@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Acoes\SalvarReceita;
 use App\Support\LeitorDeImagem;
 use App\Support\LivroDaPessoa;
+use App\Support\PartesDosIngredientes;
 use App\Support\Tipos;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -60,7 +61,8 @@ class ReceitaRequest extends FormRequest
     private function linhas(int $maximo, int $porLinha, string $nome, string $cada): Closure
     {
         return function (string $atributo, mixed $valor, Closure $falhou) use ($maximo, $porLinha, $nome, $cada) {
-            $linhas = SalvarReceita::linhas(is_string($valor) ? $valor : null);
+            $texto = is_string($valor) ? $valor : null;
+            $linhas = $atributo === 'ingredientes' ? PartesDosIngredientes::doFormulario($texto) : SalvarReceita::linhas($texto);
 
             if (count($linhas) > $maximo) {
                 $falhou("Use no máximo {$maximo} {$nome}.");

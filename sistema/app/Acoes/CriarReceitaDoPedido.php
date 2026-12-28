@@ -88,6 +88,7 @@ class CriarReceitaDoPedido
             'idioma_original' => $extraida?->idioma,
             'a_conferir' => $extraida && $pedido->origem === PedidoDeImportacao::FOTO,
             'duvidas' => $extraida?->duvidas(),
+            'preparo_incompleto' => $extraida?->preparoIncompleto ?? false,
         ]);
 
         return $this->salvar->executar($receita, [...$dados, 'link_origem' => $pedido->link]);

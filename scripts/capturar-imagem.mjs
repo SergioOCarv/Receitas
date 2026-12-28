@@ -20,6 +20,7 @@ const receitas = [
   ['Curta, com foto', 1, { titulo: 'Panquecas americanas', foto, tipos: [{ slug: 'quente' }], ingredientes: ['1½ xícara de farinha de trigo', '2 colheres (sopa) de açúcar', '1 colher (sopa) de fermento em pó', '1 pitada de sal', '1¼ xícara de leite', '1 ovo'], passos: ['Misture a farinha, o açúcar, o fermento e o sal.', 'Em outra tigela, bata o leite e o ovo.', 'Junte tudo e doure ¼ de xícara por vez na frigideira untada.'] }],
   ['Longa, sem foto', 2, { titulo: 'Lasanha à bolonhesa', foto: null, tipos: [{ slug: 'assado' }], ...lasanha }],
   ['Muito longa, com foto que não abre', 3, { titulo: 'Lasanha à bolonhesa com molho branco da minha avó', foto: '/nao-existe.jpg', tipos: [], ingredientes: [...lasanha.ingredientes, ...lasanha.ingredientes.slice(0, 11)], passos: [...lasanha.passos, ...lasanha.passos.slice(0, 7)] }],
+  ['Com partes', 1, { titulo: 'Pavê moça', foto: null, tipos: [{ slug: 'sobremesa' }], ingredientes: ['2 colheres de licor', '[Creme] 3 gemas', '[Creme] 1 caixinha de leite condensado', '[Creme] Meia colher de sopa de amido de milho', '[Cobertura] 3 claras', '[Cobertura] 6 colheres de sopa de açúcar'], passos: ['Leve o creme ao fogo baixo, mexendo até engrossar.', 'Bata as claras com o açúcar.', 'Monte em camadas e gele por 4 horas.'] }],
 ];
 
 const navegador = await chromium.launch({ channel: 'msedge', headless: true });

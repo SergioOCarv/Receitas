@@ -87,6 +87,18 @@ test('palavra maior que a linha e item maior que a página são quebrados sem pe
     for (const n of [1, 350, 700]) assert.ok(tudo(paginas).includes(`mexa ${n}`), `faltou ${n}`);
 });
 
+test('cada parte vira subtítulo, sem colchetes, e volta depois da quebra de página', () => {
+    const paginas = montarPaginas({ titulo: 'Pavê', ingredientes: ['2 ovos', '[Creme] 3 gemas', '[Creme] 1 lata de leite', '[Cobertura] 3 claras'], passos: ['Gele.'] }, medir);
+    const corpo = linhas(paginas[0]);
+    assert.deepEqual(corpo.slice(corpo.indexOf('Ingredientes'), corpo.indexOf('Modo de preparo')), ['Ingredientes', '2 ovos', 'Creme', '3 gemas', '1 lata de leite', 'Cobertura', '3 claras']);
+    assert.equal(paginas[0].textos.find((t) => t.texto === 'Creme')!.fonte.peso, 700);
+
+    const partida = montarPaginas({ titulo: 'Feijoada', ingredientes: lista(60, '[Carnes] 500 g de carne seca'), passos: [] }, medir);
+    const segunda = linhas(partida[1]);
+    assert.equal(segunda[segunda.indexOf('Ingredientes (continuação)') + 1], 'Carnes');
+    for (const pagina of partida) assert.ok(Math.max(...pagina.textos.filter((t) => t.y < ALTURA - 100).map((t) => t.y)) <= ALTURA - 140);
+});
+
 test('seção vazia não aparece', () => {
     const textos = tudo(montarPaginas({ titulo: 'Bolo', ingredientes: ['3 ovos'], passos: [] }, medir));
     assert.ok(textos.includes('Ingredientes') && !textos.includes('Modo de preparo'));

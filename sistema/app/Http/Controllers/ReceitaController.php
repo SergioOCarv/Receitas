@@ -15,6 +15,7 @@ use App\Models\Receita;
 use App\Models\Tipo;
 use App\Models\User;
 use App\Support\LivroDaPessoa;
+use App\Support\PartesDosIngredientes;
 use App\Support\Tipos;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -175,6 +176,7 @@ class ReceitaController extends Controller
                 'lendo' => $receita->situacao === Receita::RASCUNHO && in_array($receita->pedido?->situacao, PedidoDeImportacao::EM_ANDAMENTO, true),
                 // Lida de uma foto e ainda não conferida (P58). No rascunho, espera a pessoa completar.
                 'conferir' => $receita->a_conferir && $receita->situacao === Receita::PRONTA ? $receita->duvidas ?? ['titulo' => false, 'trechos' => []] : null,
+                'preparoIncompleto' => $receita->preparo_incompleto && $receita->situacao === Receita::PRONTA,
                 'tipos' => $this->tiposDe($receita),
                 'ingredientes' => $receita->ingredientes->pluck('texto')->all(),
                 'passos' => $receita->passos->pluck('texto')->all(),
@@ -266,7 +268,7 @@ class ReceitaController extends Controller
                 'tempo' => $receita->tempo,
                 'linkOrigem' => $receita->link_origem,
                 'tipos' => $receita->tipos->pluck('slug')->all(),
-                'ingredientes' => $receita->ingredientes->pluck('texto')->implode("\n"),
+                'ingredientes' => PartesDosIngredientes::paraFormulario($receita->ingredientes->pluck('texto')),
                 'passos' => $receita->passos->pluck('texto')->implode("\n"),
                 'foto' => $receita->foto ? Storage::disk('public')->url($receita->foto) : null,
             ],
@@ -282,6 +284,7 @@ class ReceitaController extends Controller
         if ($request->has('rascunho')) {
             $this->definirSituacao($receita, $request->boolean('rascunho'));
         }
+        $receita->forceFill(['preparo_incompleto' => false]); // a pessoa viu os passos no formulário
         $salvar->executar($receita, $request->validated());
 
         if ($foto) {

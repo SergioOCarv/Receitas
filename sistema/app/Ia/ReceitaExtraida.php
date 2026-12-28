@@ -30,12 +30,13 @@ final readonly class ReceitaExtraida
         public ?string $idioma,
         public bool $tituloDeduzido = false,
         public array $trechosDuvidosos = [],
+        public bool $preparoIncompleto = false,
     ) {}
 
     /** Formato pedido à IA (JSON Schema). */
     public static function formato(): array
     {
-        return self::objeto(['eh_receita' => ['type' => 'boolean'], ...self::campos()]);
+        return self::objeto(['eh_receita' => ['type' => 'boolean'], ...self::campos(), 'preparo_incompleto' => ['type' => 'boolean']]);
     }
 
     /** O de cada receita lida de uma foto (LeituraDePaginas). */
@@ -74,7 +75,7 @@ final readonly class ReceitaExtraida
     public static function daResposta(mixed $resposta): self
     {
         self::conferirFormato($resposta, self::formato());
-        $receita = $resposta['eh_receita'] ? self::montar($resposta) : null;
+        $receita = $resposta['eh_receita'] ? self::montar($resposta, preparoIncompleto: $resposta['preparo_incompleto']) : null;
 
         if (! $receita?->ingredientes && ! $receita?->passos) {
             throw new SemReceita('O app não achou uma receita nesse link.');
@@ -91,19 +92,22 @@ final readonly class ReceitaExtraida
         return self::montar($resposta, $resposta['titulo_deduzido'], self::linhas($resposta['trechos_duvidosos'], 10, 200));
     }
 
-    private static function montar(array $resposta, bool $tituloDeduzido = false, array $trechosDuvidosos = []): self
+    private static function montar(array $resposta, bool $tituloDeduzido = false, array $trechosDuvidosos = [], bool $preparoIncompleto = false): self
     {
+        $passos = self::linhas($resposta['passos'], 60, 2000);
+
         return new self(
             self::texto($resposta['titulo'], 120) ?? throw self::defeito(),
             self::texto($resposta['descricao'], 1000),
             self::texto($resposta['porcoes'], 40),
             self::texto($resposta['tempo'], 40),
             self::linhas($resposta['ingredientes'], 100, 300),
-            self::linhas($resposta['passos'], 60, 2000),
+            $passos,
             array_slice(array_values(array_unique(array_intersect($resposta['tipos'], array_keys(Tipos::TODOS)))), 0, self::MAXIMO_DE_TIPOS),
             preg_match('/^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/D', $resposta['idioma_original']) ? $resposta['idioma_original'] : null,
             $tituloDeduzido,
             $trechosDuvidosos,
+            $preparoIncompleto || ! $passos,
         );
     }
 

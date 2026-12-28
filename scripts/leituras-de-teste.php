@@ -71,7 +71,7 @@ if (($argv[1] ?? '') === 'criar') {
         }
         $criar->pronta($pedido, ReceitaExtraida::daResposta([
             'eh_receita' => true, 'titulo' => 'Bolo de coco', 'descricao' => 'Bolo fofinho de coco.', 'porcoes' => '8 fatias', 'tempo' => '50 min',
-            'ingredientes' => ['3 ovos', '1 coco ralado'], 'passos' => ['Bata tudo.', 'Asse por 40 minutos.'], 'tipos' => ['doce', 'assado'], 'idioma_original' => 'pt',
+            'ingredientes' => ['3 ovos', '1 coco ralado'], 'passos' => ['Bata tudo.', 'Asse por 40 minutos.'], 'tipos' => ['doce', 'assado'], 'idioma_original' => 'pt', 'preparo_incompleto' => false,
         ]), null);
     }
 }

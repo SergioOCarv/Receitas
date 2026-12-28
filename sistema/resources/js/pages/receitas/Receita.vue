@@ -3,14 +3,15 @@
 // do fim da foto, etiquetas, ingredientes e modo de preparo. Sem a barra "Bom Bocado".
 // Editar e apagar ficam nos três pontos (passo 34) e a estrela favorita (35). Compartilhar como imagem: passos 64 e 65.
 import AvisoDeConferencia from '@/components/receitas/AvisoDeConferencia.vue';
+import AvisoDePreparoIncompleto from '@/components/receitas/AvisoDePreparoIncompleto.vue';
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
 import FolhaTirarDoLivro from '@/components/receitas/FolhaTirarDoLivro.vue';
 import PrecisaDeInternet from '@/components/PrecisaDeInternet.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import PaginasDaReceita from '@/components/receitas/PaginasDaReceita.vue';
-import IconeMedida from '@/components/receitas/IconeMedida.vue';
 import IconeRendimento from '@/components/receitas/IconeRendimento.vue';
+import ListaDeIngredientes from '@/components/receitas/ListaDeIngredientes.vue';
 import { compartilharImagens } from '@/lib/compartilharImagens';
 import { enderecoDaLista } from '@/lib/enderecoDaLista';
 import { gerarImagens } from '@/lib/imagemDaReceita';
@@ -18,7 +19,6 @@ import { guardarReceita } from '@/lib/receitasGuardadas';
 import { barrado, RECADO_DA_ESTRELA, semInternet } from '@/lib/semInternet';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useTelaLigada } from '@/composables/useTelaLigada';
-import { separarMedidas } from '@/lib/medidas';
 import { corDoTipo } from '@/lib/tipos';
 import type { LivroDaLista, ReceitaCompleta } from '@/types/receitas';
 import { Head, Link, router, useForm, usePage, usePoll } from '@inertiajs/vue3';
@@ -145,7 +145,6 @@ async function compartilhar() {
     }
 }
 
-const ingredientes = computed(() => props.receita.ingredientes.map(separarMedidas));
 const principal = computed(() => props.receita.tipos[0]?.slug);
 const corDoPasso = computed(() => (principal.value ? corDoTipo(principal.value) : 'var(--bb-azul)'));
 // Porções e tempo, cada um com o seu ícone; o que estiver vazio não aparece.
@@ -290,6 +289,8 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                     @conferi="conferir"
                 />
 
+                <AvisoDePreparoIncompleto v-if="receita.preparoIncompleto" :receita="receita" :pode="pode.editar" />
+
                 <div v-if="rendimento.length" class="mt-2.5 flex flex-wrap gap-x-[18px] gap-y-1.5 text-[14px] font-bold text-bb-texto-suave">
                     <span v-for="item in rendimento" :key="item.nome" class="flex min-w-0 items-center gap-1.5">
                         <IconeRendimento :nome="item.nome" />
@@ -303,12 +304,7 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
 
                 <template v-if="receita.ingredientes.length">
                     <h2 class="mb-1 mt-5 font-titulo text-[15px]">Ingredientes</h2>
-                    <ul>
-                        <li v-for="(partes, i) in ingredientes" :key="i" class="break-words border-b border-bb-divisoria py-[7px] text-[15px]">
-                            <!-- Tudo numa linha só: quebras aqui virariam espaços no texto. -->
-                            <template v-for="(parte, j) in partes" :key="j"><template v-if="typeof parte === 'string'">{{ parte }}</template><IconeMedida v-else v-bind="parte" /></template>
-                        </li>
-                    </ul>
+                    <ListaDeIngredientes :ingredientes="receita.ingredientes" com-icones />
                 </template>
 
                 <template v-if="receita.passos.length">

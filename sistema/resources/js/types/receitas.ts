@@ -38,7 +38,10 @@ export interface ReceitaCompleta {
     lendo: boolean;
     /** Lida de uma foto e ainda não conferida: o que ficou em dúvida. */
     conferir: { titulo: boolean; trechos: string[] } | null;
+    /** O link só trazia parte dos passos (C-123). */
+    preparoIncompleto: boolean;
     tipos: TipoDaReceita[];
+    /** Os de uma parte vêm como "[Creme] 3 gemas"; quem agrupa é o lib/partes.ts. */
     ingredientes: string[];
     passos: string[];
 }

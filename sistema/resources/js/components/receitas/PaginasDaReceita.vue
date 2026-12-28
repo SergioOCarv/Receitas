@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // A foto da página em cima e o que foi lido dela embaixo, para comparar sem trocar de tela (passo 56b).
 // No rascunho sem nada lido, a foto ocupa a tela toda.
+import ListaDeIngredientes from '@/components/receitas/ListaDeIngredientes.vue';
 import type { ReceitaCompleta } from '@/types/receitas';
 import { Check, LoaderCircle, X } from 'lucide-vue-next';
 import { DialogClose, DialogContent, DialogPortal, DialogRoot, DialogTitle } from 'radix-vue';
@@ -61,9 +62,7 @@ const dica = computed(() =>
                     <div class="mx-auto w-full max-w-[520px] px-[18px] pb-4">
                         <template v-if="receita.ingredientes.length">
                             <h2 class="mb-1 font-titulo text-[14px]">Ingredientes</h2>
-                            <ul>
-                                <li v-for="(item, i) in receita.ingredientes" :key="i" class="break-words border-b border-bb-divisoria py-1.5 text-[15px]">{{ item }}</li>
-                            </ul>
+                            <ListaDeIngredientes :ingredientes="receita.ingredientes" />
                         </template>
                         <template v-if="receita.passos.length">
                             <h2 class="mb-1 mt-4 font-titulo text-[14px]">Modo de preparo</h2>

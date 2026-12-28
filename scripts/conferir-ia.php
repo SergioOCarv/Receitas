@@ -36,6 +36,7 @@ foreach (array_slice($argv, 1) as $arquivo) {
             echo "{$r->titulo} | porções: {$r->porcoes} | tempo: {$r->tempo} | idioma: {$r->idioma} | tipos: ", implode(', ', $r->tipos), PHP_EOL;
             echo count($r->ingredientes), ' ingredientes: ', implode(' ; ', $r->ingredientes), PHP_EOL;
             echo count($r->passos), ' passos: ', implode(' / ', array_map(fn ($p) => mb_substr($p, 0, 45), $r->passos)), PHP_EOL;
+            echo $r->preparoIncompleto ? 'PREPARO INCOMPLETO'.PHP_EOL : '';
             echo $r->duvidas() ? 'dúvidas: '.json_encode($r->duvidas(), JSON_UNESCAPED_UNICODE).PHP_EOL : '';
         }
     } catch (App\Leitura\FalhaDeLeitura $falha) {

@@ -42,7 +42,7 @@ class Receita extends Model
 
     protected function casts(): array
     {
-        return ['a_conferir' => 'boolean', 'duvidas' => 'array'];
+        return ['a_conferir' => 'boolean', 'duvidas' => 'array', 'preparo_incompleto' => 'boolean'];
     }
 
     /** O `titulo_busca` acompanha o título, por qualquer caminho que a receita seja gravada. */

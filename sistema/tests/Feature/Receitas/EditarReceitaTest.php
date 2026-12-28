@@ -104,6 +104,29 @@ class EditarReceitaTest extends TestCase
         $this->assertSame(['assado'], $receita->tipos->pluck('slug')->all());
     }
 
+    public function test_as_partes_vao_e_voltam_do_formulario(): void
+    {
+        $this->salvar($this->ana, ['titulo' => 'Pavê', 'ingredientes' => "2 ovos\n\nCreme:\n3 gemas"])->assertSessionHasNoErrors();
+
+        $this->assertSame(['2 ovos', '[Creme] 3 gemas'], $this->receita->ingredientes()->pluck('texto')->all());
+        $this->actingAs($this->ana)->get(route('receitas.edit', $this->receita))
+            ->assertInertia(fn (Assert $pagina) => $pagina->where('receita.ingredientes', "2 ovos\n\nCreme:\n3 gemas"));
+
+        // O nome da parte conta no tamanho, porque vai junto para o banco.
+        $this->salvar($this->ana, ['titulo' => 'Pavê', 'ingredientes' => "Creme:\n".str_repeat('a', 295)])->assertSessionHasErrors('ingredientes');
+    }
+
+    public function test_salvar_tira_o_aviso_de_preparo_incompleto(): void
+    {
+        $this->receita->forceFill(['preparo_incompleto' => true])->save();
+        $ver = fn (bool $avisa) => $this->actingAs($this->ana)->get(route('receitas.show', $this->receita))
+            ->assertInertia(fn (Assert $pagina) => $pagina->where('receita.preparoIncompleto', $avisa));
+
+        $ver(true);
+        $this->salvar($this->ana, ['titulo' => 'Bolo', 'passos' => "Bata.\nAsse."])->assertSessionHasNoErrors();
+        $ver(false);
+    }
+
     public function test_livro_autor_e_situacao_nao_mudam_pelo_formulario(): void
     {
         $this->salvar($this->ana, [

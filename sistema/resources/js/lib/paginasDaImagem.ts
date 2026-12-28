@@ -1,6 +1,8 @@
 // Onde vai cada texto na imagem da receita (passo 64, opção 3 de docs/prototipos/imagem-compartilhar.png).
 // Só contas: quem desenha é o imagemDaReceita.ts. Medidas em pixels da imagem de 1080 x 1920.
 
+import { agruparPorParte } from './partes.ts';
+
 export const LARGURA = 1080;
 export const ALTURA = 1920;
 
@@ -28,9 +30,14 @@ export interface ReceitaNaImagem {
     ingredientes: string[];
     passos: string[];
 }
+interface Item {
+    texto: string;
+    /** "Creme", "Cobertura": vira subtítulo. */
+    parte: string | null;
+}
 interface Secao {
     titulo: string;
-    itens: string[];
+    itens: Item[];
     numerada: boolean;
 }
 
@@ -122,19 +129,30 @@ function distribuir(titulo: string, secoes: Secao[], letra: number, foto: number
         y += altoDaSecao;
     };
 
+    const subtitular = (parte: string) => {
+        const cabe = Math.min(1, UTIL / medir(parte, daLetra(letra, 700)));
+        escrever(parte, MARGEM, daLetra(Math.floor(letra * cabe), 700), altoDaLinha);
+        y += altoDaLinha;
+    };
+
     abrir();
     for (const { titulo: nome, itens, numerada } of secoes) {
         const recuo = numerada ? letra * 1.7 : 0;
-        itens.forEach((item, indice) => {
-            const linhas = quebrar(item, UTIL - recuo, daLetra(letra), medir);
+        itens.forEach(({ texto, parte }, indice) => {
+            const linhas = quebrar(texto, UTIL - recuo, daLetra(letra), medir);
             const alto = linhas.length * altoDaLinha;
-            const cabecalho = indice === 0 ? altoDaSecao + letra * 0.45 : 0;
+            const parteNova = parte !== null && parte !== itens[indice - 1]?.parte;
+            const respiro = parteNova && indice > 0 ? letra * 0.35 : 0;
+            const cabecalho = (indice === 0 ? altoDaSecao + letra * 0.45 : 0) + (parteNova ? altoDaLinha + respiro : 0);
 
             if (!vazia && y + cabecalho + alto > FIM) {
                 abrir();
                 intitular(indice === 0 ? nome : `${nome} (continuação)`);
-            } else if (indice === 0) {
-                intitular(nome);
+                if (parte) subtitular(parte);
+            } else {
+                if (indice === 0) intitular(nome);
+                y += respiro;
+                if (parte && parteNova) subtitular(parte);
             }
 
             linhas.forEach((linha, n) => {
@@ -186,9 +204,10 @@ function escolher(titulo: string, secoes: Secao[], medir: Medir): Pagina[] {
 }
 
 export function montarPaginas(receita: ReceitaNaImagem, medir: Medir): Pagina[] {
+    const ingredientes = agruparPorParte(receita.ingredientes).flatMap(({ nome, itens }) => itens.map((texto) => ({ texto, parte: nome })));
     const secoes = [
-        { titulo: 'Ingredientes', itens: receita.ingredientes, numerada: false },
-        { titulo: 'Modo de preparo', itens: receita.passos, numerada: true },
+        { titulo: 'Ingredientes', itens: ingredientes, numerada: false },
+        { titulo: 'Modo de preparo', itens: receita.passos.map((texto) => ({ texto, parte: null })), numerada: true },
     ].filter((secao) => secao.itens.length);
     const paginas = escolher(receita.titulo, secoes, medir);
 

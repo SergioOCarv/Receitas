@@ -72,6 +72,7 @@ node scripts/capturar-mover.mjs                # livro da receita nova, mover e 
 node scripts/capturar-copiar.mjs               # "Copiar para um livro meu" (antes: o mesmo do capturar-livros)
 node scripts/capturar-excluir-conta.mjs        # EXCLUI o usuário de teste (antes: o mesmo do capturar-tirar-do-livro)
 node scripts/capturar-compartilhar.mjs         # menu Compartilhar, com o service worker (antes: o mesmo do capturar-receita)
+node scripts/capturar-partes.mjs               # ingredientes por partes e preparo incompleto (antes: usuario-teste.php criar e receitas-de-teste.php criar partes)
 node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "Remover foto" (antes: o mesmo do capturar-receita)
 node scripts/capturar-rascunho.mjs             # rascunho, "Ler de novo" e leituras em andamento (antes: usuario-teste.php criar; no Git Bash)
 node scripts/capturar-fotografar.mjs           # "Fotografar receita" (antes: o mesmo do capturar-livros, com o usuário recém-criado)
@@ -105,6 +106,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Tipos de receita: lista única em `App\Support\Tipos`, comparada com `resources/js/lib/tipos.ts` pelo `TiposTest`.
 - Foto (perfil e receita): conferências e limites num lugar só, `App\Support\LeitorDeImagem` (tamanho, quadros, pontos somados e teto do ImageMagick). Não contornar.
 - Receitas: `App\Acoes\SalvarReceita` e `SalvarFotoReceita` (`preparar` antes de gravar qualquer coisa); permissões em `ReceitaPolicy` e `LivroPolicy` (404 para quem não participa do livro, 403 para quem participa sem poder); nas rotas de editar e apagar a permissão vai na rota (`->can`), antes da validação.
+- Partes da receita (C-122): no banco e na resposta da IA, cada ingrediente leva a sua ("[Creme] 3 gemas"); no formulário, é uma linha "Creme:" com os itens embaixo. Quem converte é o `App\Support\PartesDosIngredientes`; quem agrupa nas telas e na imagem é o `lib/partes.ts`, com a mesma regra. Mostrar ingredientes: `ListaDeIngredientes.vue`.
+- Preparo incompleto (C-123): a IA marca `preparo_incompleto` quando o link só traz parte dos passos (só links, não fotos). No YouTube, isso faz o app buscar a fala; se continuar faltando, a tela avisa (`AvisoDePreparoIncompleto.vue`) até alguém salvar a receita no formulário.
 - Lista: a consulta fica em `App\Consultas\ListaDeReceitas`; busca e filtros vão no endereço, e a seta da receita volta a ele por `lib/enderecoDaLista.ts`.
 - Folha com campo de texto desce do alto (`side="top"`): embaixo, o teclado do Android cobre o campo. Folha sem campo fica embaixo.
 - Seletor de livro: linha própria acima dos chips, com folha de baixo (opção A, `docs/prototipos/seletor-de-livro.png`); some para quem tem um livro só. Toda escolha de livro usa a `FolhaDeLivros.vue` e, no servidor, a regra `App\Support\LivroDaPessoa`; o destino da receita nova sem escolha é o `User::livroDeDestino()`.
@@ -114,7 +117,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Abrir link de fora: só pelo `App\Leitura\BuscadorSeguro` (recusa a rede de casa e conecta no IP conferido), nunca `Http::get` nem `file_get_contents`. A falha é `FalhaDeLeitura`, com o motivo pronto para o rascunho. Conferir com `scripts/conferir-buscador.php <link>`.
 - Sites: `App\Leitura\LeitorDeSite` junta os dados estruturados (`Recipe` do schema.org) e o texto da página, até 30 mil caracteres; recusa páginas com mais de 50 mil marcações (prendem a fila). Conferir com sites reais: `scripts/dc.sh php ../scripts/conferir-leitores.php <link>...`.
 - Instagram: `App\Leitura\LeitorDoInstagram` pede a legenda ao contêiner `leitor` (`producao/leitor/`: Node + Chromium sem tela, rede sem internet: só sai pelo contêiner `porteiro`, para os sites da lista de `porteiro.mjs`). Testes: `npm test` em `producao/leitor`; posts reais: `scripts/conferir-leitor.sh <link>...` (sobe e remove um leitor próprio; não rodar junto com o `testes.sh`, porque o WSL não responde a tempo). Link repetido: `App\Consultas\LinkNoLivro`, com o endereço final do post.
-- YouTube: `App\Leitura\LeitorDoYoutube` tira título e descrição da página; a fala (`comFala`, pelo `yt-dlp` do contêiner `leitor`) só é pedida quando a IA não acha receita ou preparo na descrição. Vídeo dublado: usar a legenda do áudio original (`escolherLegenda`). Se parar de ler, trocar a versão do `yt-dlp` (`producao/LEIA-ME.md`).
+- YouTube: `App\Leitura\LeitorDoYoutube` tira título e descrição da página; a fala (`comFala`, pelo `yt-dlp` do contêiner `leitor`) só é pedida quando a IA não acha na descrição a receita ou o preparo inteiro. Vídeo dublado: usar a legenda do áudio original (`escolherLegenda`). Se parar de ler, trocar a versão do `yt-dlp` (`producao/LEIA-ME.md`).
 - Rascunho (passo 57): "Ler de novo" é `LerPedido::reenviar`, só quando `Receita::podeSerLidaDeNovo()`; a leitura preenche o mesmo rascunho e nunca troca o que a pessoa escreveu (`CriarReceitaDoPedido::semTrocar`). A cópia de uma receita não leva o `pedido_id`. A lista conta as leituras e avisa do repetido por `App\Consultas\Leituras`, com `usePoll` de 4 s só enquanto houver leitura.
 - IA: só pela interface `App\Ia\ExtratorDeReceita` (`ExtratorClaude`, SDK oficial PHP, `config/ia.php`). A resposta é conferida de novo em `ReceitaExtraida`, e `dados()` já sai no formato do `SalvarReceita`. Toda falha é `FalhaDeLeitura` com o motivo. Mexeu nas instruções: `scripts/conferir-ia.php <texto>...` (gasta da API; os textos de exemplo são `pesquisa/saida/*.entrada.txt`) e comparar quantidade por quantidade.
 - Uso da IA (passo 60): o `ExtratorClaude` grava cada chamada em `uso_ia` (custo em milionésimos de dólar, sempre inteiro); a pessoa vem do `LerPedido`, pelo `Context`. Preços em `config/ia.php`: trocou o modelo, troque os preços. O total do mês (de Brasília) é o `App\Consultas\ConsumoDeIa`.
@@ -178,9 +181,9 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Onde paramos
 
-- Data: 2026-12-26
-- Item: C-74 Convidar as primeiras pessoas (do Sergio)
-- Situação: no ar até o C-73 e o C-120 (`b749fb4`). C-73a pronto e testado, sem publicar. A primeira ida da cópia ao OneDrive é às 3h30 de 27/12/2026.
-- Próximo passo: publicar o C-73a; ver em `C:\Automacao\backup\backup.log` se a rodada de 27/12 saiu sem o AVISO do Bom Bocado; depois, avulsos (C-119, C-115, C-107, C-113) enquanto o Sergio faz os testes no celular.
-- Bloqueio: do Sergio: C-69 (modo avião); C-66 (botão laranja no WhatsApp, com receita curta e longa); informar o saldo real na Administração; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58.
+- Data: 2026-12-28
+- Item: C-122 (ingredientes por partes) e C-123 (aviso de preparo incompleto)
+- Situação: prontos, testados e com capturas; falta publicar, junto com o C-73a. No ar até o C-73 e o C-120 (`b749fb4`). A cópia do backup vai ao OneDrive sem avisos desde 27/12.
+- Próximo passo: publicar com o OK do Sergio; depois, avulsos (C-119, C-115, C-107, C-113) enquanto ele faz os testes no celular.
+- Bloqueio: do Sergio: completar o preparo do "Mousse de leite em pó trufado"; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58; C-74.
 - Prazos: chave da API vence em 01/07/2027.

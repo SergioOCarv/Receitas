@@ -108,7 +108,7 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
         }
     }
 
-    /** No vídeo, a receita costuma estar na descrição; a fala só é pedida quando falta receita ou preparo. */
+    /** No vídeo, a receita costuma estar na descrição; a fala só é pedida quando falta a receita, o preparo ou parte dele. */
     private function extrair(PedidoDeImportacao $pedido, Leitor $leitor, ExtratorDeReceita $extrator, TextoLido $lido): ReceitaExtraida
     {
         $receita = null;
@@ -120,7 +120,7 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
             }
         }
 
-        if (! $leitor instanceof LeitorComFala || $receita?->passos) {
+        if (! $leitor instanceof LeitorComFala || ($receita && ! $receita->preparoIncompleto)) {
             return $receita;
         }
 
@@ -130,7 +130,7 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
 
             return $extrator->doTexto($comFala->texto);
         } catch (FalhaDeLeitura $falha) {
-            // Os ingredientes da descrição valem mais que um rascunho vazio.
+            // O que a descrição traz vale mais que um rascunho vazio.
             return $receita ?? throw $falha;
         }
     }

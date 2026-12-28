@@ -63,7 +63,7 @@ class LimitesTest extends TestCase
             {
                 return ReceitaExtraida::daResposta([
                     'eh_receita' => true, 'titulo' => 'Bolo', 'descricao' => '', 'porcoes' => '', 'tempo' => '',
-                    'ingredientes' => ['3 ovos'], 'passos' => ['Asse.'], 'tipos' => ['doce'], 'idioma_original' => 'pt',
+                    'ingredientes' => ['3 ovos'], 'passos' => ['Asse.'], 'tipos' => ['doce'], 'idioma_original' => 'pt', 'preparo_incompleto' => false,
                 ]);
             }
 

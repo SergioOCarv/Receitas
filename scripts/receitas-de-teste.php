@@ -3,6 +3,7 @@
 // Uso: scripts/dc.sh php ../scripts/receitas-de-teste.php criar|apagar
 //      "criar livros" acrescenta o livro compartilhado "Família", para o seletor de livro.
 //      "criar dono" acrescenta o livro "Domingo", do usuário de teste, com uma receita da Bia (passo 46).
+//      "criar partes" acrescenta um pavê com partes e um mousse com o preparo incompleto (C-122 e C-123).
 // Antes: scripts/dc.sh php ../scripts/usuario-teste.php criar
 // As "fotos" são degradês gerados aqui, só para ver o tamanho e o corte das miniaturas.
 
@@ -150,6 +151,18 @@ if (($argv[2] ?? '') === 'dono') {
     $receita->definirTipos(['doce', 'assado']);
     $receita->ingredientes()->create(['ordem' => 0, 'texto' => '2 xícaras de fubá', 'nome_busca' => TextoDeBusca::normalizar('2 xícaras de fubá')]);
     echo "Livro \"Domingo (exemplo)\" criado, com uma receita da Bia.\n";
+}
+
+if (($argv[2] ?? '') === 'partes') {
+    $comPartes = [
+        ['Pavê de exemplo', false, "2 colheres de licor\n\nCreme:\n3 gemas\n1 caixinha de leite condensado\nMeia colher de sopa de amido de milho\n\nCobertura:\n3 claras\n6 colheres de sopa de açúcar\n1 lata de creme de leite", "Creme: leve tudo ao fogo baixo, mexendo até engrossar.\nCobertura: bata as claras com o açúcar e junte o creme de leite.\nMonte em camadas e gele por 4 horas."],
+        ['Mousse de exemplo', true, "1 leite condensado (395 g)\n4 colheres de leite em pó\n\nGanache:\n200 g de chocolate meio amargo\n1 creme de leite (200 g)", 'Deixe na geladeira por no mínimo 4 horas e sirva.'],
+    ];
+    foreach ($comPartes as [$titulo, $incompleto, $ingredientes, $passos]) {
+        $receita = (new Receita)->forceFill(['livro_id' => $livro->id, 'autor_id' => $usuario->id, 'preparo_incompleto' => $incompleto]);
+        app(App\Acoes\SalvarReceita::class)->executar($receita, ['titulo' => $titulo, 'tipos' => ['sobremesa', 'doce', 'gelado'],
+            'link_origem' => $incompleto ? 'https://www.instagram.com/reel/exemplo-mousse/' : null, ...compact('ingredientes', 'passos')]);
+    }
 }
 
 echo count($exemplos) . " receitas de exemplo criadas no livro de teste@bombocado.local.\n";

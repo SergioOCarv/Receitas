@@ -39,6 +39,7 @@ class ExtratorClaudeTest extends TestCase
         'passos' => ['Bata tudo.', 'Asse por 40 minutos.'],
         'tipos' => ['doce', 'assado'],
         'idioma_original' => 'pt',
+        'preparo_incompleto' => false,
     ];
 
     /** @var list<array{request: Request}> */
@@ -171,6 +172,13 @@ class ExtratorClaudeTest extends TestCase
         $this->assertSame(['Bata tudo.', 'Asse.'], SalvarReceita::linhas($dados['passos']));
         $this->assertSame('Bolo de coco', $dados['titulo']);
         $this->assertSame(['doce', 'assado'], $dados['tipos']);
+    }
+
+    public function test_o_preparo_incompleto_e_marcado_tambem_quando_nao_ha_passos(): void
+    {
+        $this->assertFalse($this->extrair()->preparoIncompleto);
+        $this->assertTrue($this->extrair(['preparo_incompleto' => true])->preparoIncompleto);
+        $this->assertTrue($this->extrair(['passos' => []])->preparoIncompleto);
     }
 
     public function test_texto_sem_receita(): void

@@ -214,10 +214,12 @@ const botaoDaFoto = 'flex h-11 items-center justify-center gap-2 rounded-xl bg-b
                     <textarea
                         id="ingredientes"
                         v-model="form.ingredientes"
+                        aria-describedby="dica-das-partes"
                         rows="6"
-                        :placeholder="'Um por linha. Ex.:\n3 cenouras\n2 xícaras de açúcar'"
+                        :placeholder="'Um por linha. Ex.:\n3 cenouras\n2 xícaras de açúcar\n\nCobertura:\n1 lata de leite condensado'"
                         :class="[campo, 'py-3 leading-relaxed']"
                     />
+                    <p id="dica-das-partes" class="text-[13px] leading-snug text-bb-texto-suave">Para separar em partes, escreva o nome com dois-pontos (Cobertura:) e os ingredientes embaixo.</p>
                     <InputError :message="form.errors.ingredientes" />
                 </div>
 

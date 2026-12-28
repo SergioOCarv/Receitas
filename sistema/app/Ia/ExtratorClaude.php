@@ -43,6 +43,7 @@ class ExtratorClaude implements ExtratorDeReceita
         - tempo: o tempo total ou de preparo, em até 40 caracteres (ex.: "50 min", "1 h 20 min"), só quando o texto o anuncia. Não some tempos dos passos nem calcule. Vazio se o texto não informar.
         - ingredientes: um item por ingrediente, com a quantidade (ex.: "2 xícaras (chá) de farinha de trigo"). Se a receita tiver partes (massa, cobertura, calda), comece o item com a parte entre colchetes (ex.: "[Cobertura] 1 lata de leite condensado").
         - passos: modo de preparo em passos curtos, na ordem, sem numeração. Lista vazia se o texto não traz o preparo.
+        - preparo_incompleto: true quando não dá para fazer a receita só com os passos escritos, porque o texto pula etapas ou deixa o preparo para o vídeo (ex.: ingredientes de uma massa e de uma cobertura, e o único passo é "leve à geladeira e sirva"). false quando os passos bastam, mesmo curtos ou resumidos.
         - tipos: de 1 a 4, do que mais define o prato para o que menos define. Marque só os que valem de verdade para o prato pronto:
 
         TEXTO;
