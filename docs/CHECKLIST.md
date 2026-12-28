@@ -11,16 +11,12 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, publicado em 2026-12-26; a foto enviada em 24/12 virou receita na produção; falta conferir com 3 fotos novas do Sergio: letra cursiva, tremida ou escura, e direto da câmera)
 - [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
 
-### Fase 9 – Compartilhar como imagem
-- [ ] C-66 🙋 Publicar e compartilhar no WhatsApp
-
-### Fase 10 – Sem internet
-- [ ] C-69 🙋 Publicar e testar em modo avião
-
 ### Fase 11 – Backup, segurança e lançamento
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
+- [ ] C-122 Partes da receita ("Creme", "Cobertura") como subtítulo dos ingredientes, no lugar do nome entre colchetes em cada item (pedido do Sergio, 2026-12-28)
+- [ ] C-123 Preparo incompleto no post: em "Mousse de leite em pó trufado", a legenda do Instagram só traz o último passo, e o app não avisa (o Sergio escolhe a solução)
 - [ ] C-115 Lista desatualizada no "voltar" do celular: depois de desmarcar a estrela na receita, a lista mostra o que mostrava antes (a seta do app já atualiza)
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
@@ -128,13 +124,15 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-60 Registro de uso – 2026-12-26, `211655b` (conferido com uma leitura real; publicado em 2026-12-26)
 - [x] C-61 Cota diária e teto mensal – 2026-12-26, `633ef72` (30 por dia e US$ 2 por mês; publicado em 2026-12-26)
 - [x] C-62 Tela de administração – 2026-12-26, `fcd204e` (opção 1; publicado em 2026-12-26)
-- [x] C-62a Saldo estimado da API – 2026-12-26, `b7713c2` (publicado em 2026-12-26; falta o Sergio informar o saldo real)
+- [x] C-62a Saldo estimado da API – 2026-12-26, `b7713c2` (publicado em 2026-12-26; saldo real informado pelo Sergio em 2026-12-28)
 - [x] C-63 Caixa de avisos pela `agentes@` – 2026-12-26, `3cfd237` (textos aprovados; publicado em `b064e7b`; tarefa de avisos ligada em 2026-12-26)
 - [x] C-63a Indicar alguém – 2026-12-26, `bfd2b53` (formulário 1, lista A, texto do aviso aprovado; publicado em `0e0aaa8`)
 - [x] C-64 Detalhar a Fase 9 e gerar a imagem 9:16 – 2026-12-26, `c40df45` (opção 3; publicado em `c2e5443`)
-- [x] C-65 Compartilhamento do Android – 2026-12-26, `9ab5074` (publicado em `c2e5443`; falta testar no celular, C-66)
+- [x] C-65 Compartilhamento do Android – 2026-12-26, `9ab5074` (publicado em `c2e5443`)
+- [x] C-66 Publicar e compartilhar no WhatsApp – 2026-12-28 (testado pelo Sergio no celular)
 - [x] C-67 Detalhar a Fase 10 e guardar as receitas abertas – 2026-12-26, `c37b059` (publicado em `22c6123`)
 - [x] C-68 Aviso "sem conexão" – 2026-12-26, `421d25e` (faixa preta, opção B; publicado em `22c6123`)
+- [x] C-69 Publicar e testar em modo avião – 2026-12-28 (testado pelo Sergio no celular)
 - [x] C-70 Detalhar a Fase 11 e backup diário – 2026-12-26, `fabb893` (publicado em `9d85f95`; a cópia mais nova vai também ao OneDrive)
 - [x] C-71 Aviso de falha do backup – 2026-12-26, `0c6a489` (publicado em `f100718`)
 - [x] C-72 Ensaio de restauração – 2026-12-26 (aprovado: 25 tabelas, 8 receitas, 12 fotos; `scripts/ensaio-restauracao.sh`)
