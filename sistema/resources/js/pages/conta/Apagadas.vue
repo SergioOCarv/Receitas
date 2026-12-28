@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // "Apagadas recentemente" (passo 34a, P47): restaurar ou apagar de vez.
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
+import { voltarDaConta } from '@/lib/voltarDaConta';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ChevronLeft } from 'lucide-vue-next';
 import { ref } from 'vue';
@@ -25,7 +26,7 @@ const botao = 'flex h-11 items-center justify-center rounded-xl bg-bb-campo px-4
     <div class="min-h-svh bg-bb-fundo text-bb-texto">
         <div class="mx-auto w-full max-w-[520px] px-[18px] pb-10">
             <header class="flex items-center gap-1 py-3">
-                <Link :href="route('conta')" class="-ml-2 grid h-11 w-11 flex-none place-items-center rounded-full" aria-label="Voltar">
+                <Link :href="voltarDaConta()" class="-ml-2 grid h-11 w-11 flex-none place-items-center rounded-full" aria-label="Voltar">
                     <ChevronLeft class="h-6 w-6" />
                 </Link>
                 <h1 class="font-titulo text-[17px] tracking-tight">Apagadas recentemente</h1>

@@ -3,6 +3,7 @@
 import BolinhaUsuario from '@/components/BolinhaUsuario.vue';
 import InputError from '@/components/InputError.vue';
 import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
+import { veioDoMenu } from '@/lib/voltarDaConta';
 import type { LivroDaLista } from '@/types/receitas';
 import type { SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
@@ -14,6 +15,9 @@ const props = defineProps<{
     livros: LivroDaLista[];
     livroPadrao: number | null;
 }>();
+
+// Daqui em diante, a seta das telas abertas por esta volta para cá.
+veioDoMenu.value = false;
 
 const usuario = computed(() => usePage<SharedData>().props.auth.user);
 

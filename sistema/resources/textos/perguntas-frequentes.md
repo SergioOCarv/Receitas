@@ -40,7 +40,7 @@ Só quem criou a receita. O dono do livro pode tirá-la do livro, e ela volta pa
 
 ## Para qual livro vão as receitas que eu compartilho?
 
-Para o seu livro padrão, que no começo é o "Meu livro". Se você participa de mais de um, toque na sua foto e em "Livro padrão" para trocar.
+Para o seu livro padrão, que no começo é o "Meu livro". Se você participa de mais de um, toque na sua foto, em "Minha conta" e em "Livro padrão" para trocar.
 
 Dá para mudar uma receita de livro depois: abra a receita, toque nos três pontos e em "Mover para outro livro".
 
@@ -52,7 +52,7 @@ Toque em "Indicar alguém" e escreva o nome e o e-mail da pessoa. O administrado
 
 ## Como mudo minha senha?
 
-Toque na sua foto e em "Mudar a senha". Os outros aparelhos em que você entrou vão pedir a senha nova.
+Toque na sua foto, em "Minha conta" e em "Mudar a senha". Os outros aparelhos em que você entrou vão pedir a senha nova.
 
 ## Esqueci minha senha. E agora?
 
@@ -60,7 +60,7 @@ Na tela de entrada, toque em "Esqueci a senha" e escreva seu e-mail. Você receb
 
 ## Como troco a foto do meu perfil?
 
-Toque na sua foto (ou na bolinha com a sua inicial) e em "Trocar foto". Se ainda não tiver foto, o botão se chama "Pôr uma foto".
+Toque na sua foto (ou na bolinha com a sua inicial), em "Minha conta" e em "Trocar foto". Se ainda não tiver foto, o botão se chama "Pôr uma foto".
 
 ## Como instalo o app no celular?
 
@@ -78,6 +78,6 @@ O Bom Bocado foi feito para Android. O iPhone não deixa o app aparecer no menu 
 
 ## Não vou usar mais. Como excluo minha conta?
 
-Toque na sua foto e em "Excluir minha conta". O seu livro pessoal é apagado na hora e não tem volta.
+Toque na sua foto, em "Minha conta" e em "Excluir minha conta". O seu livro pessoal é apagado na hora e não tem volta.
 
 As receitas que você pôs nos livros de outras pessoas continuam lá, sem o seu nome. Um livro compartilhado seu passa para o participante mais antigo.

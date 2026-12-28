@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Perguntas frequentes (passo 73a, design 5.13): uma resposta aberta por vez, sobre fundo cinza; tocar fora fecha.
+import { voltarDaConta } from '@/lib/voltarDaConta';
 import { Head, Link } from '@inertiajs/vue3';
 import { ChevronDown, ChevronLeft, UserPlus } from 'lucide-vue-next';
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -29,7 +30,7 @@ onBeforeUnmount(() => document.removeEventListener('click', tocarFora));
     <div class="min-h-svh bg-bb-fundo text-bb-texto">
         <div class="mx-auto w-full max-w-[520px] px-[18px] pb-10">
             <header class="flex items-center gap-1 py-3">
-                <Link :href="route('conta')" class="-ml-2 grid h-11 w-11 flex-none place-items-center rounded-full" aria-label="Voltar">
+                <Link :href="voltarDaConta()" class="-ml-2 grid h-11 w-11 flex-none place-items-center rounded-full" aria-label="Voltar">
                     <ChevronLeft class="h-6 w-6" />
                 </Link>
                 <h1 class="font-titulo text-[20px] tracking-tight">Perguntas frequentes</h1>

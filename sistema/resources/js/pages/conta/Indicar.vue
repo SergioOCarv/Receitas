@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Indicar alguém (passo 63a), opção 1 de docs/prototipos/indicar.png.
 import InputError from '@/components/InputError.vue';
+import { voltarDaConta } from '@/lib/voltarDaConta';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ChevronLeft, LoaderCircle } from 'lucide-vue-next';
 
@@ -16,7 +17,7 @@ const campo =
     <div class="min-h-svh bg-bb-fundo text-bb-texto">
         <div class="mx-auto w-full max-w-[520px] px-[18px] pb-10">
             <header class="flex items-center gap-1 py-3">
-                <Link :href="route('conta')" class="-ml-2 grid h-11 w-11 place-items-center rounded-full" aria-label="Voltar">
+                <Link :href="voltarDaConta()" class="-ml-2 grid h-11 w-11 place-items-center rounded-full" aria-label="Voltar">
                     <ChevronLeft class="h-6 w-6" />
                 </Link>
                 <h1 class="font-titulo text-[22px] tracking-tight">Indicar alguém</h1>

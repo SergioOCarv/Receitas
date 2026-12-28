@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Layout do app (design, seção 9): "Bom Bocado" à esquerda; o botão de tema (C-113) e a bolinha do usuário à direita.
-import BolinhaUsuario from '@/components/BolinhaUsuario.vue';
+// Layout do app (design, seção 9): "Bom Bocado" à esquerda; o botão de tema (C-113) e o menu da foto (C-124) à direita.
 import BotaoTema from '@/components/BotaoTema.vue';
+import MenuDaFoto from '@/components/MenuDaFoto.vue';
 import type { SharedData } from '@/types';
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const usuario = computed(() => usePage<SharedData>().props.auth.user);
@@ -16,9 +16,7 @@ const usuario = computed(() => usePage<SharedData>().props.auth.user);
                 <h1 class="font-titulo text-[22px] tracking-tight">Bom Bocado</h1>
                 <div class="flex items-center gap-2">
                     <BotaoTema />
-                    <Link v-if="usuario" :href="route('conta')" class="-mr-1 grid h-11 w-11 place-items-center rounded-full" aria-label="Minha conta">
-                        <BolinhaUsuario :id="usuario.id" :nome="usuario.name" :foto="usuario.foto" class="h-[38px] w-[38px] text-[15px]" />
-                    </Link>
+                    <MenuDaFoto v-if="usuario" :usuario="usuario" />
                 </div>
             </header>
             <main>

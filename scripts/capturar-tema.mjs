@@ -63,7 +63,7 @@ try {
   await pagina.waitForTimeout(200);
   conferir(await escuro(), 'e o app volta a seguir o celular');
 
-  const [b, p] = [await botao.boundingBox(), await pagina.getByLabel('Minha conta').boundingBox()];
+  const [b, p] = [await botao.boundingBox(), await pagina.getByLabel('Abrir menu').boundingBox()];
   conferir(b.x + b.width + 4 <= p.x, 'as áreas de toque do tema e da conta não se misturam');
   conferir(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'cabe na largura');
   await pagina.setViewportSize({ width: 320, height: 640 });
