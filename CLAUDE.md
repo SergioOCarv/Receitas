@@ -187,7 +187,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-28
 - Item: C-113 (botão de tema claro e escuro)
-- Situação: C-113 pronto e testado, falta publicar. O resto está no ar (`93a3002`). As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
-- Próximo passo: publicar o C-113 com o OK do Sergio; conferir o C-107 no próximo reinício do notebook (em 20/12 o banco e o Funnel voltaram sozinhos) enquanto ele faz os testes no celular.
-- Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-58; C-74.
+- Situação: tudo o que está pronto está no ar (`5098516`), com o C-113. As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
+- Próximo passo: conferir o C-107 no próximo reinício do notebook (em 20/12 o banco e o Funnel voltaram sozinhos) enquanto ele faz os testes no celular.
+- Bloqueio: do Sergio: ver o botão de tema no celular; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-58; C-74.
 - Prazos: chave da API vence em 01/07/2027.

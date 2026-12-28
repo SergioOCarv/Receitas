@@ -137,6 +137,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-123 Aviso de preparo incompleto, e no YouTube a fala também nesse caso – 2026-12-28, `cf5c146` (publicado em `cc16bde`)
 - [x] C-119 Avisos enviados apagados 30 dias depois do envio – 2026-12-28 (no `enviar-avisos.sh`; ligado na tarefa do notebook)
 - [x] C-115 Lista em dia no "voltar" do celular, e voltar logo depois da estrela não traz mais a receita de volta – 2026-12-28, `51b4789` (publicado em `93a3002`)
-- [x] C-113 Botão de tema claro e escuro ao lado da foto de perfil, na lista – 2026-12-28, `be6df50` (opção A, a bolinha da biblioteca; falta publicar)
+- [x] C-113 Botão de tema claro e escuro ao lado da foto de perfil, na lista – 2026-12-28, `be6df50` (opção A, a bolinha da biblioteca; publicado em 2026-12-28)
 - [x] C-120 Usuário próprio do app no banco da produção, no lugar do `root` – 2026-12-26, `fda05b9` (publicado em `b749fb4`)
 - [x] C-118 Contêineres sem acesso ao `.git` e aos scripts de publicação – 2026-12-26, `f2c3fd8` (publicado em `b749fb4`)
