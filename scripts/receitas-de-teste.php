@@ -3,6 +3,7 @@
 // Uso: scripts/dc.sh php ../scripts/receitas-de-teste.php criar|apagar
 //      "criar livros" acrescenta o livro compartilhado "Família", para o seletor de livro.
 //      "criar dono" acrescenta o livro "Domingo", do usuário de teste, com uma receita da Bia (passo 46).
+//      "criar muitas" acrescenta 45 receitas mais antigas, para o "Ver mais" (C-115).
 //      "criar partes" acrescenta um pavê com partes e um mousse com o preparo incompleto (C-122 e C-123).
 // Antes: scripts/dc.sh php ../scripts/usuario-teste.php criar
 // As "fotos" são degradês gerados aqui, só para ver o tamanho e o corte das miniaturas.
@@ -151,6 +152,13 @@ if (($argv[2] ?? '') === 'dono') {
     $receita->definirTipos(['doce', 'assado']);
     $receita->ingredientes()->create(['ordem' => 0, 'texto' => '2 xícaras de fubá', 'nome_busca' => TextoDeBusca::normalizar('2 xícaras de fubá')]);
     echo "Livro \"Domingo (exemplo)\" criado, com uma receita da Bia.\n";
+}
+
+if (($argv[2] ?? '') === 'muitas') {
+    foreach (range(1, 45) as $n) {
+        (new Receita(['titulo' => sprintf('Receita antiga %02d', $n)]))
+            ->forceFill(['livro_id' => $livro->id, 'autor_id' => $usuario->id, 'created_at' => now()->subDays($n)])->save();
+    }
 }
 
 if (($argv[2] ?? '') === 'partes') {

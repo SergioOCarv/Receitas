@@ -62,6 +62,7 @@ node scripts/capturar-editar-apagar.mjs       # editar e apagar (antes: o mesmo 
 node scripts/capturar-lixeira.mjs              # desfazer, restaurar e apagar de vez (antes: o mesmo do capturar-receita)
 node scripts/capturar-favorito.mjs             # estrela na receita e na lista (antes: o mesmo do capturar-receita)
 node scripts/conferir-tela-ligada.mjs          # trava da tela na receita (antes: o mesmo do capturar-receita)
+node scripts/conferir-voltar.mjs               # "voltar" do celular com a lista em dia (antes: usuario-teste.php criar e receitas-de-teste.php criar muitas)
 node scripts/capturar-busca.mjs                # busca sem acento e sem resultado (antes: o mesmo do capturar-receita)
 node scripts/capturar-filtros.mjs              # chips de filtro (antes: o mesmo do capturar-receita)
 node scripts/capturar-livros.mjs               # seletor de livro (antes: usuario-teste.php criar e receitas-de-teste.php criar livros)
@@ -109,6 +110,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Partes da receita (C-122): no banco e na resposta da IA, cada ingrediente leva a sua ("[Creme] 3 gemas"); no formulário, é uma linha "Creme:" com os itens embaixo. Quem converte é o `App\Support\PartesDosIngredientes`; quem agrupa nas telas e na imagem é o `lib/partes.ts`, com a mesma regra. Mostrar ingredientes: `ListaDeIngredientes.vue`.
 - Preparo incompleto (C-123): a IA marca `preparo_incompleto` quando o link só traz parte dos passos (só links, não fotos). No YouTube, isso faz o app buscar a fala; se continuar faltando, a tela avisa (`AvisoDePreparoIncompleto.vue`) até alguém salvar a receita no formulário.
 - Lista: a consulta fica em `App\Consultas\ListaDeReceitas`; busca e filtros vão no endereço, e a seta da receita volta a ele por `lib/enderecoDaLista.ts`.
+- "Voltar" do celular (C-115): o Inertia remonta a tela com o que ficou no histórico; o `lib/listaAoVoltar.ts` (ligado no `app.ts`) atualiza a lista no lugar, com todas as páginas do "Ver mais" (cabeçalho `X-Lista-Inteira`). Envio que pode terminar depois de a pessoa sair da tela leva `async: true`, como a estrela: sem isso, a resposta a traz de volta.
 - Folha com campo de texto desce do alto (`side="top"`): embaixo, o teclado do Android cobre o campo. Folha sem campo fica embaixo.
 - Seletor de livro: linha própria acima dos chips, com folha de baixo (opção A, `docs/prototipos/seletor-de-livro.png`); some para quem tem um livro só. Toda escolha de livro usa a `FolhaDeLivros.vue` e, no servidor, a regra `App\Support\LivroDaPessoa`; o destino da receita nova sem escolha é o `User::livroDeDestino()`.
 - Livros: `LivroController`, telas em `pages/livros/` (opção C de `docs/prototipos/livros.png`: "+" no alto, renomear e apagar nos três pontos). Devolver receitas ao autor é só pela `App\Acoes\DevolverReceitas`; tirar alguém do livro, só pela `RemoverMembro`. Pessoas do livro: `MembroController`. O aviso "Ana pôs você no livro" sai uma vez só (`livro_membros.avisado_em`).
@@ -182,8 +184,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-28
-- Item: C-122 (ingredientes por partes) e C-123 (aviso de preparo incompleto)
-- Situação: publicados em 2026-12-28 (`cc16bde`), junto com o C-73a; tudo o que está pronto está no ar. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
-- Próximo passo: avulsos (C-115, C-107, C-113) enquanto ele faz os testes no celular.
+- Item: C-115 (lista em dia no "voltar" do celular)
+- Situação: C-115 pronto e testado, falta publicar. No ar até o C-122, o C-123 e o C-73a (`cc16bde`); o C-119 já funciona no notebook. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
+- Próximo passo: publicar o C-115 com o OK do Sergio; depois, avulsos (C-107, C-113) enquanto ele faz os testes no celular.
 - Bloqueio: do Sergio: completar o preparo do "Mousse de leite em pó trufado"; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58; C-74.
 - Prazos: chave da API vence em 01/07/2027.

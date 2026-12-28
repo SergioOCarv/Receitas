@@ -114,6 +114,18 @@ class ListaTest extends TestCase
         $this->lista(['page' => 2])->assertInertia(fn (Assert $pagina) => $pagina->has('receitas', 1)->where('proxima', null));
     }
 
+    public function test_no_voltar_do_celular_vem_todas_as_paginas_que_a_tela_mostrava(): void
+    {
+        Receita::factory()->count(85)->for($this->pessoal)->create();
+        $inteira = fn (mixed $ate) => $this->withHeader('X-Lista-Inteira', '1')->lista(['page' => $ate]);
+
+        $inteira(1)->assertInertia(fn (Assert $pagina) => $pagina->has('receitas', 40)->where('proxima', 2));
+        $inteira(2)->assertInertia(fn (Assert $pagina) => $pagina->has('receitas', 80)->where('proxima', 3));
+        $inteira(3)->assertInertia(fn (Assert $pagina) => $pagina->has('receitas', 85)->where('proxima', null));
+        $inteira('99999999999999999999')->assertOk();
+        $inteira('-5')->assertInertia(fn (Assert $pagina) => $pagina->has('receitas', 40)->where('proxima', 2));
+    }
+
     public function test_inicio_e_dashboard_levam_a_lista(): void
     {
         $this->actingAs($this->ana);

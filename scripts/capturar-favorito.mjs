@@ -52,8 +52,8 @@ try {
     await ir(() => linha().click(), daReceita);
     await tocar('Tirar das favoritas');
     await ir(() => pagina.goBack(), naLista);
-    await pagina.waitForTimeout(1000);
-    console.log(`${nome}: estrela na lista depois do "voltar" do celular: ${await linha().getByLabel('Favorita').count() ? 'ainda acesa (velha)' : 'apagada (certo)'}`);
+    await linha().waitFor();
+    await linha().getByLabel('Favorita').waitFor({ state: 'detached', timeout: 8000 }); // a lista se atualiza sozinha (C-115)
 
     if (erros.length) throw new Error(`Erros na página: ${erros.join(' | ')}`);
 

@@ -30,6 +30,8 @@ class ReceitaController extends Controller
 {
     private const POR_PAGINA = 40;
 
+    private const PAGINAS_JUNTAS = 50;
+
     /**
      * Lista das receitas dos livros de que a pessoa participa, a mais recente primeiro
      * (passo 31). "Ver mais" pede a página seguinte, que o Inertia junta ao fim da lista.
@@ -38,11 +40,13 @@ class ReceitaController extends Controller
     {
         $livros = $lista->livros($request->user());
         $filtros = $this->filtrosDaLista($request, $livros);
-        $pagina = $lista->para($request->user(), $filtros)->paginate(self::POR_PAGINA);
+        // No "voltar" do celular (C-115), a tela pede de uma vez todas as páginas que já mostrava.
+        $juntas = $request->hasHeader('X-Lista-Inteira') ? min(max(1, $request->integer('page', 1)), self::PAGINAS_JUNTAS) : 1;
+        $pagina = $lista->para($request->user(), $filtros)->paginate(self::POR_PAGINA * $juntas, page: $juntas > 1 ? 1 : null);
 
         return Inertia::render('receitas/Lista', [
             'receitas' => Inertia::merge(fn () => $pagina->getCollection()->map($this->itemDaLista(...))->all()),
-            'proxima' => $pagina->hasMorePages() ? $pagina->currentPage() + 1 : null,
+            'proxima' => $pagina->hasMorePages() ? $pagina->currentPage() + $juntas : null,
             'filtros' => $filtros,
             'chips' => $lista->chips($request->user(), $filtros['livro']),
             'livros' => $livros,

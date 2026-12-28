@@ -98,6 +98,8 @@ function alternarFavorita() {
 
     router.visit(route(favorita.value ? 'receitas.favoritar' : 'receitas.desfavoritar', props.receita.id), {
         method: favorita.value ? 'post' : 'delete',
+        async: true, // quem volta para a lista antes da resposta não é trazido de novo para cá
+        showProgress: true,
         replace: true,
         preserveScroll: true,
         preserveState: true,
