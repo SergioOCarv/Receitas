@@ -189,7 +189,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-28
 - Item: rodapé da imagem e troca do tema no meio da animação
-- Situação: rodapé da imagem e troca do tema no meio da animação prontos, falta publicar; o resto está no ar (`99e0837`). C-58, C-113 e C-124 testados pelo Sergio no celular. As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
-- Próximo passo: publicar os dois ajustes com o OK do Sergio; conferir o C-107 no próximo reinício do notebook (em 20/12 o banco e o Funnel voltaram sozinhos) enquanto ele faz os testes no celular.
+- Situação: tudo no ar (`e394757`), com o rodapé da imagem e a troca do tema no meio da animação. C-58, C-113 e C-124 testados pelo Sergio no celular. As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
+- Próximo passo: conferir o C-107 no próximo reinício do notebook (em 20/12 o banco e o Funnel voltaram sozinhos) enquanto ele faz os testes no celular.
 - Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-74 (convidar as pessoas).
 - Prazos: chave da API vence em 01/07/2027.
