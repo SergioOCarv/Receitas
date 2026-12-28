@@ -15,8 +15,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
-- [ ] C-122 Partes da receita ("Creme", "Cobertura") como subtítulo dos ingredientes, no lugar do nome entre colchetes em cada item (pedido do Sergio, 2026-12-28)
-- [ ] C-123 Preparo incompleto no post: em "Mousse de leite em pó trufado", a legenda do Instagram só traz o último passo, e o app não avisa (o Sergio escolhe a solução)
 - [ ] C-115 Lista desatualizada no "voltar" do celular: depois de desmarcar a estrela na receita, a lista mostra o que mostrava antes (a seta do app já atualiza)
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
@@ -138,5 +136,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-72 Ensaio de restauração – 2026-12-26 (aprovado: 25 tabelas, 8 receitas, 12 fotos; `scripts/ensaio-restauracao.sh`)
 - [x] C-73a FAQ (perguntas frequentes) – 2026-12-26, `f821c0a` (respostas aprovadas pelo Sergio; falta publicar)
 - [x] C-73 Revisão de segurança e README – 2026-12-26, `f2c3fd8` (publicado em `b749fb4`)
+- [x] C-122 Partes da receita como subtítulo dos ingredientes – 2026-12-28, `cf5c146` (em "Editar", a parte é uma linha com dois-pontos; falta publicar)
+- [x] C-123 Aviso de preparo incompleto, e no YouTube a fala também nesse caso – 2026-12-28, `cf5c146` (falta publicar)
 - [x] C-120 Usuário próprio do app no banco da produção, no lugar do `root` – 2026-12-26, `fda05b9` (publicado em `b749fb4`)
 - [x] C-118 Contêineres sem acesso ao `.git` e aos scripts de publicação – 2026-12-26, `f2c3fd8` (publicado em `b749fb4`)
