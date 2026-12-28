@@ -41,8 +41,13 @@ rm -f "$K"/fila/*
 aviso 'Nome $(estranho)'; rodar
 confere "nome fora do padrão é ignorado" '[ "$(chamadas)" = 9 ] && [ -e "$P/Nome \$(estranho).txt" ]'
 confere "na pasta do app não sobra log nem subpasta" '[ -z "$(find "$P" -mindepth 1 -type d)" ] && [ ! -e "$P/envios.log" ]'
+touch -d '31 days ago' "$K/enviados/velho.txt" "$K/enviados/outro.log" "$K/falhou/velho.txt"; touch -d '29 days ago' "$K/enviados/novo.txt"
+aviso h; touch -d '40 days ago' "$P/h.txt"; rodar
+confere "enviado há mais de 30 dias é apagado, e o log conta" '[ ! -e "$K/enviados/velho.txt" ] && grep -q "APAGADOS (mais de 30 dias): 1$" "$K/envios.log"'
+confere "o de 29 dias, o que falhou e outros arquivos ficam" '[ -e "$K/enviados/novo.txt" ] && [ -e "$K/falhou/velho.txt" ] && [ -e "$K/enviados/outro.log" ]'
+rodar; confere "o prazo conta do envio, não de quando o aviso foi escrito" 'ls "$K"/enviados/*-h.txt >/dev/null && [ "$(grep -c APAGADOS "$K/envios.log")" = 1 ]'
 echo segredo > "$T/segredo"
 if MSYS=winsymlinks:nativestrict ln -s "$T/segredo" "$P/g.txt" 2>/dev/null && [ -L "$P/g.txt" ]; then
-  rodar; confere "atalho para outro arquivo não é enviado" '[ "$(chamadas)" = 9 ] && [ "$(cat "$T/segredo")" = segredo ]'
+  rodar; confere "atalho para outro arquivo não é enviado" '[ "$(chamadas)" = 10 ] && [ "$(cat "$T/segredo")" = segredo ]'
 else echo "--    atalho: o Windows não deixou criar um para testar"; fi
 exit $falhas

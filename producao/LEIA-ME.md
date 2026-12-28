@@ -93,6 +93,7 @@ O app só grava o aviso em `avisos\`. Quem envia, pela `agentes@`, é a tarefa `
 powershell -File producao\criar-tarefa-avisos.ps1 -Para <e-mail>
 ```
 
+Os enviados são apagados 30 dias depois do envio; os de `falhou` ficam até alguém tirar.
 Aviso que falha é tentado de hora em hora por um dia e depois vai para `avisos-envio\falhou`; o motivo fica em `avisos-envio\envios.log`. Para mandar de novo,
 mova o arquivo para `avisos-envio\fila`. Trocou a chave da API: troque também o `IA_CHAVE_VENCE_EM` em `segredos\.env` e publique.
 

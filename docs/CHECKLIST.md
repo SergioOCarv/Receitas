@@ -18,7 +18,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-115 Lista desatualizada no "voltar" do celular: depois de desmarcar a estrela na receita, a lista mostra o que mostrava antes (a seta do app já atualiza)
 - [ ] C-113 Para o futuro: botão redondo ao lado da foto de perfil, em todas as telas, para trocar entre tema claro e escuro (hoje o app só segue o tema do celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
-- [ ] C-119 Apagar depois de um prazo os avisos já enviados em `C:\Receitas-producao\avisos-envio\enviados` (desde o C-63a, guardam nome e e-mail de quem foi indicado)
 - [ ] C-121 Capturas reais no README, no lugar do protótipo (precisa de receitas com fotos de verdade que possam ser públicas)
 
 ## Concluídas
@@ -138,5 +137,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-73 Revisão de segurança e README – 2026-12-26, `f2c3fd8` (publicado em `b749fb4`)
 - [x] C-122 Partes da receita como subtítulo dos ingredientes – 2026-12-28, `cf5c146` (em "Editar", a parte é uma linha com dois-pontos; publicado em `cc16bde`)
 - [x] C-123 Aviso de preparo incompleto, e no YouTube a fala também nesse caso – 2026-12-28, `cf5c146` (publicado em `cc16bde`)
+- [x] C-119 Avisos enviados apagados 30 dias depois do envio – 2026-12-28 (no `enviar-avisos.sh`; ligado na tarefa do notebook)
 - [x] C-120 Usuário próprio do app no banco da produção, no lugar do `root` – 2026-12-26, `fda05b9` (publicado em `b749fb4`)
 - [x] C-118 Contêineres sem acesso ao `.git` e aos scripts de publicação – 2026-12-26, `f2c3fd8` (publicado em `b749fb4`)

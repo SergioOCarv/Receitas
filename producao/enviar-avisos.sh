@@ -15,6 +15,8 @@ ENVIADOR="${ENVIADOR:-$HOME/.claude/skills/emails/scripts/enviar-agentes.sh}" # 
 ESPERA_MIN=55
 DESISTE_MIN=1440
 POR_VEZ=5
+# Os avisos enviados guardam nome e e-mail de quem foi indicado: saem depois de 30 dias (C-119).
+GUARDA_DIAS=30
 
 [ -d "$PASTA" ] || exit 1
 mkdir -p "$CONTROLE"/{fila,enviados,falhou} && cd "$CONTROLE/fila" || exit 1
@@ -40,6 +42,7 @@ for aviso in *.txt; do
   assunto=$(head -n 1 "$aviso" | tr -d '\r')
   if saida=$(bash "$ENVIADOR" --para "$PARA" --assunto "$assunto" --nome Sergio --corpo "$(tail -n +3 "$aviso" | tr -d '\r')" 2>&1 < /dev/null); then
     registrar "ENVIADO: $aviso"
+    touch "$aviso" # o prazo de guarda conta do envio
     mv -f "$aviso" "../enviados/$(date +%Y%m%d-%H%M%S)-$aviso" || rm -f "$aviso"
     rm -f "$tentou"
     continue
@@ -54,4 +57,7 @@ for aviso in *.txt; do
     touch "$tentou"
   fi
 done
+
+apagados=$(find "$CONTROLE/enviados" -maxdepth 1 -type f -name '*.txt' -mmin +$((GUARDA_DIAS * 1440)) -print -delete | wc -l)
+[ "$apagados" -gt 0 ] && registrar "APAGADOS (mais de $GUARDA_DIAS dias): $apagados"
 exit $falhas
