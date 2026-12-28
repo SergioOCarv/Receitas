@@ -189,7 +189,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-28
 - Item: C-124 (menu da foto, em teste)
-- Situação: C-124 e a animação do tema antes da troca prontos e testados no Docker, falta publicar; o resto está no ar (`5098516`). C-58 e C-113 testados pelo Sergio no celular. As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
-- Próximo passo: publicar o C-124 com o OK do Sergio e ver se ele aprova no celular; conferir o C-107 no próximo reinício do notebook (em 20/12 o banco e o Funnel voltaram sozinhos) enquanto ele faz os testes no celular.
+- Situação: tudo no ar (`99e0837`), com o C-124 e a animação do tema antes da troca. C-58 e C-113 testados pelo Sergio no celular. As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
+- Próximo passo: ver se o Sergio aprova o C-124 no celular; conferir o C-107 no próximo reinício do notebook (em 20/12 o banco e o Funnel voltaram sozinhos) enquanto ele faz os testes no celular.
 - Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-74 (convidar as pessoas).
 - Prazos: chave da API vence em 01/07/2027.
