@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Perguntas frequentes (passo 73a, design 5.13): uma resposta aberta por vez; tocar fora fecha.
+// Perguntas frequentes (passo 73a, design 5.13): uma resposta aberta por vez, sobre fundo cinza; tocar fora fecha.
 import { Head, Link } from '@inertiajs/vue3';
 import { ChevronDown, ChevronLeft, UserPlus } from 'lucide-vue-next';
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -54,12 +54,12 @@ onBeforeUnmount(() => document.removeEventListener('click', tocarFora));
                             />
                         </button>
                     </h2>
-                    <div v-show="aberta === indice" :id="`resposta-${indice}`" role="region" :aria-labelledby="`pergunta-${indice}`" class="pb-4 pr-8">
-                        <p v-for="paragrafo in item.resposta" :key="paragrafo" class="mb-2 text-[16px] leading-relaxed">{{ paragrafo }}</p>
+                    <div v-show="aberta === indice" :id="`resposta-${indice}`" role="region" :aria-labelledby="`pergunta-${indice}`" class="mb-4 rounded-xl bg-bb-campo px-4 py-3.5">
+                        <p v-for="paragrafo in item.resposta" :key="paragrafo" class="mb-2 text-[16px] leading-relaxed last:mb-0">{{ paragrafo }}</p>
                         <Link
                             v-if="item.indicar"
                             :href="route('conta.indicar')"
-                            class="mt-3 inline-flex h-11 items-center gap-2 rounded-xl bg-bb-botao px-4 text-sm font-bold text-bb-botao-texto"
+                            class="mt-2 inline-flex h-11 items-center gap-2 rounded-xl bg-bb-botao px-4 text-sm font-bold text-bb-botao-texto"
                         >
                             <UserPlus class="h-4 w-4" aria-hidden="true" /> Indicar alguém
                         </Link>
