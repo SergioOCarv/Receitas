@@ -45,6 +45,8 @@ const MARGEM = 64;
 const UTIL = LARGURA - 2 * MARGEM;
 /** O texto termina aqui; abaixo fica o rodapé. */
 const FIM = ALTURA - 140;
+/** O ícone do app no rodapé, antes do nome e centrado com ele. */
+export const ICONE_DO_RODAPE = { x: MARGEM, y: ALTURA - 99, lado: 60 };
 /** Primeiro a foto diminui, depois a letra. */
 const FOTOS = [883, 780, 680, 576, 490, 422];
 const LETRAS = [48, 46, 44, 42, 40, 38];
@@ -211,9 +213,9 @@ export function montarPaginas(receita: ReceitaNaImagem, medir: Medir): Pagina[] 
     ].filter((secao) => secao.itens.length);
     const paginas = escolher(receita.titulo, secoes, medir);
 
-    const rodape = doTitulo(40);
+    const rodape = doTitulo(32);
     paginas.forEach((pagina, n) => {
-        pagina.textos.push({ texto: 'Bom Bocado', x: MARGEM, y: ALTURA - 58, fonte: rodape });
+        pagina.textos.push({ texto: 'Bom Bocado', x: MARGEM + ICONE_DO_RODAPE.lado + 18, y: ALTURA - 58, fonte: rodape });
         if (paginas.length > 1) {
             const numero = `${n + 1}/${paginas.length}`;
             pagina.textos.push({ texto: numero, x: LARGURA - MARGEM - medir(numero, rodape), y: ALTURA - 58, fonte: rodape });

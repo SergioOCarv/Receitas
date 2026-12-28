@@ -9,7 +9,12 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
 const { build } = createRequire(resolve('sistema/package.json'))('esbuild');
-const { outputFiles } = await build({ entryPoints: ['sistema/resources/js/lib/imagemDaReceita.ts'], bundle: true, write: false, format: 'iife', globalName: 'Imagem' });
+const { outputFiles } = await build({ entryPoints: ['sistema/resources/js/lib/imagemDaReceita.ts'], bundle: true, write: false, format: 'iife', globalName: 'Imagem',
+  // O "?raw" do Vite: o arquivo como texto.
+  plugins: [{ name: 'raw', setup: (b) => {
+    b.onResolve({ filter: /\?raw$/ }, (a) => ({ path: resolve(a.resolveDir, a.path.slice(0, -4)), namespace: 'raw' }));
+    b.onLoad({ filter: /.*/, namespace: 'raw' }, (a) => ({ contents: readFileSync(a.path, 'utf8'), loader: 'text' }));
+  } }] });
 const amostra = resolve('docs/capturas/amostra-foto.jpg');
 const foto = existsSync(amostra) ? `data:image/jpeg;base64,${readFileSync(amostra).toString('base64')}` : null;
 const lasanha = {
@@ -49,6 +54,11 @@ try {
     blocos.push([rotulo, imagens]);
   }
   await pagina.close();
+  const perto = await navegador.newPage({ viewport: { width: 1080, height: 320 } });
+  await perto.setContent(`<body style="margin:0;height:320px;overflow:hidden;position:relative"><img src="${blocos[1][1][0].url}" style="position:absolute;bottom:0"></body>`);
+  await perto.waitForLoadState('load');
+  writeFileSync(resolve('docs/capturas/64-rodape.png'), await perto.screenshot());
+  await perto.close();
 
   const montagem = await navegador.newPage({ deviceScaleFactor: 1.2, viewport: { width: 2300, height: 800 } });
   await montagem.setContent(`<body style="margin:0"><div id="m" style="background:#d9d9de;padding:18px;display:flex;gap:26px;width:max-content">

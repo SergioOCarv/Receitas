@@ -1,6 +1,7 @@
 // A receita como imagem 9:16, desenhada no próprio celular (passo 64). Nada vai para o servidor.
 // Onde vai cada texto: paginasDaImagem.ts.
-import { ALTURA, LARGURA, montarPaginas, type Fonte, type Pagina, type ReceitaNaImagem } from './paginasDaImagem';
+import icone from '../../icone/bom-bocado.svg?raw';
+import { ALTURA, ICONE_DO_RODAPE, LARGURA, montarPaginas, type Fonte, type Pagina, type ReceitaNaImagem } from './paginasDaImagem';
 import { CORES_DA_IMAGEM } from './tipos';
 
 export interface ReceitaParaImagem extends ReceitaNaImagem {
@@ -11,6 +12,8 @@ export interface ReceitaParaImagem extends ReceitaNaImagem {
 const LARANJA = '#ff6b2c';
 const AZUL_DO_ICONE = '#4fb3ff';
 const CURVA = 193;
+/** O SVG do ícone não diz o tamanho, e sem ele alguns navegadores não o desenham. */
+const ICONE = `data:image/svg+xml,${encodeURIComponent(icone.replace('<svg ', '<svg width="240" height="240" '))}`;
 
 const css = (fonte: Fonte) => `${fonte.peso} ${fonte.tamanho}px ${fonte.familia === 'titulo' ? 'Unbounded' : '"DM Sans"'}, sans-serif`;
 
@@ -28,8 +31,8 @@ async function carregarFontes(texto: string) {
     await Promise.allSettled(fontes.map((fonte) => document.fonts.load(fonte, texto)));
 }
 
-/** Nulo se a foto não abrir: a imagem sai com a rosquinha. */
-async function abrirFoto(endereco: string | null): Promise<HTMLImageElement | null> {
+/** Nulo se não abrir: no lugar da foto, a imagem sai com a rosquinha. */
+async function abrirImagem(endereco: string | null): Promise<HTMLImageElement | null> {
     if (!endereco) return null;
     try {
         const foto = new Image();
@@ -93,11 +96,12 @@ function desenharCapa(desenho: CanvasRenderingContext2D, altura: number, foto: H
     desenho.restore();
 }
 
-function desenhar(pagina: Pagina, foto: HTMLImageElement | null, tipo?: string): Promise<Blob> {
+function desenhar(pagina: Pagina, foto: HTMLImageElement | null, marca: HTMLImageElement | null, tipo?: string): Promise<Blob> {
     const { tela, desenho } = novaTela(LARGURA, ALTURA);
     desenho.fillStyle = LARANJA;
     desenho.fillRect(0, 0, LARGURA, ALTURA);
     if (pagina.foto) desenharCapa(desenho, pagina.foto, foto, tipo);
+    if (marca) desenho.drawImage(marca, ICONE_DO_RODAPE.x, ICONE_DO_RODAPE.y, ICONE_DO_RODAPE.lado, ICONE_DO_RODAPE.lado);
 
     desenho.fillStyle = '#fff';
     for (const { texto, x, y, fonte } of pagina.textos) {
@@ -118,8 +122,9 @@ function nomeDoArquivo(titulo: string): string {
 
 /** Uma imagem JPEG de 1080 x 1920, ou mais se a receita for longa. */
 export async function gerarImagens(receita: ReceitaParaImagem): Promise<File[]> {
-    const [foto] = await Promise.all([
-        abrirFoto(receita.foto),
+    const [foto, marca] = await Promise.all([
+        abrirImagem(receita.foto),
+        abrirImagem(ICONE),
         carregarFontes(['Bom Bocado Ingredientes Modo de preparo (continuação) 0123456789/…', receita.titulo, ...receita.ingredientes, ...receita.passos].join(' ')),
     ]);
     const { desenho } = novaTela(1, 1);
@@ -132,7 +137,7 @@ export async function gerarImagens(receita: ReceitaParaImagem): Promise<File[]> 
     const arquivos: File[] = [];
     for (const [n, pagina] of paginas.entries()) {
         const parte = paginas.length > 1 ? `-${n + 1}` : '';
-        arquivos.push(new File([await desenhar(pagina, foto, receita.tipos[0]?.slug)], `${nome}${parte}.jpg`, { type: 'image/jpeg' }));
+        arquivos.push(new File([await desenhar(pagina, foto, marca, receita.tipos[0]?.slug)], `${nome}${parte}.jpg`, { type: 'image/jpeg' }));
     }
     return arquivos;
 }
