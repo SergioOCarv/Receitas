@@ -35,10 +35,31 @@ try {
 
   conferir(!(await escuro()) && (await botao.getAttribute('aria-checked')) === 'false', 'sem escolha, segue o celular (claro)');
   await fotografar('Claro');
+  // Anota no próprio navegador quando o tema muda: medir daqui de fora seria impreciso.
+  await pagina.evaluate(() => {
+    const b = document.querySelector('[role="switch"]');
+    b.addEventListener('click', () => (window.toque = performance.now()));
+    new MutationObserver(() => (window.troca = performance.now())).observe(document.documentElement, { attributeFilter: ['class'] });
+  });
   await botao.tap();
-  conferir((await escuro()) && (await guardado()) === 'escuro', 'tocar troca para o escuro e guarda');
-  await fotografar('No meio da troca', 250);
+  await fotografar('Bolinha no meio da animação', 250);
   await fotografar('Escuro');
+  const demora = await pagina.evaluate(() => window.troca - window.toque);
+  conferir(demora >= 700 && demora < 1100, `a bolinha se anima primeiro, e o app muda no fim (${Math.round(demora)} ms)`);
+  conferir((await escuro()) && (await guardado()) === 'escuro', 'tocar troca para o escuro e guarda');
+  await botao.tap();
+  await botao.tap();
+  await pagina.waitForTimeout(1000);
+  conferir((await escuro()) && (await botao.getAttribute('aria-checked')) === 'true', 'dois toques seguidos deixam como estava');
+  await botao.tap();
+  await botao.tap();
+  await botao.tap();
+  await pagina.getByText('Frango assado com batatas').click();
+  await pagina.getByLabel('Mais opções').waitFor();
+  conferir(!(await escuro()), 'sair da lista no meio da animação não perde a escolha');
+  await pagina.goBack();
+  await botao.tap();
+  await pagina.waitForTimeout(1000);
   conferir(await pagina.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].every((m) => m.content === '#17171B')), 'a barra do celular acompanha');
   await botao.focus();
 
@@ -58,6 +79,7 @@ try {
   await pagina.goto(`${base}/receitas`, { waitUntil: 'networkidle' });
 
   await botao.tap();
+  await pagina.waitForTimeout(1000);
   conferir(!(await escuro()) && (await guardado()) === null, 'voltar ao tema do celular apaga a escolha');
   await pagina.emulateMedia({ colorScheme: 'dark' });
   await pagina.waitForTimeout(200);

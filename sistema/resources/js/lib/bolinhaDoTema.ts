@@ -18,7 +18,7 @@ const GRADE = 17;
 const AREA = 0.6;
 /** Para onde o brilho aponta. */
 const ANGULOS: Record<Tema, number> = { escuro: 225, claro: 100 };
-const DURACAO = 700;
+export const DURACAO = 700;
 const CORES = { noite: [244, 245, 255], dia: [53, 48, 47] };
 
 function lua(): Ponto[] {
