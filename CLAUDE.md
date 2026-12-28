@@ -150,6 +150,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Decisões em vigor
 
+- **As receitas da produção são definitivas desde 2026-12-28** (decisão do Sergio): nunca apagar nem usar para teste. Testes, só no Docker de testes.
 - Repositório `SergioOCarv/Receitas`, **público** a pedido do Sergio: segredos só em `.env`, em `C:\Receitas-producao\segredos` e em `segredos-banco`. Commits com o e-mail anônimo do GitHub (`git config user.email` deste repositório; decisão de 2026-12-26). Licença **MIT** (P42).
 - Design aprovado (P1 a P36): só o Sergio cria contas; livro pessoal + livros compartilhados (membros adicionam; só o autor edita e apaga; o dono do livro "tira do livro" e a receita volta ao livro pessoal do autor).
 - Visual "Cor por tipo" (opção C), nome **Bom Bocado**, ícone de rosquinha com fundo azul (B), botão de compartilhar laranja com o símbolo de três círculos.
@@ -185,7 +186,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-28
 - Item: C-115 (lista em dia no "voltar" do celular)
-- Situação: C-115 pronto e testado, falta publicar. No ar até o C-122, o C-123 e o C-73a (`cc16bde`); o C-119 já funciona no notebook. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
-- Próximo passo: publicar o C-115 com o OK do Sergio; depois, avulsos (C-107, C-113) enquanto ele faz os testes no celular.
-- Bloqueio: do Sergio: completar o preparo do "Mousse de leite em pó trufado"; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58; C-74.
+- Situação: tudo o que está pronto está no ar (`93a3002`). As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
+- Próximo passo: acompanhar a primeira receita definitiva do Sergio; depois, avulsos (C-107, C-113) enquanto ele faz os testes no celular.
+- Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58; C-74.
 - Prazos: chave da API vence em 01/07/2027.
