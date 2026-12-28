@@ -8,7 +8,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fase 7 – Adicionar pelo Compartilhar
 - [ ] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, publicado em 2026-12-26; a foto enviada em 24/12 virou receita na produção; falta conferir com 3 fotos novas do Sergio: letra cursiva, tremida ou escura, e direto da câmera)
-- [ ] C-58 🙋 Publicar e compartilhar 5 receitas reais e fotografar 2
 
 ### Fase 11 – Backup, segurança e lançamento
 - [ ] C-74 🙋 Convidar as primeiras pessoas
@@ -112,6 +111,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-57 Aviso e conclusão de rascunhos – 2026-12-26, `f809dfe` (publicado em 2026-12-26)
 - [x] C-114 Corte do `nome_busca` em 300 caracteres – 2026-12-26, `07f572a`
 - [x] C-117 Pacotes com avisos de segurança atualizados – 2026-12-26, `e3fdf4e` (`composer audit` limpo; no npm sobram 12 avisos moderados, só em ferramentas de desenvolvimento), publicado
+- [x] C-58 🙋 Compartilhar receitas reais e fotografar – 2026-12-28, testado pelo Sergio no celular (inclusive um vídeo do YouTube sem o preparo e com ingredientes faltando na descrição, completado pela transcrição)
 
 ### Fase 8
 - [x] C-59 Detalhar a fase – 2026-12-26, `f525048` (P61 a P64 = 1)
@@ -137,6 +137,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-123 Aviso de preparo incompleto, e no YouTube a fala também nesse caso – 2026-12-28, `cf5c146` (publicado em `cc16bde`)
 - [x] C-119 Avisos enviados apagados 30 dias depois do envio – 2026-12-28 (no `enviar-avisos.sh`; ligado na tarefa do notebook)
 - [x] C-115 Lista em dia no "voltar" do celular, e voltar logo depois da estrela não traz mais a receita de volta – 2026-12-28, `51b4789` (publicado em `93a3002`)
-- [x] C-113 Botão de tema claro e escuro ao lado da foto de perfil, na lista – 2026-12-28, `be6df50` (opção A, a bolinha da biblioteca; publicado em 2026-12-28)
+- [x] C-113 Botão de tema claro e escuro ao lado da foto de perfil, na lista – 2026-12-28, `be6df50` (opção A, a bolinha da biblioteca; publicado em 2026-12-28 e testado no celular pelo Sergio)
 - [x] C-120 Usuário próprio do app no banco da produção, no lugar do `root` – 2026-12-26, `fda05b9` (publicado em `b749fb4`)
 - [x] C-118 Contêineres sem acesso ao `.git` e aos scripts de publicação – 2026-12-26, `f2c3fd8` (publicado em `b749fb4`)
