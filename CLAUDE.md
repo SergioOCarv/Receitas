@@ -183,7 +183,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-28
 - Item: C-122 (ingredientes por partes) e C-123 (aviso de preparo incompleto)
-- Situação: prontos, testados e com capturas; falta publicar, junto com o C-73a. No ar até o C-73 e o C-120 (`b749fb4`). A cópia do backup vai ao OneDrive sem avisos desde 27/12.
-- Próximo passo: publicar com o OK do Sergio; depois, avulsos (C-119, C-115, C-107, C-113) enquanto ele faz os testes no celular.
+- Situação: publicados em 2026-12-28 (`cc16bde`), junto com o C-73a; tudo o que está pronto está no ar. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
+- Próximo passo: avulsos (C-119, C-115, C-107, C-113) enquanto ele faz os testes no celular.
 - Bloqueio: do Sergio: completar o preparo do "Mousse de leite em pó trufado"; testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; um site comum pelo Compartilhar (C-50a); C-58; C-74.
 - Prazos: chave da API vence em 01/07/2027.
