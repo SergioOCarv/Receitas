@@ -13,7 +13,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
-- [ ] C-128 Ler letra cursiva com o Sonnet, com conferência e até 10 por mês por usuário (desenho em `docs/superpowers/specs/2026-12-29-ler-letra-cursiva-design.md`): código pronto e testado; falta o Sergio aprovar as telas e o texto, publicar e testar no celular
+- [ ] C-128 Ler letra cursiva com o Sonnet, com conferência e até 10 por mês por usuário (desenho em `docs/superpowers/specs/2026-12-29-ler-letra-cursiva-design.md`): publicado em 2026-12-29, `e1b669b`; falta o Sergio testar no celular
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 - [ ] C-121 Capturas reais no README, no lugar do protótipo (precisa de receitas com fotos de verdade que possam ser públicas)
 

@@ -191,7 +191,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-29
 - Item: C-128 (ler letra cursiva com o Sonnet)
-- Situação: código pronto, testado e em commit local; ainda não publicado.
-- Próximo passo: o Sergio aprovar as telas (`docs/capturas/128-ler-letra-cursiva.png`) e a resposta nova das perguntas frequentes; depois, enviar, publicar e testar no celular. No próximo reinício do notebook, conferir o C-107.
+- Situação: publicado (`e1b669b`), em teste.
+- Próximo passo: o Sergio testar no celular com uma folha em letra cursiva; depois, fechar o C-128. No próximo reinício do notebook, conferir o C-107.
 - Bloqueio: do Sergio: testar "Conferi" no celular; 2 fotos do C-55a em `pesquisa/privado/fotos` (tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-74 (convidar as pessoas).
 - Prazos: chave da API vence em 01/07/2027.
