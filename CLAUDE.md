@@ -159,7 +159,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Decisões em vigor
 
 - **As receitas da produção são definitivas desde 2026-12-28** (decisão do Sergio): nunca apagar nem usar para teste. Testes, só no Docker de testes.
-- Repositório `SergioOCarv/Receitas`, **público** a pedido do Sergio: segredos só em `.env`, em `C:\Receitas-producao\segredos` e em `segredos-banco`. Commits com o e-mail anônimo do GitHub (`git config user.email` deste repositório; decisão de 2026-12-26). Licença **MIT** (P42).
+- Repositório `SergioOCarv/Receitas`, **público** a pedido do Sergio: segredos só em `.env`, em `C:\Receitas-producao\segredos` e em `segredos-banco`. Commits com o e-mail anônimo do GitHub (`git config user.email` deste repositório; decisão de 2026-12-26). Licença **PolyForm Noncommercial 1.0.0** desde 2026-12-29 (decisão do Sergio; antes, MIT, P42): uso comercial só com a permissão dele. O modelo do Laravel continua MIT (`LICENCAS-DE-TERCEIROS.md`). Código de terceiros que entrar no repositório precisa ir para esse arquivo.
 - Design aprovado (P1 a P36): só o Sergio cria contas; livro pessoal + livros compartilhados (membros adicionam; só o autor edita e apaga; o dono do livro "tira do livro" e a receita volta ao livro pessoal do autor).
 - Visual "Cor por tipo" (opção C), nome **Bom Bocado**, ícone de rosquinha com fundo azul (B), botão de compartilhar laranja com o símbolo de três círculos.
 - Senhas do banco de produção geradas pelo Claude (P43): a do app (usuário `receitas`, que só alcança o próprio banco) em `segredos\.env`; a do root em `segredos-banco\compose.env`, que nenhum contêiner do app enxerga. Quem cria o usuário é o `producao/usuario-do-banco.sh`, a cada publicação (C-120).

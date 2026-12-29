@@ -171,6 +171,10 @@ Textos, comentários e mensagens de commit são em português do Brasil.
 
 ## Licença
 
-[MIT](LICENSE). Você pode usar, copiar, modificar e distribuir o código, inclusive em projetos comerciais, desde que mantenha o aviso de copyright e o texto da licença. O código é oferecido como está, sem garantia.
+[PolyForm Noncommercial 1.0.0](LICENSE). Você pode usar, copiar, modificar e distribuir o código para fins não comerciais, desde que mantenha o aviso de autoria e o texto da licença (ou o link dela). O código é oferecido como está, sem garantia.
+
+Para uso comercial, peça permissão antes, pelo meu perfil no GitHub: [SergioOCarv](https://github.com/SergioOCarv).
+
+As versões publicadas antes de 29/12/2026, quando a licença mudou, saíram com a MIT e continuam com ela. As partes feitas por outras pessoas estão em [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
 
 A licença cobre o código deste repositório. As fotos de comida não entram nela: as dos protótipos vêm do [Unsplash](https://unsplash.com/license), as das telas do app vêm do [Pexels](https://www.pexels.com/license/), e cada uma segue a licença de lá.
