@@ -192,6 +192,6 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Data: 2026-12-29
 - Item: C-127 (testar a leitura de letra cursiva pela IA)
 - Situação: C-125 e C-126 fechados, publicados e testados no celular. O C-127 é só pesquisa: o app não muda.
-- Próximo passo: o Sergio pôr fotos em `pesquisa/privado/cursiva`; depois, ler com a IA e comparar quantidade por quantidade. No próximo reinício do notebook, conferir o C-107.
+- Próximo passo: o Sergio confirmar a leitura da primeira foto, pôr outras letras em `pesquisa/privado/cursiva` (rodar `ler-cursiva.mjs`) e decidir se o app lê letra cursiva com o Sonnet. No próximo reinício do notebook, conferir o C-107.
 - Bloqueio: do Sergio: testar "Conferi" no celular; 2 fotos do C-55a em `pesquisa/privado/fotos` (tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-74 (convidar as pessoas).
 - Prazos: chave da API vence em 01/07/2027.

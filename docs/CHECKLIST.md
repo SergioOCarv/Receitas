@@ -13,7 +13,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
-- [ ] C-127 Testar o quanto a IA acerta ao ler letra cursiva (só pesquisa; fotos do Sergio em `pesquisa/privado/cursiva`)
+- [ ] C-127 Testar o quanto a IA acerta ao ler letra cursiva (só pesquisa; primeira foto em 2026-12-29: o Haiku errou, o Sonnet e o Opus acertaram as quantidades, ver `pesquisa/relatorio-cursiva.md`; falta testar outras letras e o Sergio decidir se o app passa a ler)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 - [ ] C-121 Capturas reais no README, no lugar do protótipo (precisa de receitas com fotos de verdade que possam ser públicas)
 
