@@ -1,6 +1,6 @@
 # Leitura de letra cursiva (C-127, 2026-12-29)
 
-Uma foto (1200×1600, letra corrida, nítida), três leituras por modelo, esforço `medium`. Script: `ler-cursiva.mjs`. Comparação feita pelo Claude contra a própria leitura da foto; falta o Sergio confirmar.
+Uma foto (1200×1600, letra corrida, nítida), três leituras por modelo, esforço `medium`. Script: `ler-cursiva.mjs`. Comparação feita pelo Claude contra a própria leitura da foto; confirmada pelo Sergio.
 
 | Modelo | Quantidades e ingredientes | Custo por leitura |
 |---|---|---|
