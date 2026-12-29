@@ -79,6 +79,11 @@ class LerFotosTest extends TestCase
             {
                 return ($this->responder)($paginas);
             }
+
+            public function daManuscrita(array $paginas): LeituraDePaginas
+            {
+                throw new FalhaDeLeitura('Não deu para ler a letra.');
+            }
         });
     }
 
@@ -198,8 +203,10 @@ class LerFotosTest extends TestCase
             $pedido = $this->rodar($this->pedir());
 
             $receita = Receita::where('pedido_id', $pedido->id)->sole();
-            $this->assertSame(['rascunho', "Motivo: {$situacao}."], [$pedido->situacao, $pedido->motivo]);
-            $this->assertSame([Receita::RASCUNHO, "Motivo: {$situacao}.", 'Receita da foto'], [$receita->situacao, $receita->motivo_rascunho, $receita->titulo]);
+            // A manuscrita passa para a outra leitura, que aqui também falha (o resto está no LerCursivaTest).
+            $motivo = $situacao === 'manuscrita' ? 'Não deu para ler a letra.' : "Motivo: {$situacao}.";
+            $this->assertSame(['rascunho', $motivo], [$pedido->situacao, $pedido->motivo]);
+            $this->assertSame([Receita::RASCUNHO, $motivo, 'Receita da foto'], [$receita->situacao, $receita->motivo_rascunho, $receita->titulo]);
             $this->assertFalse($receita->a_conferir); // não há o que conferir
         }
     }

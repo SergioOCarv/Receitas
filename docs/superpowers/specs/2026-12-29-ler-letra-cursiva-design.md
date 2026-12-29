@@ -1,6 +1,6 @@
 # Ler receitas em letra cursiva (C-128)
 
-Situação: aguardando a aprovação do Sergio. Continua o C-125 (`2026-12-29-letra-cursiva-design.md`); a pesquisa está em `pesquisa/relatorio-cursiva.md`.
+Situação: aprovado pelo Sergio em 2026-12-29. Continua o C-125 (`2026-12-29-letra-cursiva-design.md`); a pesquisa está em `pesquisa/relatorio-cursiva.md`.
 
 ## Decidido pelo Sergio
 - Ler a letra cursiva com o Sonnet e pedir conferência.

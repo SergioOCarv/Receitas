@@ -8,6 +8,7 @@ use App\Acoes\SalvarFotoReceita;
 use App\Consultas\LinkNoLivro;
 use App\Ia\ExtratorClaude;
 use App\Ia\ExtratorDeReceita;
+use App\Ia\LeituraDePaginas;
 use App\Ia\Limites;
 use App\Ia\ReceitaExtraida;
 use App\Ia\SemReceita;
@@ -82,7 +83,7 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
 
             if ($pedido->origem === PedidoDeImportacao::FOTO) {
                 $paginas = $pedido->paginas->map(fn (PaginaDoPedido $pagina) => app(PrepararPagina::class)->executar($pagina));
-                $criar->dasFotos($pedido, $extrator->dasPaginas($paginas->all()));
+                $criar->dasFotos($pedido, $this->dasFotos($pedido, $extrator, $paginas->all()));
 
                 return;
             }
@@ -105,6 +106,30 @@ class LerPedido implements ShouldBeUnique, ShouldQueue
             $criar->pronta($pedido, $this->extrair($pedido, $leitor, $extrator, $lido), $this->capa($lido));
         } catch (FalhaDeLeitura $falha) {
             $criar->rascunho($pedido, $falha->getMessage(), $this->capa($lido));
+        }
+    }
+
+    /**
+     * A letra cursiva vai para um modelo mais caro, com cota própria (C-128). O que falhar ali não perde a marca.
+     *
+     * @param  list<string>  $paginas
+     */
+    private function dasFotos(PedidoDeImportacao $pedido, ExtratorDeReceita $extrator, array $paginas): LeituraDePaginas
+    {
+        // No "Ler de novo", a marca do rascunho já responde, inclusive a feita à mão.
+        if (! $pedido->receita()->value('letra_cursiva')) {
+            $leitura = $extrator->dasPaginas($paginas);
+            if ($leitura->situacao !== LeituraDePaginas::MANUSCRITA) {
+                return $leitura;
+            }
+        }
+
+        try {
+            Limites::conferirManuscrita($pedido->usuario);
+
+            return $extrator->daManuscrita($paginas);
+        } catch (FalhaDeLeitura $falha) {
+            return LeituraDePaginas::manuscritaSemLer($falha->getMessage());
         }
     }
 

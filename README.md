@@ -89,7 +89,7 @@ Cada caixa é um contêiner Docker, menos o Funnel e a API da Anthropic, que sã
 - **Quem vê o quê:** o livro pessoal é privado. Num livro compartilhado, todos os membros veem as receitas, mas só quem criou uma receita pode editá-la ou apagá-la.
 - **Excluir a conta** apaga o livro pessoal e os dados da pessoa na hora, sem precisar pedir a ninguém.
 - **Leitura de links:** o servidor só abre endereços `http` e `https` públicos, nunca endereços da rede interna, e com limite de tempo e de tamanho.
-- **Limites de uso:** cada pessoa tem uma cota diária de receitas lidas pela IA, e há um teto de gasto mensal para o app todo.
+- **Limites de uso:** cada pessoa tem uma cota diária de receitas lidas pela IA e outra, mensal, para as escritas à mão, e há um teto de gasto mensal para o app todo.
 - **Contêineres separados:** o leitor de links abre páginas de terceiros, por isso não vê o banco, as senhas nem as fotos, e só alcança o Instagram e o YouTube. O app não consegue alterar os scripts de publicação.
 - **Tentativas de senha:** errar demais bloqueia a conta por um minuto; errar em muitas contas a partir do mesmo lugar bloqueia o lugar por até 10 minutos.
 - **Backup:** uma cópia diária do banco e das fotos fica guardada por 30 dias, e a mais nova vai também para fora do computador. A restauração já foi ensaiada com uma cópia de verdade ([`scripts/ensaio-restauracao.sh`](scripts/ensaio-restauracao.sh)). Quem exclui a conta some do app na hora e das cópias em até 30 dias.

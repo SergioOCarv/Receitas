@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 /** Termina um pedido de importação: grava a receita, ou o rascunho com o motivo (passo 56). */
 class CriarReceitaDoPedido
 {
-    public function __construct(private SalvarReceita $salvar, private SalvarFotoReceita $salvarFoto) {}
+    public function __construct(private SalvarReceita $salvar, private SalvarFotoReceita $salvarFoto, private GuardarFotosOriginais $originais) {}
 
     /** @param  ?array{foto: string, miniatura: string}  $capa  do SalvarFotoReceita::preparar */
     public function pronta(PedidoDeImportacao $pedido, ReceitaExtraida $extraida, ?array $capa): void
@@ -24,7 +24,7 @@ class CriarReceitaDoPedido
     public function dasFotos(PedidoDeImportacao $pedido, LeituraDePaginas $leitura): void
     {
         $this->gravar($pedido, $leitura->situacao === LeituraDePaginas::OK ? null : $leitura->explicacao, $leitura->receitas ?: [null],
-            manuscrita: $leitura->situacao === LeituraDePaginas::MANUSCRITA);
+            manuscrita: $leitura->manuscrita);
     }
 
     /** @param  ?array{foto: string, miniatura: string}  $capa */
@@ -63,7 +63,7 @@ class CriarReceitaDoPedido
             $livro = $atual->destino();
             $primeira = $this->gravarUma($atual, $livro, $rascunho, $motivo, array_shift($extraidas), $manuscrita);
             foreach ($extraidas as $extraida) {
-                $this->gravarUma($atual, $livro, null, $motivo, $extraida);
+                $this->gravarUma($atual, $livro, null, $motivo, $extraida, $manuscrita);
             }
 
             $atual->forceFill(['situacao' => $motivo === null ? PedidoDeImportacao::PRONTO : PedidoDeImportacao::RASCUNHO, 'motivo' => $motivo])->save();
@@ -98,7 +98,12 @@ class CriarReceitaDoPedido
             'preparo_incompleto' => $extraida?->preparoIncompleto ?? false,
         ]);
 
-        return $this->salvar->executar($receita, [...$dados, 'link_origem' => $pedido->link]);
+        $this->salvar->executar($receita, [...$dados, 'link_origem' => $pedido->link]);
+        if ($receita->letra_cursiva) {
+            $this->originais->acompanhar($receita); // o "Conferi" apaga as do envio
+        }
+
+        return $receita;
     }
 
     /** O que a pessoa já escreveu no rascunho vale mais que a leitura. */

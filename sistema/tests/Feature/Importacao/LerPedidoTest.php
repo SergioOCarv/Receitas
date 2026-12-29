@@ -87,6 +87,11 @@ class LerPedidoTest extends TestCase
             {
                 throw new \LogicException('Link não é foto.');
             }
+
+            public function daManuscrita(array $paginas): LeituraDePaginas
+            {
+                throw new FalhaDeLeitura('Não deu para ler a letra.');
+            }
         });
     }
 
@@ -147,6 +152,11 @@ class LerPedidoTest extends TestCase
             public function dasPaginas(array $paginas): LeituraDePaginas
             {
                 throw new \LogicException('Link não é foto.');
+            }
+
+            public function daManuscrita(array $paginas): LeituraDePaginas
+            {
+                throw new FalhaDeLeitura('Não deu para ler a letra.');
             }
         });
 

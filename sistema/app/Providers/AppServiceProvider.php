@@ -23,13 +23,13 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(ExtratorDeReceita::class, function () {
             // Sem chave, o SDK procuraria outra credencial na máquina: aqui, fica sem cliente.
-            $cliente = config('ia.chave') ? new Client(apiKey: config('ia.chave'), requestOptions: [
+            $cliente = fn (int $segundos, int $repeticoes) => config('ia.chave') ? new Client(apiKey: config('ia.chave'), requestOptions: [
                 // O tempo máximo só vale no cliente HTTP; o SDK não o aplica.
-                'transporter' => new Guzzle(['timeout' => config('ia.segundos'), 'connect_timeout' => 10, 'http_errors' => false]),
-                'maxRetries' => 1,
+                'transporter' => new Guzzle(['timeout' => $segundos, 'connect_timeout' => 10, 'http_errors' => false]),
+                'maxRetries' => $repeticoes,
             ]) : null;
 
-            return new ExtratorClaude($cliente, config('ia.modelo'));
+            return new ExtratorClaude($cliente(config('ia.segundos'), 1), config('ia.modelo'), $cliente(config('ia.segundos_da_manuscrita'), 0));
         });
     }
 

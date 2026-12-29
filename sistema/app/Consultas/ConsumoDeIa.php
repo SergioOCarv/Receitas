@@ -3,6 +3,7 @@
 namespace App\Consultas;
 
 use App\Models\UsoDeIa;
+use App\Models\User;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -28,6 +29,13 @@ class ConsumoDeIa
     public static function leiturasDoMes(): int
     {
         return (int) self::noMes()->selectRaw(self::LEITURAS.' as leituras')->value('leituras');
+    }
+
+    /** Leituras de letra cursiva da pessoa neste mês (C-128). */
+    public static function manuscritasDoMes(User $usuario): int
+    {
+        return (int) self::noMes()->where('user_id', $usuario->id)->where('modelo', config('ia.modelo_da_manuscrita'))
+            ->selectRaw(self::LEITURAS.' as leituras')->value('leituras');
     }
 
     /** @return array<int|string, array{leituras: int, gasto: int}> por pessoa; a chave '' junta as contas excluídas */

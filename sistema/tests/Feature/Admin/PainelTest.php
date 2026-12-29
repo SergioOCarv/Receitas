@@ -165,34 +165,35 @@ class PainelTest extends TestCase
     #[DataProvider('tetos')]
     public function test_os_limites_sao_salvos(string $digitado, int $microdolares): void
     {
-        $this->actingAs($this->chefe)->put('/admin/limites', ['cota_diaria' => 50, 'teto_mensal' => $digitado])
+        $this->actingAs($this->chefe)->put('/admin/limites', ['cota_diaria' => 50, 'cota_manuscritas' => 7, 'teto_mensal' => $digitado])
             ->assertRedirect(route('admin.painel'))->assertSessionHas('status', 'Limites salvos.');
 
-        $this->assertSame([50, $microdolares], [Configuracao::atual()->cota_diaria, Configuracao::atual()->teto_mensal_microdolares]);
+        $this->assertSame([50, 7, $microdolares], [Configuracao::atual()->cota_diaria, Configuracao::atual()->cota_manuscritas, Configuracao::atual()->teto_mensal_microdolares]);
     }
 
     public function test_a_tela_dos_limites_mostra_os_atuais(): void
     {
         $this->actingAs($this->chefe)->get('/admin/limites')
-            ->assertInertia(fn (Assert $pagina) => $pagina->component('admin/Limites')->where('cota', 30)->where('teto', '2,00'));
+            ->assertInertia(fn (Assert $pagina) => $pagina->component('admin/Limites')->where('cota', 30)->where('manuscritas', 10)->where('teto', '2,00'));
         Configuracao::atual()->fill(['teto_mensal_microdolares' => 290_000])->save();
         $this->get('/admin/limites')->assertInertia(fn (Assert $pagina) => $pagina->where('teto', '0,29'));
     }
 
-    /** @return array<string, array{mixed, mixed, string}> */
+    /** @return array<string, array{mixed, mixed, string, 3?: mixed}> */
     public static function recusados(): array
     {
         return [
             'cota negativa' => [-1, '2', 'cota_diaria'], 'cota demais' => [501, '2', 'cota_diaria'], 'cota quebrada' => ['1,5', '2', 'cota_diaria'], 'cota vazia' => ['', '2', 'cota_diaria'],
             'teto negativo' => [30, '-1', 'teto_mensal'], 'teto demais' => [30, '100,01', 'teto_mensal'], 'três casas' => [30, '1,234', 'teto_mensal'],
             'teto em texto' => [30, 'dois', 'teto_mensal'], 'teto em lista' => [30, ['2'], 'teto_mensal'], 'teto vazio' => [30, '', 'teto_mensal'],
+            'cursiva negativa' => [30, '2', 'cota_manuscritas', -1], 'cursiva demais' => [30, '2', 'cota_manuscritas', 501], 'cursiva vazia' => [30, '2', 'cota_manuscritas', ''],
         ];
     }
 
     #[DataProvider('recusados')]
-    public function test_limites_fora_da_faixa_sao_recusados(mixed $cota, mixed $teto, string $campo): void
+    public function test_limites_fora_da_faixa_sao_recusados(mixed $cota, mixed $teto, string $campo, mixed $manuscritas = 10): void
     {
-        $this->actingAs($this->chefe)->put('/admin/limites', ['cota_diaria' => $cota, 'teto_mensal' => $teto])->assertSessionHasErrors($campo);
+        $this->actingAs($this->chefe)->put('/admin/limites', ['cota_diaria' => $cota, 'cota_manuscritas' => $manuscritas, 'teto_mensal' => $teto])->assertSessionHasErrors($campo);
         $this->assertSame(0, Configuracao::count());
     }
 }

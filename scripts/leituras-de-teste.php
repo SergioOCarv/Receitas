@@ -1,10 +1,11 @@
 <?php
 
 // Envios do Compartilhar do usuário de teste, sem internet nem IA, para o capturar-rascunho.mjs (só no banco de TESTES).
-// Uso: scripts/dc.sh php ../scripts/leituras-de-teste.php criar|terminar|cursiva|limites
+// Uso: scripts/dc.sh php ../scripts/leituras-de-teste.php criar|terminar|cursiva|cursiva-lida|limites
 //      criar: um rascunho cuja leitura falhou e um link ainda sendo lido. terminar: conclui o que estiver sendo lido,
 //      links e fotos (as fotos são mandadas pela tela: ver capturar-conferir.mjs).
 //      cursiva: como terminar, mas a foto é de uma receita manuscrita (ver capturar-letra-cursiva.mjs).
+//      cursiva-lida: a manuscrita que a IA conseguiu ler (C-128).
 //      limites: dois rascunhos, um parado pela cota do dia e outro pelo teto do mês; mostra os endereços.
 // Antes: usuario-teste.php criar e receitas-de-teste.php criar (que também apaga o que este cria).
 require __DIR__.'/../sistema/vendor/autoload.php';
@@ -61,8 +62,18 @@ if (($argv[1] ?? '') === 'criar') {
         $pedido->forceFill(['situacao' => 'lendo'])->save();
         if ($pedido->origem === 'foto') {
             $pedido->paginas->each(fn ($pagina) => app(App\Acoes\PrepararPagina::class)->executar($pagina));
+            if (($argv[1] ?? '') === 'cursiva-lida') {
+                $criar->dasFotos($pedido, App\Ia\LeituraDePaginas::daResposta(['situacao' => 'ok', 'explicacao' => '', 'receitas' => [[
+                    'titulo' => 'Bolo da Lúcia', 'titulo_deduzido' => false, 'descricao' => 'Bolo simples de fubá.', 'porcoes' => '', 'tempo' => '40 min',
+                    'ingredientes' => ['3 ovos', '2 xícaras de fubá', '1 xícara de açúcar', '½ xícara de óleo', '1 copo de leite', 'fermento'],
+                    'passos' => ['Bater tudo.', 'Juntar o fermento e assar por 40 minutos.'],
+                    'tipos' => ['doce', 'assado'], 'idioma_original' => 'pt', 'trechos_duvidosos' => ['½ xícara de óleo'],
+                ]]], manuscrita: true));
+
+                continue;
+            }
             if (($argv[1] ?? '') === 'cursiva') {
-                $criar->dasFotos($pedido, App\Ia\LeituraDePaginas::daResposta(['situacao' => 'manuscrita', 'explicacao' => 'A receita está escrita à mão, e o app ainda não lê letra cursiva.', 'receitas' => []]));
+                $criar->dasFotos($pedido, App\Ia\LeituraDePaginas::daResposta(['situacao' => 'manuscrita', 'explicacao' => 'Você já usou as 10 leituras de letra cursiva deste mês. Dá para guardar só a foto agora ou ler de novo a partir do dia 1º.', 'receitas' => []]));
 
                 continue;
             }

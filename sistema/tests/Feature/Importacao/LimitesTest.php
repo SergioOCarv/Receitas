@@ -8,6 +8,7 @@ use App\Ia\ExtratorDeReceita;
 use App\Ia\LeituraDePaginas;
 use App\Ia\ReceitaExtraida;
 use App\Jobs\LerPedido;
+use App\Leitura\FalhaDeLeitura;
 use App\Leitura\LeitorDoInstagram;
 use App\Leitura\TextoLido;
 use App\Models\Configuracao;
@@ -70,6 +71,11 @@ class LimitesTest extends TestCase
             public function dasPaginas(array $paginas): LeituraDePaginas
             {
                 throw new \LogicException('Link não é foto.');
+            }
+
+            public function daManuscrita(array $paginas): LeituraDePaginas
+            {
+                throw new FalhaDeLeitura('Não deu para ler a letra.');
             }
         });
     }

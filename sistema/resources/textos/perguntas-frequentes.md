@@ -18,7 +18,9 @@ Toque em "Ler de novo", se o botão aparecer, ou em "Completar rascunho" para es
 
 ## Posso guardar uma receita escrita à mão?
 
-Sim. Toque no "+", em "Fotografar receita" e tire a foto. O app ainda não lê letra cursiva, então ela chega como rascunho. Toque em "Completar rascunho", dê um título e salve como receita.
+Sim. Toque no "+", em "Fotografar receita" e tire a foto. O app lê a letra cursiva e preenche a receita. Compare as quantidades com a foto e toque em "Conferi", porque a leitura pode errar.
+
+São até 10 leituras de letra cursiva por mês para cada pessoa. Depois disso, ou se a letra for difícil, a receita chega como rascunho: toque em "Completar rascunho", dê um título e salve como receita, só com a foto.
 
 A foto fica no botão "Ver a receita original". Para achar essas receitas depois, use o filtro "Letra cursiva", o último da lista.
 

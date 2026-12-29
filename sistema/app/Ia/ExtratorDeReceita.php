@@ -16,4 +16,13 @@ interface ExtratorDeReceita
      * @throws FalhaDeLeitura
      */
     public function dasPaginas(array $paginas): LeituraDePaginas;
+
+    /**
+     * As mesmas páginas, quando a receita está em letra cursiva (C-128). Custa umas 25 vezes mais.
+     *
+     * @param  list<string>  $paginas
+     *
+     * @throws FalhaDeLeitura
+     */
+    public function daManuscrita(array $paginas): LeituraDePaginas;
 }

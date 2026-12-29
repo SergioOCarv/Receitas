@@ -19,6 +19,7 @@ class LimiteController extends Controller
 
         return Inertia::render('admin/Limites', [
             'cota' => $limites->cota_diaria,
+            'manuscritas' => $limites->cota_manuscritas,
             'teto' => Dolar::paraCampo($limites->teto_mensal_microdolares),
         ]);
     }
@@ -28,14 +29,17 @@ class LimiteController extends Controller
         $teto = 'Digite um valor de 0 a 100, com até duas casas. Exemplo: 2,00.';
         $dados = $request->validate([
             'cota_diaria' => ['required', 'integer', 'between:0,500'],
+            'cota_manuscritas' => ['required', 'integer', 'between:0,500'],
             'teto_mensal' => ['required', 'string', 'regex:/^(\d{1,2}([.,]\d{1,2})?|100([.,]0{1,2})?)$/D'],
         ], [
             'cota_diaria.*' => 'Digite um número inteiro de 0 a 500.',
+            'cota_manuscritas.*' => 'Digite um número inteiro de 0 a 500.',
             'teto_mensal.*' => $teto,
         ]);
 
         Configuracao::atual()->fill([
             'cota_diaria' => $dados['cota_diaria'],
+            'cota_manuscritas' => $dados['cota_manuscritas'],
             'teto_mensal_microdolares' => Dolar::microdolares($dados['teto_mensal']),
         ])->save();
 

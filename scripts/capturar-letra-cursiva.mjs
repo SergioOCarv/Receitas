@@ -1,9 +1,10 @@
-// Receita em letra cursiva (C-125), claro e escuro: rascunho, formulário, receita com a foto original e filtro.
+// Receita em letra cursiva (C-125 e C-128), claro e escuro: lida pela IA, conferida, sem cota, só com a foto, filtro e
+// o limite na Administração.
 // A leitura é simulada pelo leituras-de-teste.php (sem IA).
 //
-// Antes: usuario-teste.php criar e receitas-de-teste.php criar (com scripts/dc.sh php ../scripts/<arquivo>)
-// Uso:   node scripts/capturar-letra-cursiva.mjs   (no Git Bash; grava docs/capturas/125-letra-cursiva.png)
-// Depois: receitas-de-teste.php apagar e usuario-teste.php apagar
+// Antes: usuario-teste.php criar, receitas-de-teste.php criar e administracao-de-teste.php criar (com scripts/dc.sh php ../scripts/<arquivo>)
+// Uso:   node scripts/capturar-letra-cursiva.mjs   (no Git Bash; grava docs/capturas/128-ler-letra-cursiva.png)
+// Depois: administracao-de-teste.php apagar, receitas-de-teste.php apagar e usuario-teste.php apagar
 import { chromium } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -73,17 +74,36 @@ try {
   await chips.first().waitFor();
   conferir(!(await chips.allInnerTexts()).some((t) => t.includes('Letra cursiva')), 'sem receita manuscrita, o filtro não aparece');
 
-  await botao('Nova receita').tap();
-  await pagina.getByRole('link', { name: 'Fotografar receita' }).tap();
-  await pagina.getByLabel('Galeria').setInputFiles([{ name: 'caderno.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(dados, 'base64') }]);
-  await botao('Ler receita').tap();
-  await pagina.getByText('Lendo 1 receita').waitFor();
-  php('../scripts/leituras-de-teste.php', 'cursiva');
+  const enviar = async (modo) => {
+    await botao('Nova receita').tap();
+    await pagina.getByRole('link', { name: 'Fotografar receita' }).tap();
+    await pagina.getByLabel('Galeria').setInputFiles([{ name: 'caderno.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(dados, 'base64') }]);
+    await botao('Ler receita').tap();
+    await pagina.getByText('Lendo 1 receita').waitFor();
+    php('../scripts/leituras-de-teste.php', modo);
+  };
+
+  await enviar('cursiva-lida');
+  await pagina.getByText('Bolo da Lúcia').first().click();
+  await pagina.getByRole('heading', { name: 'Lida de uma foto' }).waitFor();
+  conferir(await pagina.getByText('Letra cursiva', { exact: true }).isVisible() && await pagina.getByText('Pouco nítido: “½ xícara de óleo”').isVisible(), 'a lida chega com a marca e as dúvidas');
+  await fotografar('1. Lida pela IA, para conferir');
+  await botao('Ver a página').tap();
+  await pagina.getByRole('dialog').locator('img').evaluate((img) => img.decode());
+  await fotografar('2. Comparar com a foto');
+  await pagina.getByRole('dialog').getByRole('button', { name: 'Conferi' }).tap();
+  await pagina.getByText('Receita conferida.').waitFor();
+  await botao('Ver a receita original').evaluate((b) => b.scrollIntoView({ block: 'center' }));
+  conferir(await pagina.getByText('Lida de uma foto').count() === 0, 'depois do "Conferi", a foto original continua');
+  await fotografar('3. Conferida: a foto continua');
+  await pagina.goto(`${base}/receitas`, { waitUntil: 'networkidle' });
+
+  await enviar('cursiva');
   await pagina.getByText('Receita da foto').first().click();
 
   await pagina.getByRole('link', { name: 'Completar rascunho' }).waitFor();
   conferir(await pagina.getByText('Letra cursiva', { exact: true }).isVisible(), 'o rascunho já vem com a marca');
-  await fotografar('1. O aviso, como hoje');
+  await fotografar('4. Acabaram as 10 do mês');
 
   await pagina.getByRole('link', { name: 'Completar rascunho' }).tap();
   const marca = pagina.getByLabel('Letra cursiva (guardar a foto original)');
@@ -92,28 +112,25 @@ try {
   await marca.uncheck();
   conferir(await pagina.getByText('a foto original será apagada').isVisible(), 'desmarcar avisa que a foto some');
   await marca.check();
-  await pagina.fill('#titulo', 'Bolo da Lúcia');
+  await pagina.fill('#titulo', 'Torta da vovó');
   await marca.evaluate((m) => m.scrollIntoView({ block: 'center' }));
-  await fotografar('2. Completar: só o título basta');
+  await fotografar('5. Guardar só a foto');
   await botao('Salvar como receita').tap();
 
   await botao('Ver a receita original').waitFor();
   await pagina.evaluate(() => scrollTo(0, 0));
-  await fotografar('3. A receita salva');
   await botao('Ver a receita original').tap();
   const imagem = pagina.getByRole('dialog').locator('img');
   await imagem.waitFor();
   conferir(await imagem.evaluate(async (img) => (await img.decode(), img.naturalWidth > 0)), 'a foto original abre');
-  await fotografar('4. "Ver a receita original"');
   await pagina.evaluate(() => (window.recusa = 'NotAllowedError'));
   await botao('Compartilhar a foto').tap();
   await pagina.getByText('Toque de novo no botão').waitFor();
-  await fotografar('5. Se o Android pedir outro toque');
   await pagina.evaluate(() => (window.recusa = null));
   await botao('Compartilhar a foto').tap();
   await pagina.waitForFunction(() => window.recebidas.length === 1);
   const enviada = await pagina.evaluate(async () => ({ nome: window.recebidas[0].name, largura: (await createImageBitmap(window.recebidas[0])).width }));
-  conferir(enviada.nome === 'bolo-da-lucia.jpg' && enviada.largura > 1000, 'o Compartilhar recebe a foto inteira, com o nome da receita');
+  conferir(enviada.nome === 'torta-da-vovo.jpg' && enviada.largura > 1000, 'o Compartilhar recebe a foto inteira, com o nome da receita');
   conferir(await pagina.getByText('Toque de novo no botão').count() === 0, 'o aviso some depois de compartilhar');
   await botao('Aproximar a página 1').tap();
   await botao('Afastar a página 1').waitFor();
@@ -125,8 +142,10 @@ try {
   await chips.last().tap();
   await pagina.waitForURL((u) => u.searchParams.get('cursiva') === '1');
   await pagina.waitForLoadState('networkidle');
-  conferir((await pagina.locator('a:has(b) b').allInnerTexts()).join() === 'Bolo da Lúcia', 'o filtro mostra só a manuscrita');
-  await fotografar('6. Filtro "Letra cursiva"');
+  conferir((await pagina.locator('a:has(b) b').allInnerTexts()).join() === 'Torta da vovó,Bolo da Lúcia', 'o filtro mostra só as manuscritas');
+  await pagina.goto(`${base}/admin/limites`, { waitUntil: 'networkidle' });
+  conferir(await pagina.getByLabel('Letra cursiva por pessoa por mês').inputValue() === '10', 'a Administração mostra o limite de 10');
+  await fotografar('6. Limite na Administração');
   if (erros.length) throw new Error(`Erros na página: ${erros.join(' | ')}`);
   await pagina.close();
   await celular.close();
@@ -137,7 +156,7 @@ try {
     ${blocos.map(([t, par]) => `<div><div style="font:600 15px system-ui;text-align:center;margin-bottom:8px">${t}</div><div style="display:flex;gap:8px">${par.map(img).join('')}</div></div>`).join('')}</div></body>`);
   await montagem.waitForLoadState('load');
   mkdirSync(resolve('docs/capturas'), { recursive: true });
-  writeFileSync(resolve('docs/capturas/125-letra-cursiva.png'), await montagem.locator('#m').screenshot());
+  writeFileSync(resolve('docs/capturas/128-ler-letra-cursiva.png'), await montagem.locator('#m').screenshot());
   await montagem.close();
 } finally {
   await navegador.close();

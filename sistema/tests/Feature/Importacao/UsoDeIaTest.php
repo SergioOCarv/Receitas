@@ -116,7 +116,7 @@ class UsoDeIaTest extends TestCase
     #[DataProvider('custos')]
     public function test_custo_em_milionesimos_de_dolar(int $entrada, int $saida, int $custo): void
     {
-        $this->assertSame($custo, Preco::microdolares($entrada, $saida));
+        $this->assertSame($custo, Preco::microdolares('claude-haiku-5-5', $entrada, $saida));
     }
 
     public function test_video_com_fala_grava_as_duas_chamadas_da_pessoa(): void

@@ -53,6 +53,11 @@ class LerDeNovoTest extends TestCase
             {
                 throw new \LogicException('Link não é foto.');
             }
+
+            public function daManuscrita(array $paginas): LeituraDePaginas
+            {
+                throw new FalhaDeLeitura('Não deu para ler a letra.');
+            }
         });
     }
 

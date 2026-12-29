@@ -4,9 +4,9 @@ import InputError from '@/components/InputError.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ChevronLeft, LoaderCircle } from 'lucide-vue-next';
 
-const props = defineProps<{ cota: number; teto: string }>();
+const props = defineProps<{ cota: number; manuscritas: number; teto: string }>();
 
-const form = useForm({ cota_diaria: String(props.cota), teto_mensal: props.teto });
+const form = useForm({ cota_diaria: String(props.cota), cota_manuscritas: String(props.manuscritas), teto_mensal: props.teto });
 const salvar = () => form.put(route('admin.limites.salvar'));
 
 const formSaldo = useForm({ saldo: '' });
@@ -30,7 +30,7 @@ const campo =
 
             <h2 class="mb-1.5 font-titulo text-base">Limites</h2>
             <p class="mb-5 text-[15px] leading-snug text-bb-texto-suave">
-                Quem passa do limite recebe a receita como rascunho e pode ler de novo depois. Zero em qualquer um desliga a leitura automática.
+                Quem passa do limite recebe a receita como rascunho e pode ler de novo depois. Zero no primeiro ou no último desliga a leitura automática; no do meio, só a de letra cursiva.
             </p>
 
             <form class="flex flex-col gap-5" @submit.prevent="salvar">
@@ -40,9 +40,15 @@ const campo =
                     <InputError :message="form.errors.cota_diaria" />
                 </div>
                 <div class="grid gap-2">
+                    <label for="manuscritas" class="text-sm font-bold">Letra cursiva por pessoa por mês</label>
+                    <input id="manuscritas" v-model="form.cota_manuscritas" type="text" inputmode="numeric" maxlength="3" required autocomplete="off" :class="campo" />
+                    <p class="text-[13.5px] text-bb-texto-suave">Cada uma custa cerca de US$ 0,02, umas 20 vezes as outras.</p>
+                    <InputError :message="form.errors.cota_manuscritas" />
+                </div>
+                <div class="grid gap-2">
                     <label for="teto" class="text-sm font-bold">Teto do mês para todos, em dólares</label>
                     <input id="teto" v-model="form.teto_mensal" type="text" inputmode="decimal" maxlength="6" required autocomplete="off" :class="campo" />
-                    <p class="text-[13.5px] text-bb-texto-suave">Cada leitura custa cerca de US$ 0,001: com US$ 2,00, são umas 2.000 por mês.</p>
+                    <p class="text-[13.5px] text-bb-texto-suave">Cada leitura comum custa cerca de US$ 0,001: com US$ 2,00, são umas 2.000 por mês.</p>
                     <InputError :message="form.errors.teto_mensal" />
                 </div>
                 <button
