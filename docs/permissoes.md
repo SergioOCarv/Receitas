@@ -14,6 +14,7 @@ Nos exemplos, a **Ana** é dona do "Livro da família", a **Bia** é membro dele
 | Favoritar | Quem participa do livro (cada pessoa tem as próprias estrelas) | Quem não participa | os mesmos |
 | Editar | Quem responde pela receita, enquanto participa do livro | Os outros membros, inclusive o dono do livro (se o autor existe) | `so_o_autor_edita...`, `membro_nao_edita...`, `dono_do_livro_nao_edita...`, `autor_removido...`, `autor_que_saiu...` |
 | Ver a foto da página de que a receita foi lida e tocar em "Conferi" | Quem pode editar | Os outros membros (403; eles veem só o aviso) e quem não participa (404). A foto não tem endereço público | `a_pagina_so_abre...`, `conferi_tira_o_aviso...` (`ConferirReceitaTest`) |
+| Ver a foto original da receita em letra cursiva | Quem participa do livro; enquanto for rascunho, só quem pode editar | Quem não participa (404); no rascunho, os outros membros (403) | `LetraCursivaTest` |
 | Apagar (vai para a lixeira) | Quem responde pela receita, enquanto participa do livro | Os mesmos de "Editar" | os mesmos |
 | Tirar do livro (volta para o livro pessoal do autor) | Só o dono de um livro compartilhado, na receita de um membro | Os membros (403), quem não participa (404); o dono na receita dele mesmo (403: essa ele move) e na de autor removido (403: essa ele apaga); ninguém tira receita de um livro pessoal | `dono_do_livro_tira...`, `membro_nao_tira...`, `dono_nao_tira...`, `ninguem_tira...`; pelas telas, `TirarDoLivroTest` |
 | Mover para outro livro | Só o autor, para outro livro de que ele participa | Quem não é o autor; o autor, para um livro de que não participa ou para o mesmo livro | `o_autor_move...`, `mover_para_livro...`, `so_o_autor_move...`; pelas telas, `MoverTest` |
@@ -54,7 +55,7 @@ Quem sai ou é removido leva as receitas que criou, inclusive as da lixeira, par
 
 Leitura do link pela fila: até 30 por pessoa por dia e US$ 2 por mês para todos, ajustáveis na Administração. Pedido de conta bloqueada espera, sem gastar leitura nem IA. Quem perdeu o acesso ao livro escolhido recebe a receita no livro pessoal (`LerPedidoTest`).
 
-As fotos das páginas ficam numa pasta privada, sem endereço público.
+As fotos das páginas e as originais das receitas em letra cursiva ficam numa pasta privada, sem endereço público.
 
 ## Conta
 
@@ -63,7 +64,7 @@ As fotos das páginas ficam numa pasta privada, sem endereço público.
 | Indicar alguém, até 5 por dia | Quem entrou no app | Quem não entrou. O app não diz se o e-mail já tem conta, convite ou indicação: a resposta é sempre a mesma | `IndicarTest` |
 | Excluir a própria conta (na hora, com a senha) | Qualquer pessoa | O único administrador que consegue entrar (403) | `ExcluirContaTest` |
 
-Ao excluir a conta: o livro pessoal e a lixeira da pessoa somem, com as fotos; as receitas dela nos livros dos outros ficam como "autor removido"; cada livro compartilhado dela passa ao membro mais antigo ou, sem membros, é apagado com as receitas. Os pedidos de importação e as fotos das páginas também somem, assim como as indicações que ela fez e as que têm o e-mail dela. O convite que a pessoa aceitou é apagado, e os que ela enviou como administradora passam a outro administrador.
+Ao excluir a conta: o livro pessoal e a lixeira da pessoa somem, com as fotos; as receitas dela nos livros dos outros ficam como "autor removido", com a foto original das que são em letra cursiva; cada livro compartilhado dela passa ao membro mais antigo ou, sem membros, é apagado com as receitas. Os pedidos de importação e as fotos das páginas também somem, assim como as indicações que ela fez e as que têm o e-mail dela. O convite que a pessoa aceitou é apagado, e os que ela enviou como administradora passam a outro administrador.
 
 ## Administração
 

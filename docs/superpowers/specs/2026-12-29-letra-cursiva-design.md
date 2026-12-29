@@ -1,6 +1,6 @@
 # Receitas em letra cursiva (C-125)
 
-Situação: aguardando a aprovação do Sergio.
+Situação: aprovado pelo Sergio em 2026-12-29.
 
 ## Para quê
 

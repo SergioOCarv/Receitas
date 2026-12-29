@@ -80,6 +80,7 @@ node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "R
 node scripts/capturar-rascunho.mjs             # rascunho, "Ler de novo" e leituras em andamento (antes: usuario-teste.php criar; no Git Bash)
 node scripts/capturar-fotografar.mjs           # "Fotografar receita" (antes: o mesmo do capturar-livros, com o usuário recém-criado)
 node scripts/capturar-conferir.mjs             # aviso, página e "Conferi" (antes: usuario-teste.php criar; no Git Bash)
+node scripts/capturar-letra-cursiva.mjs        # receita manuscrita, foto original e filtro (antes: o mesmo do capturar-receita; no Git Bash)
 node scripts/capturar-administracao.mjs        # Administração (antes: usuario-teste.php criar e administracao-de-teste.php criar)
 node scripts/capturar-indicar.mjs              # indicar alguém e a lista de indicações (antes: o mesmo do capturar-administracao)
 node scripts/capturar-perguntas.mjs            # perguntas frequentes (antes: usuario-teste.php criar)
@@ -129,6 +130,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 - Limites da IA (passo 61): só o `App\Ia\Limites` decide se a leitura acontece (teto do mês antes da cota do dia; zero desliga). Os valores vêm de `Configuracao::atual()`, uma linha só, com os padrões no modelo. Avisos para captura: `leituras-de-teste.php limites`.
 - Fila da importação: `App\Jobs\LerPedido` (enviar só por `LerPedido::enviar`), que grava pela `App\Acoes\CriarReceitaDoPedido`. Leitor de link novo entra em `App\Leitura\Leitores::para`. O `bombocado:retomar-importacoes` (a cada 10 min) relê o que ficou parado. O `retry_after` da fila (240) tem de ser maior que o `--timeout` (180). Do link à receita, de verdade: `scripts/ensaio-importacao.sh <link>...` (gasta da API). Nos testes, `Queue::fake()` em quem cria pedido; `Http::preventStrayRequests()` vale para todos.
 - Foto de página (passo 55a): `LerPedido` prepara cada página com `App\Acoes\PrepararPagina` (em pé, até 2000 px, JPEG; troca a original no disco) e chama `ExtratorDeReceita::dasPaginas`, que devolve `App\Ia\LeituraDePaginas`. Um pedido de foto pode dar até 3 receitas, com `a_conferir` e `duvidas` (título deduzido e trechos), que a tela mostra no aviso (56b). Conferir de verdade: `scripts/dc.sh php ../scripts/conferir-ia.php <foto>[,<foto>]...` (gasta da API; fotos com nomes simples em `pesquisa/privado/teste`).
+- Letra cursiva (C-125): marca `receitas.letra_cursiva`, posta pela leitura ou no formulário; não é um tipo. As fotos são da receita (`fotos_originais`, arquivos em `paginas/originais`), copiadas do envio quando ela deixa de ser rascunho; só a `App\Acoes\GuardarFotosOriginais` grava, e o `forceDelete` da `Receita` as tira do disco. Quem vê: `ReceitaPolicy::verOriginal`. O filtro é sempre o último dos chips.
 - Fotografar receita (passo 56a): o "+" (`BotaoNovaReceita.vue`) abre "Escrever" e "Fotografar receita"; a tela é `pages/importacao/Fotografar.vue` e envia para a mesma rota do Compartilhar, com `livro_id` (é ele que faz voltar para a lista). Toda foto de página passa por `lib/reduzirFoto.ts` (2000 px) antes do envio; HEIC que o navegador não abre vai original.
 - Conferir a receita de foto (passo 56b): `ConferenciaController`, `AvisoDeConferencia.vue` e `PaginasDaReceita.vue`. As fotos das páginas ficam enquanto alguma receita do envio, mesmo na lixeira, for rascunho ou estiver por conferir; só o `PedidoDeImportacao::apagarPaginasSemUso()` decide, e quem muda isso o chama. Só a página já preparada (`pronta()`) sai para a tela.
 - E-mail: conta Gmail do app (SMTP, porta 465); envio pela fila; modelos em `sistema/resources/views/vendor/` (estão no Git de propósito); assunto ganha " - teste do docker" fora da produção; `bombocado:email-teste <e-mail>`.
@@ -187,9 +189,9 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Onde paramos
 
-- Data: 2026-12-28
-- Item: rodapé da imagem e troca do tema no meio da animação
-- Situação: tudo no ar (`e394757`), com o rodapé da imagem e a troca do tema no meio da animação. C-58, C-113 e C-124 testados pelo Sergio no celular. As receitas de teste da produção foram apagadas em 2026-12-28. A cópia do backup vai ao OneDrive sem avisos desde 27/12.
-- Próximo passo: conferir o C-107 no próximo reinício do notebook (em 20/12 o banco e o Funnel voltaram sozinhos) enquanto ele faz os testes no celular.
-- Bloqueio: do Sergio: testar "Tirar foto" e "Conferi" no celular; 3 fotos do C-55a em `pesquisa/privado/fotos` (cursiva, tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-74 (convidar as pessoas).
+- Data: 2026-12-29
+- Item: C-125 (receitas em letra cursiva)
+- Situação: pronto e testado no Docker de testes, sem push nem publicação. Capturas em `docs/capturas/125-letra-cursiva.png`.
+- Próximo passo: o Sergio aprovar as telas e a resposta nova das perguntas frequentes; depois, push, publicar e testar no celular. No próximo reinício do notebook, conferir o C-107.
+- Bloqueio: do Sergio: testar "Conferi" no celular; 2 fotos do C-55a em `pesquisa/privado/fotos` (tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-74 (convidar as pessoas).
 - Prazos: chave da API vence em 01/07/2027.
