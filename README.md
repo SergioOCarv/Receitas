@@ -4,7 +4,7 @@
 
 Um livro de receitas para o celular Android. Viu uma receita no Instagram, no YouTube ou num site? Toque em **Compartilhar → Bom Bocado** e pronto: o app lê o link, monta a receita com ingredientes e modo de preparo, escolhe os tipos (quente, gelado, assado, bebida…) e guarda no seu livro. Sem formulário e sem perguntas.
 
-> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias), favoritar, buscar por nome ou ingrediente e filtrar por tipo, favoritas e rascunhos. A tela fica ligada enquanto a receita está aberta. Também dá para criar livros compartilhados e pôr neles quem já tem conta. As receitas podem mudar de livro ou ser copiadas para um livro próprio, e cada pessoa pode excluir a própria conta. Testado em celular Android. Um post do Instagram, um vídeo do YouTube ou uma página de receita mandados pelo Compartilhar do Android viram receita sozinhos, com a foto. Fotos de páginas impressas (revista, livro, folheto) também, até 4 por envio; letra à mão ainda não. A receita lida de foto chega com um aviso para conferir as quantidades, com a página aberta ao lado dos ingredientes. O botão laranja transforma a receita em imagem para mandar no WhatsApp. As receitas já abertas continuam no celular quando a internet cai, e o servidor faz um backup por dia. Falta terminar os testes no celular antes de convidar as primeiras pessoas. O andamento está no [roteiro](#roteiro) abaixo.
+> **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias), favoritar, buscar por nome ou ingrediente e filtrar por tipo, favoritas e rascunhos. A tela fica ligada enquanto a receita está aberta. Também dá para criar livros compartilhados e pôr neles quem já tem conta. As receitas podem mudar de livro ou ser copiadas para um livro próprio, e cada pessoa pode excluir a própria conta. Testado em celular Android. Um post do Instagram, um vídeo do YouTube ou uma página de receita mandados pelo Compartilhar do Android viram receita sozinhos, com a foto. Fotos de páginas impressas (revista, livro, folheto) também, até 4 por envio, e receitas escritas à mão, com a foto original guardada junto. A receita lida de foto chega com um aviso para conferir as quantidades, com a página aberta ao lado dos ingredientes. O botão laranja transforma a receita em imagem para mandar no WhatsApp. As receitas já abertas continuam no celular quando a internet cai, e o servidor faz um backup por dia. Falta convidar as primeiras pessoas. O andamento está no [roteiro](#roteiro) abaixo.
 
 ![Telas do Bom Bocado nos temas claro e escuro](docs/prototipos/telas-bom-bocado.png)
 
@@ -151,7 +151,7 @@ O trabalho está dividido em 12 fases e 77 passos pequenos, cada um feito e test
 | 4 | Receitas feitas à mão, com foto | Concluída |
 | 5 | Lista, busca e filtros | Concluída |
 | 6 | Livros compartilhados e exclusão de conta | Concluída |
-| 7 | Adicionar receitas pelo Compartilhar do Android | Pronta, em teste no celular |
+| 7 | Adicionar receitas pelo Compartilhar do Android | Concluída |
 | 8 | Limites de uso da IA, avisos e indicações | Concluída |
 | 9 | Compartilhar a receita como imagem | Concluída |
 | 10 | Uso sem internet | Concluída |

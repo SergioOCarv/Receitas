@@ -22,6 +22,7 @@ CLAUDE.md        este arquivo
 .gitignore
 docs/
   CHECKLIST.md   andamento (códigos C-nn; C-33 = passo 33)
+  VENCIMENTOS.md o que vence (nunca a chave)
   permissoes.md  tabela de quem pode o quê
   superpowers/specs/   design aprovado
   superpowers/plans/   plano passo a passo
@@ -147,7 +148,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 ## Para a Fase 7 (resultado da Fase 0)
 
-- Foto de página impressa: vai direto para o Haiku, até 4 por chamada, cerca de US$ 0,0011 a 0,0015 por receita (`pesquisa/relatorio-foto.md`, script `pesquisa/extrair-foto.mjs`). Letra cursiva e HEIC ainda sem teste.
+- Foto de página impressa: vai direto para o Haiku, até 4 por chamada, cerca de US$ 0,0011 a 0,0015 por receita (`pesquisa/relatorio-foto.md`, script `pesquisa/extrair-foto.mjs`). HEIC ainda sem teste.
 - O formulário de receita já tem "Salvar rascunho" e "Salvar como receita"; o segundo tira do rascunho e apaga o `motivo_rascunho`.
 - Instagram só se lê com navegador sem tela; Short do YouTube só com `yt-dlp` (`pesquisa/relatorio-leitura.md`).
 - Haiku 5.5 (`claude-haiku-5-5`) com saída estruturada extraiu 9/9 receitas, cerca de US$ 0,0009 cada (`pesquisa/relatorio-ia.md`); no app, usar o SDK oficial PHP.
@@ -190,8 +191,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-29
-- Item: nenhum em andamento (o último foi o C-128, leitura de letra cursiva)
-- Situação: C-125 a C-128 fechados, publicados e testados no celular.
-- Próximo passo: o Sergio escolher o próximo item do checklist. No próximo reinício do notebook, conferir o C-107.
-- Bloqueio: do Sergio: 2 fotos do C-55a em `pesquisa/privado/fotos` (tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-74 (convidar as pessoas).
-- Prazos: chave da API vence em 01/07/2027.
+- Item: nenhum em andamento (o último foi o C-55a, leitura de foto de página impressa)
+- Situação: C-55a e C-125 a C-128 fechados; o app publicado está em dia com o código.
+- Próximo passo: o Sergio convidar as primeiras pessoas (C-74). No próximo reinício do notebook, conferir o C-107.
+- Bloqueio: do Sergio: C-74 (convites) e C-121 (receitas com fotos que possam ser públicas).
+- Prazos: chave da API vence em 01/07/2027 (`docs/VENCIMENTOS.md`).

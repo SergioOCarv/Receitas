@@ -1,20 +1,21 @@
 # Checklist do projeto Bom Bocado (Receitas)
 
+Padrão: v2
+
+Marcas: `[ ]` a fazer, `[~]` em andamento, `[t]` em testes, `[!]` impedida, `[x]` concluída.
+
 O detalhe de cada passo está em `docs/superpowers/plans/2026-11-27-bom-bocado.md`.
 
 Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-99` são os passos do plano (`C-33` = passo 33). `C-101` em diante são itens fora da numeração do plano. 🙋 = passo do Sergio. Para continuar: diga "faça o passo N".
 
 ## A fazer
 
-### Fase 7 – Adicionar pelo Compartilhar
-- [ ] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, publicado em 2026-12-26; a foto enviada em 24/12 virou receita na produção; letra cursiva testada pelo Sergio no app em 2026-12-29: avisou que não lê, como previsto; falta conferir com 2 fotos novas: tremida ou escura, e direto da câmera)
-
 ### Fase 11 – Backup, segurança e lançamento
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
-- [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
-- [ ] C-121 Capturas reais no README, no lugar do protótipo (precisa de receitas com fotos de verdade que possam ser públicas)
+- [t] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
+- [!] C-121 Capturas reais no README, no lugar do protótipo (precisa de receitas com fotos de verdade que possam ser públicas)
 
 ## Concluídas
 
@@ -105,6 +106,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-116 Porteiro: a única saída do `leitor` para a internet, com lista de sites – 2026-12-26, `428a013`, publicado
 - [x] C-54 Leitor do Instagram – 2026-12-26, `ef03058` (contêiner `leitor`), publicado
 - [x] C-55 Chamada ao Claude Haiku – 2026-12-26, `150b0d6` (10 textos reais conferidos, cerca de US$ 0,0007 cada)
+- [x] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, publicado em 2026-12-26; a foto enviada em 24/12 virou receita na produção; letra cursiva testada pelo Sergio no app em 2026-12-29: avisou que não lê, como previsto; lida desde o C-128; em 2026-12-29, duas fotos novas do Sergio, uma desfocada e uma nítida, lidas sem erro) – 2026-12-29, `0e1d8a4`
 - [x] C-56 Tudo junto na fila – 2026-12-26, `07f572a` (links do Instagram; publicado; o post enviado em 24/12 virou receita na produção. Fotos: C-55a; YouTube: C-53)
 - [x] C-56a "Fotografar receita" no "+" – 2026-12-26, `e8eb2b3` (botões da opção 3, tela da opção 1; publicado em 2026-12-26; falta o Sergio testar a câmera)
 - [x] C-56b Conferir a receita lida de uma foto – 2026-12-26, `5ffb1a9` (opção 1; publicado em 2026-12-26; falta o Sergio testar no celular)
