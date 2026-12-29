@@ -13,7 +13,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
-- [ ] C-126 Botão de compartilhar dentro da foto original da receita em letra cursiva (pedido do Sergio, 2026-12-29)
+- [ ] C-126 Botão de compartilhar dentro da foto original da receita em letra cursiva (pedido do Sergio, 2026-12-29; código em `26ff6a3`, aprovado e publicado em 2026-12-29; falta o Sergio testar no celular)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 - [ ] C-121 Capturas reais no README, no lugar do protótipo (precisa de receitas com fotos de verdade que possam ser públicas)
 
