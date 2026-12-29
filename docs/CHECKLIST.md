@@ -15,7 +15,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fora do plano
 - [t] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
-- [ ] C-129 Borda branca fina no botão de compartilhar (pedido do Sergio, 2026-12-29: o botão laranja some na capa laranja das receitas do tipo "Quente" sem foto)
+- [t] C-129 Borda branca fina no botão de compartilhar (pedido do Sergio, 2026-12-29: o botão laranja some na capa laranja das receitas do tipo "Quente" sem foto)
 
 ## Concluídas
 

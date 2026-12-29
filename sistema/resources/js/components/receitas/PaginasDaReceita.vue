@@ -132,7 +132,7 @@ const dica = computed(() =>
                 <button
                     v-if="soAFoto"
                     type="button"
-                    class="absolute right-[68px] top-3 grid h-11 w-11 place-items-center rounded-full bg-bb-laranja text-white"
+                    class="absolute right-[68px] top-3 grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-white bg-bb-laranja text-white"
                     aria-label="Compartilhar a foto"
                     :aria-busy="buscando"
                     @click="compartilhar"
