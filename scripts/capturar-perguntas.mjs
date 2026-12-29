@@ -40,7 +40,7 @@ try {
   await fotografar('Minha conta');
   await pagina.getByRole('link', { name: 'Perguntas frequentes' }).tap();
   await pergunta('Funciona no iPhone?').waitFor();
-  conferir((await pagina.locator('[data-pergunta]').count()) === 16 && !(await abertas()).length, '16 perguntas, todas fechadas');
+  conferir((await pagina.locator('[data-pergunta]').count()) === 17 && !(await abertas()).length, '17 perguntas, todas fechadas');
   await fotografar('Só as perguntas');
 
   await pergunta('Como adiciono uma receita').tap();

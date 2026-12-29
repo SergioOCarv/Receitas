@@ -1,5 +1,5 @@
 <!--
-Perguntas frequentes do app, aprovadas pelo Sergio em 2026-12-26. Para mudar, edite aqui e publique.
+Perguntas frequentes do app, aprovadas pelo Sergio em 2026-12-26 (letra cursiva: 2026-12-29). Para mudar, edite aqui e publique.
 Cada pergunta começa com "## ". Linha em branco separa os parágrafos. Só texto simples: negrito e links não funcionam.
 A linha "[botão: indicar]" põe o botão "Indicar alguém" no fim da resposta.
 -->
@@ -15,6 +15,12 @@ Para uma receita de revista ou livro, toque no "+" e em "Fotografar receita".
 O app não conseguiu ler tudo. Às vezes o post é privado, o vídeo não explica a receita ou o site não deixa ler. O motivo aparece quando você abre o rascunho.
 
 Toque em "Ler de novo", se o botão aparecer, ou em "Completar rascunho" para escrever o que falta.
+
+## Posso guardar uma receita escrita à mão?
+
+Sim. Toque no "+", em "Fotografar receita" e tire a foto. O app ainda não lê letra cursiva, então ela chega como rascunho. Toque em "Completar rascunho", dê um título e salve como receita.
+
+A foto fica no botão "Ver a receita original". Para achar essas receitas depois, use o filtro "Letra cursiva", o último da lista.
 
 ## Como encontro uma receita por ingrediente?
 
