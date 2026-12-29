@@ -82,7 +82,7 @@ node scripts/capturar-ajustes.mjs              # porções e tempo, câmera e "R
 node scripts/capturar-rascunho.mjs             # rascunho, "Ler de novo" e leituras em andamento (antes: usuario-teste.php criar; no Git Bash)
 node scripts/capturar-fotografar.mjs           # "Fotografar receita" (antes: o mesmo do capturar-livros, com o usuário recém-criado)
 node scripts/capturar-conferir.mjs             # aviso, página e "Conferi" (antes: usuario-teste.php criar; no Git Bash)
-node scripts/capturar-letra-cursiva.mjs        # receita manuscrita, foto original e filtro (antes: o mesmo do capturar-receita; no Git Bash)
+node scripts/capturar-letra-cursiva.mjs        # receita manuscrita, foto original e filtro (antes: o mesmo do capturar-receita e administracao-de-teste.php criar; no Git Bash)
 node scripts/capturar-administracao.mjs        # Administração (antes: usuario-teste.php criar e administracao-de-teste.php criar)
 node scripts/capturar-indicar.mjs              # indicar alguém e a lista de indicações (antes: o mesmo do capturar-administracao)
 node scripts/capturar-perguntas.mjs            # perguntas frequentes (antes: usuario-teste.php criar)
