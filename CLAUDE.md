@@ -191,7 +191,7 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 
 - Data: 2026-12-29
 - Item: C-125 (receitas em letra cursiva)
-- Situação: pronto e testado no Docker de testes, sem push nem publicação. Capturas em `docs/capturas/125-letra-cursiva.png`.
-- Próximo passo: o Sergio aprovar as telas e a resposta nova das perguntas frequentes; depois, push, publicar e testar no celular. No próximo reinício do notebook, conferir o C-107.
+- Situação: aprovado e publicado em 2026-12-29 (`028e1e9`); falta o teste do Sergio no celular.
+- Próximo passo: o Sergio fotografar uma receita manuscrita no celular, salvar e abrir "Ver a receita original"; depois, fechar o C-125. No próximo reinício do notebook, conferir o C-107.
 - Bloqueio: do Sergio: testar "Conferi" no celular; 2 fotos do C-55a em `pesquisa/privado/fotos` (tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-74 (convidar as pessoas).
 - Prazos: chave da API vence em 01/07/2027.
