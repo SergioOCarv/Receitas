@@ -193,8 +193,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-29
-- Item: nenhum em andamento (o último foi o C-121, telas reais no README)
-- Situação: C-55a, C-121 e C-125 a C-128 fechados; o app publicado está em dia com o código.
-- Próximo passo: o Sergio convidar as primeiras pessoas (C-74) e ver a borda do botão de compartilhar no celular (C-129, publicado). No próximo reinício do notebook, conferir o C-107.
+- Item: nenhum em andamento (o último foi o C-129, borda no botão de compartilhar)
+- Situação: C-55a, C-121 e C-125 a C-129 fechados; o app publicado está em dia com o código.
+- Próximo passo: o Sergio convidar as primeiras pessoas (C-74). No próximo reinício do notebook, conferir o C-107.
 - Bloqueio: do Sergio: C-74 (convites).
 - Prazos: chave da API vence em 01/07/2027 (`docs/VENCIMENTOS.md`).
