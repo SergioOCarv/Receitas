@@ -190,8 +190,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-29
-- Item: C-126 (compartilhar a foto da receita em letra cursiva)
-- Situação: C-125 fechado, testado no celular. C-126 aprovado e publicado em 2026-12-29 (`26ff6a3`); falta o teste no celular.
-- Próximo passo: o Sergio enviar uma foto pelo botão, no celular; depois, fechar o C-126. No próximo reinício do notebook, conferir o C-107.
+- Item: C-127 (testar a leitura de letra cursiva pela IA)
+- Situação: C-125 e C-126 fechados, publicados e testados no celular. O C-127 é só pesquisa: o app não muda.
+- Próximo passo: o Sergio pôr fotos em `pesquisa/privado/cursiva`; depois, ler com a IA e comparar quantidade por quantidade. No próximo reinício do notebook, conferir o C-107.
 - Bloqueio: do Sergio: testar "Conferi" no celular; 2 fotos do C-55a em `pesquisa/privado/fotos` (tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-74 (convidar as pessoas).
 - Prazos: chave da API vence em 01/07/2027.
