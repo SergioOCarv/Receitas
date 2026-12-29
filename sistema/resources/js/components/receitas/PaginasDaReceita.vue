@@ -2,8 +2,12 @@
 // A foto da página em cima e o que foi lido dela embaixo, para comparar sem trocar de tela (passo 56b).
 // No rascunho sem nada lido, a foto ocupa a tela toda.
 import ListaDeIngredientes from '@/components/receitas/ListaDeIngredientes.vue';
+import { compartilharImagens } from '@/lib/compartilharImagens';
+import { buscarFotos } from '@/lib/fotosOriginais';
+import { nomeDoArquivo } from '@/lib/imagemDaReceita';
+import { barrado } from '@/lib/semInternet';
 import type { ReceitaCompleta } from '@/types/receitas';
-import { Check, LoaderCircle, X } from 'lucide-vue-next';
+import { Check, LoaderCircle, Share2, X } from 'lucide-vue-next';
 import { DialogClose, DialogContent, DialogPortal, DialogRoot, DialogTitle } from 'radix-vue';
 import { computed, ref, watch } from 'vue';
 
@@ -12,13 +16,39 @@ const props = defineProps<{
     receita: ReceitaCompleta;
     /** Esperando a resposta do "Conferi". */
     enviando?: boolean;
-    /** A foto da receita em letra cursiva (C-125): ocupa a tela toda, sem o que foi digitado e sem "Conferi". */
+    /** A foto da receita em letra cursiva (C-125): ocupa a tela toda, sem o que foi digitado e sem "Conferi", e pode ser compartilhada. */
     soAFoto?: boolean;
 }>();
 
 defineEmits<{ conferi: [] }>();
 
 const aberta = defineModel<boolean>('aberta', { required: true });
+
+// Compartilhar a foto (C-126). Como na imagem da receita, o Android pode pedir um segundo toque.
+const buscando = ref(false);
+const aviso = ref('');
+let prontas: File[] | null = null;
+async function compartilhar() {
+    if (buscando.value || (!prontas && barrado())) return;
+    buscando.value = true;
+    aviso.value = '';
+    try {
+        const insistindo = prontas !== null;
+        const fotos = prontas ?? (await buscarFotos(props.paginas, nomeDoArquivo(props.receita.titulo)));
+        prontas = null;
+        const resultado = await compartilharImagens(fotos, insistindo);
+        if (resultado === 'tocar-de-novo') {
+            prontas = fotos;
+            aviso.value = 'A foto está pronta. Toque de novo no botão de compartilhar.';
+        } else if (resultado === 'baixado') {
+            aviso.value = fotos.length > 1 ? 'Fotos baixadas. Elas estão nos downloads do aparelho.' : 'Foto baixada. Ela está nos downloads do aparelho.';
+        }
+    } catch {
+        aviso.value = 'Não consegui abrir a foto. Tente de novo.';
+    } finally {
+        buscando.value = false;
+    }
+}
 
 const temTexto = computed(() => !props.soAFoto && (props.receita.ingredientes.length > 0 || props.receita.passos.length > 0));
 const atual = ref(0);
@@ -27,6 +57,8 @@ const ampliada = ref<number | null>(null);
 watch(aberta, () => {
     atual.value = 0;
     ampliada.value = null;
+    aviso.value = '';
+    prontas = null;
 });
 
 function deslizou(evento: Event) {
@@ -94,6 +126,20 @@ const dica = computed(() =>
                     </div>
                 </div>
 
+                <div v-if="soAFoto" role="status" class="pointer-events-none absolute inset-x-3 top-[68px]">
+                    <p v-if="aviso" class="mx-auto max-w-[520px] rounded-xl bg-bb-campo px-4 py-3 text-[15px] font-medium">{{ aviso }}</p>
+                </div>
+                <button
+                    v-if="soAFoto"
+                    type="button"
+                    class="absolute right-[68px] top-3 grid h-11 w-11 place-items-center rounded-full bg-bb-laranja text-white"
+                    aria-label="Compartilhar a foto"
+                    :aria-busy="buscando"
+                    @click="compartilhar"
+                >
+                    <LoaderCircle v-if="buscando" class="h-5 w-5 animate-spin" />
+                    <Share2 v-else class="h-5 w-5" />
+                </button>
                 <DialogClose class="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-black/70 text-white" aria-label="Fechar">
                     <X class="h-6 w-6" />
                 </DialogClose>

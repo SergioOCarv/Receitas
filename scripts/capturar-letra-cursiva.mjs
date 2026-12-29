@@ -37,6 +37,16 @@ try {
   await papel.close();
 
   const celular = await navegador.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'pt-BR', colorScheme: 'light' });
+  // O Compartilhar do Android, simulado.
+  await celular.addInitScript(() => {
+    window.recebidas = [];
+    window.recusa = null;
+    navigator.canShare = () => true;
+    navigator.share = async ({ files }) => {
+      if (window.recusa) throw new DOMException('simulado', window.recusa);
+      window.recebidas = files;
+    };
+  });
   const pagina = await celular.newPage();
   pagina.setDefaultTimeout(15000);
   const erros = [];
@@ -95,6 +105,16 @@ try {
   await imagem.waitFor();
   conferir(await imagem.evaluate(async (img) => (await img.decode(), img.naturalWidth > 0)), 'a foto original abre');
   await fotografar('4. "Ver a receita original"');
+  await pagina.evaluate(() => (window.recusa = 'NotAllowedError'));
+  await botao('Compartilhar a foto').tap();
+  await pagina.getByText('Toque de novo no botão').waitFor();
+  await fotografar('5. Se o Android pedir outro toque');
+  await pagina.evaluate(() => (window.recusa = null));
+  await botao('Compartilhar a foto').tap();
+  await pagina.waitForFunction(() => window.recebidas.length === 1);
+  const enviada = await pagina.evaluate(async () => ({ nome: window.recebidas[0].name, largura: (await createImageBitmap(window.recebidas[0])).width }));
+  conferir(enviada.nome === 'bolo-da-lucia.jpg' && enviada.largura > 1000, 'o Compartilhar recebe a foto inteira, com o nome da receita');
+  conferir(await pagina.getByText('Toque de novo no botão').count() === 0, 'o aviso some depois de compartilhar');
   await botao('Aproximar a página 1').tap();
   await botao('Afastar a página 1').waitFor();
   await botao('Fechar').tap();
@@ -106,7 +126,7 @@ try {
   await pagina.waitForURL((u) => u.searchParams.get('cursiva') === '1');
   await pagina.waitForLoadState('networkidle');
   conferir((await pagina.locator('a:has(b) b').allInnerTexts()).join() === 'Bolo da Lúcia', 'o filtro mostra só a manuscrita');
-  await fotografar('5. Filtro "Letra cursiva"');
+  await fotografar('6. Filtro "Letra cursiva"');
   if (erros.length) throw new Error(`Erros na página: ${erros.join(' | ')}`);
   await pagina.close();
   await celular.close();

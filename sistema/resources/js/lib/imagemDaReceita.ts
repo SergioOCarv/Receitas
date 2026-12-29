@@ -115,7 +115,7 @@ function desenhar(pagina: Pagina, foto: HTMLImageElement | null, marca: HTMLImag
 }
 
 /** "Pão de queijo" vira "pao-de-queijo". */
-function nomeDoArquivo(titulo: string): string {
+export function nomeDoArquivo(titulo: string): string {
     const nome = titulo.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     return nome.replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-|-$/g, '') || 'receita';
 }

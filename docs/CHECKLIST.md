@@ -13,7 +13,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
-- [ ] C-125 Receitas em letra cursiva: guardar a foto original, marca e filtro (desenho em `docs/superpowers/specs/2026-12-29-letra-cursiva-design.md`, código em `9b74d6d`; telas e texto aprovados pelo Sergio e publicado em 2026-12-29, `028e1e9`; falta o Sergio testar no celular)
+- [ ] C-126 Botão de compartilhar dentro da foto original da receita em letra cursiva (pedido do Sergio, 2026-12-29)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 - [ ] C-121 Capturas reais no README, no lugar do protótipo (precisa de receitas com fotos de verdade que possam ser públicas)
 
@@ -134,6 +134,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-72 Ensaio de restauração – 2026-12-26 (aprovado: 25 tabelas, 8 receitas, 12 fotos; `scripts/ensaio-restauracao.sh`)
 - [x] C-73a FAQ (perguntas frequentes) – 2026-12-26, `f821c0a` (respostas aprovadas pelo Sergio; publicado em `cc16bde`)
 - [x] C-73 Revisão de segurança e README – 2026-12-26, `f2c3fd8` (publicado em `b749fb4`)
+- [x] C-125 Receitas em letra cursiva: foto original guardada, marca e filtro – 2026-12-29, `9b74d6d` (desenho em `docs/superpowers/specs/2026-12-29-letra-cursiva-design.md`; publicado em `028e1e9` e testado no celular pelo Sergio)
 - [x] C-122 Partes da receita como subtítulo dos ingredientes – 2026-12-28, `cf5c146` (em "Editar", a parte é uma linha com dois-pontos; publicado em `cc16bde`)
 - [x] C-123 Aviso de preparo incompleto, e no YouTube a fala também nesse caso – 2026-12-28, `cf5c146` (publicado em `cc16bde`)
 - [x] C-119 Avisos enviados apagados 30 dias depois do envio – 2026-12-28 (no `enviar-avisos.sh`; ligado na tarefa do notebook)
