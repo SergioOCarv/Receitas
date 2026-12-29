@@ -15,7 +15,6 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 
 ### Fora do plano
 - [t] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
-- [~] C-121 Capturas reais no README, no lugar do protótipo (telas montadas por `scripts/capturar-readme.mjs`; falta o Sergio escolher as fotos de banco gratuito)
 - [ ] C-129 Borda branca fina no botão de compartilhar (pedido do Sergio, 2026-12-29: o botão laranja some na capa laranja das receitas do tipo "Quente" sem foto)
 
 ## Concluídas
@@ -140,6 +139,7 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 - [x] C-126 Botão de compartilhar dentro da foto original da receita em letra cursiva – 2026-12-29, `26ff6a3` (publicado e testado no celular pelo Sergio)
 - [x] C-127 Teste de leitura de letra cursiva pela IA – 2026-12-29 (`pesquisa/relatorio-cursiva.md`: o Haiku erra, o Sonnet acertou a foto testada, conferida pelo Sergio; ele decidiu ler com o Sonnet)
 - [x] C-128 Ler letra cursiva com o Sonnet, com conferência e até 10 por mês por usuário (desenho em `docs/superpowers/specs/2026-12-29-ler-letra-cursiva-design.md`), testado no celular pelo Sergio – 2026-12-29, `e1b669b`
+- [x] C-121 Telas reais no README, no lugar do protótipo (`scripts/capturar-readme.mjs`; fotos do Pexels, aprovadas pelo Sergio) – 2026-12-29, no commit "Telas reais no README"
 - [x] C-122 Partes da receita como subtítulo dos ingredientes – 2026-12-28, `cf5c146` (em "Editar", a parte é uma linha com dois-pontos; publicado em `cc16bde`)
 - [x] C-123 Aviso de preparo incompleto, e no YouTube a fala também nesse caso – 2026-12-28, `cf5c146` (publicado em `cc16bde`)
 - [x] C-119 Avisos enviados apagados 30 dias depois do envio – 2026-12-28 (no `enviar-avisos.sh`; ligado na tarefa do notebook)

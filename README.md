@@ -6,9 +6,9 @@ Um livro de receitas para o celular Android. Viu uma receita no Instagram, no Yo
 
 > **Situação:** em construção. No app publicado já dá para entrar por convite, escrever uma receita com foto, editar, apagar (e restaurar em até 30 dias), favoritar, buscar por nome ou ingrediente e filtrar por tipo, favoritas e rascunhos. A tela fica ligada enquanto a receita está aberta. Também dá para criar livros compartilhados e pôr neles quem já tem conta. As receitas podem mudar de livro ou ser copiadas para um livro próprio, e cada pessoa pode excluir a própria conta. Testado em celular Android. Um post do Instagram, um vídeo do YouTube ou uma página de receita mandados pelo Compartilhar do Android viram receita sozinhos, com a foto. Fotos de páginas impressas (revista, livro, folheto) também, até 4 por envio, e receitas escritas à mão, com a foto original guardada junto. A receita lida de foto chega com um aviso para conferir as quantidades, com a página aberta ao lado dos ingredientes. O botão laranja transforma a receita em imagem para mandar no WhatsApp. As receitas já abertas continuam no celular quando a internet cai, e o servidor faz um backup por dia. Falta convidar as primeiras pessoas. O andamento está no [roteiro](#roteiro) abaixo.
 
-![Telas do Bom Bocado nos temas claro e escuro](docs/prototipos/telas-bom-bocado.png)
+![Quatro telas do Bom Bocado: a lista, um sorvete de limão, uma farofa no tema escuro e a imagem para compartilhar](docs/telas/bom-bocado.png)
 
-*Protótipo aprovado: lista de receitas, tela da receita e imagem para compartilhar, nos temas claro e escuro.*
+*Telas do app: lista de receitas, receita no tema claro, receita no tema escuro e imagem para compartilhar. As receitas são exemplos. Fotos: [Anfel Lanane](https://www.pexels.com/photo/18024092/) e [Daniel Duarte](https://www.pexels.com/photo/16976659/), no Pexels.*
 
 ## O que o app faz
 
@@ -132,6 +132,7 @@ docs/
   superpowers/specs/   design aprovado (o que o app faz e por quê)
   superpowers/plans/   plano de implementação, passo a passo
   prototipos/          protótipos visuais (HTML e PNG)
+  telas/               telas do app, com receitas de exemplo
   CHECKLIST.md         andamento de cada passo
 pesquisa/              testes de viabilidade da Fase 0 (scripts e relatórios)
 sistema/               o app Laravel (a partir da Fase 1)

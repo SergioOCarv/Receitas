@@ -4,6 +4,8 @@
 //      "criar livros" acrescenta o livro compartilhado "Família", para o seletor de livro.
 //      "criar dono" acrescenta o livro "Domingo", do usuário de teste, com uma receita da Bia (passo 46).
 //      "criar muitas" acrescenta 45 receitas mais antigas, para o "Ver mais" (C-115).
+//      "criar readme" deixa só as duas receitas das telas do README, que é público (C-121). As fotos vêm de
+//      pesquisa/privado/readme (farofa.png e sorvete.png), fora do Git; sem elas, fica a capa colorida.
 //      "criar partes" acrescenta um pavê com partes e um mousse com o preparo incompleto (C-122 e C-123).
 // Antes: scripts/dc.sh php ../scripts/usuario-teste.php criar
 // As "fotos" são degradês gerados aqui, só para ver o tamanho e o corte das miniaturas.
@@ -61,6 +63,33 @@ if ($acao === 'apagar') {
 }
 if ($acao !== 'criar') {
     exit("Uso: php ../scripts/receitas-de-teste.php criar|apagar\n");
+}
+
+if (($argv[2] ?? '') === 'readme') {
+    $usuario->forceFill(['name' => 'Ana'])->save();
+    foreach ([
+        ['titulo' => 'Farofa salgada', 'tipos' => ['quente', 'salgado', 'acompanhamento'], 'tempo' => '10 min',
+            'ingredientes' => "50 g de manteiga\n1 paio picado\n50 g de bacon\n1 tomate picado\n1 cebola pequena picada\n½ pimentão picado\n50 g de azeitonas fatiadas\nSalsinha\nFarinha de milho amarela\nSal",
+            'passos' => "Doure o paio e o bacon na manteiga, no micro-ondas, por 4 minutos em potência alta.\nAcrescente os vegetais, as azeitonas e a salsinha, mexa e cozinhe por mais 3 minutos.\nPor fim, misture a farinha de milho e acerte o sal."],
+        ['titulo' => 'Sorvete de limão', 'tipos' => ['gelado', 'sobremesa', 'doce'], 'porcoes' => '6 porções', 'tempo' => '4 h 10 min',
+            'ingredientes' => "1 lata de leite condensado\n½ xícara (chá) de suco de limão\n1 colher (chá) de raspas de casca de limão\n1 pote de iogurte natural integral\nRaspas de limão para decorar",
+            'passos' => "Bata tudo no liquidificador até virar um creme liso.\nPonha num pote tampado e deixe no freezer por umas 2 horas, até começar a firmar.\nMexa bem com uma colher e volte ao freezer por mais 2 horas.\nSirva em taças, com raspas de limão por cima."],
+    ] as $n => $dados) {
+        $receita = (new Receita)->forceFill(['livro_id' => $livro->id, 'autor_id' => $usuario->id, 'created_at' => now()->addSeconds($n)]);
+        app(App\Acoes\SalvarReceita::class)->executar($receita, $dados);
+
+        $original = __DIR__ . '/../pesquisa/privado/readme/' . ['farofa', 'sorvete'][$n] . '.png';
+        if (is_file($original)) {
+            $imagem = new Imagick($original);
+            $imagem->setImageFormat('jpeg');
+            $disco->put($foto = "receitas/{$receita->id}-exemplo.jpg", $imagem->getImageBlob());
+            $imagem->cropThumbnailImage(240, 240);
+            $disco->put($mini = "receitas/{$receita->id}-exemplo-mini.jpg", $imagem->getImageBlob());
+            $receita->forceFill(['foto' => $foto, 'foto_miniatura' => $mini])->save();
+        }
+    }
+    $usuario->favoritos()->attach($receita);
+    exit("As duas receitas do README foram criadas.\n");
 }
 
 // título, tipos (o primeiro é o principal), cores do degradê da "foto" (null = sem foto), favorita, rascunho

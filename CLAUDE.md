@@ -27,6 +27,7 @@ docs/
   superpowers/specs/   design aprovado
   superpowers/plans/   plano passo a passo
   prototipos/    protótipos visuais (HTML + PNG); aprovados: telas-bom-bocado e icones-bom-bocado (B)
+  telas/         imagem do README, feita por capturar-readme.mjs (pública: só dados e fotos que possam ser publicados)
   capturas/      capturas para o Sergio conferir (fora do Git)
 pesquisa/        testes descartáveis da Fase 0 (privado/ fica fora do Git)
 sistema/         app Laravel (endereço de testes: http://localhost:8085/receitas)
@@ -89,6 +90,7 @@ node scripts/capturar-imagem.mjs               # a imagem 9:16 da receita (antes
 node scripts/capturar-compartilhar-imagem.mjs  # o botão de compartilhar, com o Android simulado (antes: o mesmo do capturar-receita)
 node scripts/conferir-sem-internet.mjs         # receitas guardadas, com a rede cortada (antes: o mesmo do capturar-receita)
 node scripts/conferir-aviso-sem-internet.mjs   # faixa e recados, com a rede cortada (antes: o mesmo do capturar-receita)
+node scripts/capturar-readme.mjs               # telas do README (antes: usuario-teste.php criar e receitas-de-teste.php criar readme)
 scripts/ensaio-restauracao.sh                  # restaura a cópia mais nova da produção no Docker de testes, confere e apaga (15 s)
 node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sistema/resources/icone/*.svg
 
@@ -191,8 +193,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-29
-- Item: nenhum em andamento (o último foi o C-55a, leitura de foto de página impressa)
-- Situação: C-55a e C-125 a C-128 fechados; o app publicado está em dia com o código.
-- Próximo passo: o Sergio convidar as primeiras pessoas (C-74). No próximo reinício do notebook, conferir o C-107.
-- Bloqueio: do Sergio: C-74 (convites) e C-121 (receitas com fotos que possam ser públicas).
+- Item: nenhum em andamento (o último foi o C-121, telas reais no README)
+- Situação: C-55a, C-121 e C-125 a C-128 fechados; o app publicado está em dia com o código.
+- Próximo passo: o Sergio convidar as primeiras pessoas (C-74); do Claude, a borda branca no botão de compartilhar (C-129). No próximo reinício do notebook, conferir o C-107.
+- Bloqueio: do Sergio: C-74 (convites).
 - Prazos: chave da API vence em 01/07/2027 (`docs/VENCIMENTOS.md`).
