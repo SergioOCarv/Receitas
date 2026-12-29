@@ -190,8 +190,8 @@ node scripts/gerar-icones.mjs                  # PNGs do ícone a partir de sist
 ## Onde paramos
 
 - Data: 2026-12-29
-- Item: C-128 (ler letra cursiva com o Sonnet)
-- Situação: publicado (`e1b669b`), em teste.
-- Próximo passo: o Sergio testar no celular com uma folha em letra cursiva; depois, fechar o C-128. No próximo reinício do notebook, conferir o C-107.
+- Item: nenhum em andamento (o último foi o C-128, leitura de letra cursiva)
+- Situação: C-125 a C-128 fechados, publicados e testados no celular.
+- Próximo passo: o Sergio escolher o próximo item do checklist. No próximo reinício do notebook, conferir o C-107.
 - Bloqueio: do Sergio: testar "Conferi" no celular; 2 fotos do C-55a em `pesquisa/privado/fotos` (tremida ou escura, direto da câmera), a conferir com o `conferir-ia.php`; C-74 (convidar as pessoas).
 - Prazos: chave da API vence em 01/07/2027.
