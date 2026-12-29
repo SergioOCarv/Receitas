@@ -43,6 +43,12 @@ class ReceitaPolicy
         return $this->editar($usuario, $receita);
     }
 
+    /** A foto da receita em letra cursiva é de todos do livro; no rascunho, só de quem edita (C-125). */
+    public function verOriginal(User $usuario, Receita $receita): Response
+    {
+        return $receita->situacao === Receita::PRONTA ? $this->ver($usuario, $receita) : $this->editar($usuario, $receita);
+    }
+
     public function apagar(User $usuario, Receita $receita): Response
     {
         return $this->editar($usuario, $receita);

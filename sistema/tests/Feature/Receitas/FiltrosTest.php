@@ -117,10 +117,28 @@ class FiltrosTest extends TestCase
         $this->lista(['tipo' => 'inventado'])->assertInertia(fn (Assert $pagina) => $pagina->where('filtros.tipo', ''));
     }
 
+    public function test_letra_cursiva_filtra_soma_e_so_mostra_o_chip_se_houver(): void
+    {
+        $this->receita('Pudim impresso', ['doce']);
+        $this->lista()->assertInertia(fn (Assert $pagina) => $pagina->where('chips.cursiva', false));
+
+        foreach ([['Pudim da Lúcia', ['doce'], null], ['Farofa da Lúcia', ['salgado'], $this->familia]] as [$titulo, $tipos, $livro]) {
+            $this->receita($titulo, $tipos, $livro)->forceFill(['letra_cursiva' => true])->save();
+        }
+        // De um livro de que ela não participa.
+        $this->receita('Alheia', [], Livro::factory()->compartilhado()->create())->forceFill(['letra_cursiva' => true])->save();
+
+        $this->assertAcha(['cursiva' => 1], ['Pudim da Lúcia', 'Farofa da Lúcia']);
+        $this->assertAcha(['cursiva' => 1, 'tipo' => 'doce'], ['Pudim da Lúcia']);
+        $this->assertAcha(['cursiva' => 1, 'busca' => 'farofa'], ['Farofa da Lúcia']);
+        $this->lista(['cursiva' => 1])->assertInertia(fn (Assert $pagina) => $pagina
+            ->where('chips.cursiva', true)->where('filtros.cursiva', true)->where('receitas.0.letraCursiva', true));
+    }
+
     public function test_devolve_os_filtros_aplicados(): void
     {
         $this->lista(['tipo' => 'doce', 'favoritas' => 1])->assertInertia(fn (Assert $pagina) => $pagina
-            ->where('filtros', ['busca' => '', 'tipo' => 'doce', 'favoritas' => true, 'rascunhos' => false, 'livro' => null]));
+            ->where('filtros', ['busca' => '', 'tipo' => 'doce', 'favoritas' => true, 'rascunhos' => false, 'cursiva' => false, 'livro' => null]));
     }
 
     /** P50: só os tipos com receita nos livros visíveis, na ordem da lista fixa. */

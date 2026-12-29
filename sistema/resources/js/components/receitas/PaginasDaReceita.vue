@@ -7,13 +7,20 @@ import { Check, LoaderCircle, X } from 'lucide-vue-next';
 import { DialogClose, DialogContent, DialogPortal, DialogRoot, DialogTitle } from 'radix-vue';
 import { computed, ref, watch } from 'vue';
 
-const props = defineProps<{ paginas: string[]; receita: ReceitaCompleta; enviando: boolean }>();
+const props = defineProps<{
+    paginas: string[];
+    receita: ReceitaCompleta;
+    /** Esperando a resposta do "Conferi". */
+    enviando?: boolean;
+    /** A foto da receita em letra cursiva (C-125): ocupa a tela toda, sem o que foi digitado e sem "Conferi". */
+    soAFoto?: boolean;
+}>();
 
 defineEmits<{ conferi: [] }>();
 
 const aberta = defineModel<boolean>('aberta', { required: true });
 
-const temTexto = computed(() => props.receita.ingredientes.length > 0 || props.receita.passos.length > 0);
+const temTexto = computed(() => !props.soAFoto && (props.receita.ingredientes.length > 0 || props.receita.passos.length > 0));
 const atual = ref(0);
 /** A página aproximada; tocar de novo afasta. */
 const ampliada = ref<number | null>(null);
@@ -73,7 +80,7 @@ const dica = computed(() =>
                     </div>
                 </div>
 
-                <div v-if="receita.conferir" class="flex-none border-t border-bb-divisoria">
+                <div v-if="receita.conferir && !soAFoto" class="flex-none border-t border-bb-divisoria">
                     <div class="mx-auto w-full max-w-[520px] px-[18px] pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
                         <button
                             type="button"

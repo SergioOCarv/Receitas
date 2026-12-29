@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FotoOriginal;
 use App\Models\PaginaDoPedido;
 use App\Models\Receita;
 use Illuminate\Http\RedirectResponse;
@@ -16,10 +17,23 @@ class ConferenciaController extends Controller
     {
         abort_unless($receita->pedido_id !== null && (int) $pagina->pedido_id === (int) $receita->pedido_id && $pagina->pronta(), 404);
 
-        $disco = Storage::disk('local');
-        abort_unless($disco->exists($pagina->arquivo), 404);
+        return $this->foto($pagina->arquivo);
+    }
 
-        return $disco->response($pagina->arquivo, null, [
+    /** A foto da receita em letra cursiva (C-125). */
+    public function original(Receita $receita, FotoOriginal $foto): StreamedResponse
+    {
+        abort_unless((int) $foto->receita_id === (int) $receita->id, 404);
+
+        return $this->foto($foto->arquivo);
+    }
+
+    private function foto(string $arquivo): StreamedResponse
+    {
+        $disco = Storage::disk('local');
+        abort_unless($disco->exists($arquivo), 404);
+
+        return $disco->response($arquivo, null, [
             'Content-Type' => 'image/jpeg',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',

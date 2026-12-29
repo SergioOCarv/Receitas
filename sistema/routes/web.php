@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
         Route::post('copiar', 'copiar')->can('ver', 'receita')->name('receitas.copiar');
         Route::post('ler-de-novo', [ImportacaoController::class, 'lerDeNovo'])->can('editar', 'receita')->name('receitas.ler-de-novo');
         Route::get('paginas/{pagina}', [ConferenciaController::class, 'pagina'])->can('conferir', 'receita')->name('receitas.pagina');
+        Route::get('originais/{foto}', [ConferenciaController::class, 'original'])->can('verOriginal', 'receita')->name('receitas.original');
         Route::post('conferir', [ConferenciaController::class, 'conferir'])->can('conferir', 'receita')->name('receitas.conferir');
         Route::post('tirar-do-livro', 'tirarDoLivro')->can('tirarDoLivro', 'receita')->name('receitas.tirar-do-livro');
     });

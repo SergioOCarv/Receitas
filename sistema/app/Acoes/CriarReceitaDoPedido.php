@@ -23,7 +23,8 @@ class CriarReceitaDoPedido
     /** Até 3 receitas por envio (P59). O que foi lido de uma página incompleta entra no rascunho. */
     public function dasFotos(PedidoDeImportacao $pedido, LeituraDePaginas $leitura): void
     {
-        $this->gravar($pedido, $leitura->situacao === LeituraDePaginas::OK ? null : $leitura->explicacao, $leitura->receitas ?: [null]);
+        $this->gravar($pedido, $leitura->situacao === LeituraDePaginas::OK ? null : $leitura->explicacao, $leitura->receitas ?: [null],
+            manuscrita: $leitura->situacao === LeituraDePaginas::MANUSCRITA);
     }
 
     /** @param  ?array{foto: string, miniatura: string}  $capa */
@@ -36,9 +37,9 @@ class CriarReceitaDoPedido
      * @param  ?string  $motivo  nulo quando a leitura deu certo; com ele, vira rascunho
      * @param  non-empty-list<?ReceitaExtraida>  $extraidas  nula = nada foi lido
      */
-    private function gravar(PedidoDeImportacao $pedido, ?string $motivo, array $extraidas, ?array $capa = null): void
+    private function gravar(PedidoDeImportacao $pedido, ?string $motivo, array $extraidas, ?array $capa = null, bool $manuscrita = false): void
     {
-        $receita = DB::transaction(function () use ($pedido, $motivo, $extraidas) {
+        $receita = DB::transaction(function () use ($pedido, $motivo, $extraidas, $manuscrita) {
             // A leitura demora: nesse tempo a pessoa pode ter excluído a conta ou saído do livro.
             $atual = PedidoDeImportacao::whereKey($pedido->id)->where('situacao', PedidoDeImportacao::LENDO)->lockForUpdate()->first();
             if (! $atual) {
@@ -53,9 +54,14 @@ class CriarReceitaDoPedido
                 return null;
             }
 
+            // A marca feita à mão no rascunho não sai com outra leitura.
+            if ($manuscrita && $rascunho) {
+                $rascunho->letra_cursiva = true;
+            }
+
             // A primeira preenche o rascunho, se houver; as outras são sempre novas.
             $livro = $atual->destino();
-            $primeira = $this->gravarUma($atual, $livro, $rascunho, $motivo, array_shift($extraidas));
+            $primeira = $this->gravarUma($atual, $livro, $rascunho, $motivo, array_shift($extraidas), $manuscrita);
             foreach ($extraidas as $extraida) {
                 $this->gravarUma($atual, $livro, null, $motivo, $extraida);
             }
@@ -70,7 +76,7 @@ class CriarReceitaDoPedido
         }
     }
 
-    private function gravarUma(PedidoDeImportacao $pedido, Livro $livro, ?Receita $rascunho, ?string $motivo, ?ReceitaExtraida $extraida): Receita
+    private function gravarUma(PedidoDeImportacao $pedido, Livro $livro, ?Receita $rascunho, ?string $motivo, ?ReceitaExtraida $extraida, bool $manuscrita = false): Receita
     {
         $dados = $extraida?->dados() ?? ['titulo' => $pedido->nomeProvisorio()];
         if ($rascunho) {
@@ -81,6 +87,7 @@ class CriarReceitaDoPedido
             'livro_id' => $livro->id,
             'autor_id' => $pedido->user_id,
             'pedido_id' => $pedido->id,
+            'letra_cursiva' => $manuscrita,
         ]);
         $receita->forceFill([
             'situacao' => $motivo === null ? Receita::PRONTA : Receita::RASCUNHO,

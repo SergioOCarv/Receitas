@@ -76,6 +76,7 @@ class EditarReceitaTest extends TestCase
                     'ingredientes' => "3 cenouras\n2 xícaras de açúcar\n3 ovos",
                     'passos' => "Bata tudo no liquidificador.\nAsse por 40 minutos.",
                     'foto' => Storage::disk('public')->url('receitas/1-abc.jpg'),
+                    'letraCursiva' => null,
                 ]));
     }
 

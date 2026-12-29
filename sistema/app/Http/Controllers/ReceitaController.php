@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Acoes\CopiarReceita;
+use App\Acoes\GuardarFotosOriginais;
 use App\Acoes\SalvarFotoReceita;
 use App\Acoes\SalvarReceita;
 use App\Consultas\Leituras;
 use App\Consultas\ListaDeReceitas;
 use App\Http\Requests\ReceitaRequest;
+use App\Models\FotoOriginal;
 use App\Models\Livro;
 use App\Models\PaginaDoPedido;
 use App\Models\PedidoDeImportacao;
@@ -65,7 +67,7 @@ class ReceitaController extends Controller
      * livro de que a pessoa não participa, é ignorado.
      *
      * @param  list<array{id: int, nome: string}>  $livros  os da pessoa
-     * @return array{busca: string, tipo: string, favoritas: bool, rascunhos: bool, livro: ?int}
+     * @return array{busca: string, tipo: string, favoritas: bool, rascunhos: bool, cursiva: bool, livro: ?int}
      */
     private function filtrosDaLista(Request $request, array $livros): array
     {
@@ -77,6 +79,7 @@ class ReceitaController extends Controller
             'tipo' => is_string($tipo) && isset(Tipos::TODOS[$tipo]) ? $tipo : '',
             'favoritas' => $request->boolean('favoritas'),
             'rascunhos' => $request->boolean('rascunhos'),
+            'cursiva' => $request->boolean('cursiva'),
             'livro' => LivroDaPessoa::doEndereco($request, $livros),
         ];
     }
@@ -181,6 +184,7 @@ class ReceitaController extends Controller
                 // Lida de uma foto e ainda não conferida (P58). No rascunho, espera a pessoa completar.
                 'conferir' => $receita->a_conferir && $receita->situacao === Receita::PRONTA ? $receita->duvidas ?? ['titulo' => false, 'trechos' => []] : null,
                 'preparoIncompleto' => $receita->preparo_incompleto && $receita->situacao === Receita::PRONTA,
+                'letraCursiva' => $receita->letra_cursiva,
                 'tipos' => $this->tiposDe($receita),
                 'ingredientes' => $receita->ingredientes->pluck('texto')->all(),
                 'passos' => $receita->passos->pluck('texto')->all(),
@@ -192,6 +196,8 @@ class ReceitaController extends Controller
                 'tirarDoLivro' => Gate::allows('tirarDoLivro', $receita),
             ],
             'paginas' => Gate::allows('conferir', $receita) ? $this->paginasDe($receita) : [],
+            'originais' => $receita->letra_cursiva && Gate::allows('verOriginal', $receita)
+                ? $receita->fotosOriginais->map(fn (FotoOriginal $foto) => route('receitas.original', [$receita, $foto]))->all() : [],
             // Vazio esconde "Mover para outro livro".
             'livrosParaMover' => $this->livrosParaMover($request->user(), $receita, $livros),
             // Todos os da pessoa, para "Copiar para um livro meu".
@@ -275,12 +281,14 @@ class ReceitaController extends Controller
                 'ingredientes' => PartesDosIngredientes::paraFormulario($receita->ingredientes->pluck('texto')),
                 'passos' => $receita->passos->pluck('texto')->implode("\n"),
                 'foto' => $receita->foto ? Storage::disk('public')->url($receita->foto) : null,
+                // Nulo esconde a opção: não há foto da página para guardar.
+                'letraCursiva' => $receita->letra_cursiva || $receita->temFotoOriginal() ? $receita->letra_cursiva : null,
             ],
         ]);
     }
 
     /** Uma foto nova troca a atual; sem foto nova, `tirar_foto` a apaga. */
-    public function update(ReceitaRequest $request, Receita $receita, SalvarReceita $salvar, SalvarFotoReceita $salvarFoto): RedirectResponse
+    public function update(ReceitaRequest $request, Receita $receita, SalvarReceita $salvar, SalvarFotoReceita $salvarFoto, GuardarFotosOriginais $originais): RedirectResponse
     {
         $foto = $request->hasFile('foto') ? $salvarFoto->preparar($request->file('foto')) : null;
 
@@ -289,7 +297,14 @@ class ReceitaController extends Controller
             $this->definirSituacao($receita, $request->boolean('rascunho'));
         }
         $receita->forceFill(['preparo_incompleto' => false]); // a pessoa viu os passos no formulário
-        $salvar->executar($receita, $request->validated());
+        if ($request->has('letra_cursiva')) {
+            // Sem foto da página não há o que guardar: só dá para desmarcar.
+            $receita->letra_cursiva = $request->boolean('letra_cursiva') && ($receita->letra_cursiva || $receita->temFotoOriginal());
+        }
+        DB::transaction(function () use ($salvar, $originais, $receita, $request) {
+            $salvar->executar($receita, $request->validated());
+            $originais->acompanhar($receita);
+        });
 
         if ($foto) {
             $salvarFoto->gravar($receita, $foto);
@@ -345,6 +360,7 @@ class ReceitaController extends Controller
             'id' => $receita->id,
             'titulo' => $receita->titulo,
             'rascunho' => $receita->situacao === Receita::RASCUNHO,
+            'letraCursiva' => $receita->letra_cursiva,
             'favorita' => (bool) $receita->favorita,
             'miniatura' => $receita->foto_miniatura ? Storage::disk('public')->url($receita->foto_miniatura) : null,
             'tipos' => $this->tiposDe($receita),

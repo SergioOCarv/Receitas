@@ -18,6 +18,8 @@ export interface ReceitaNoFormulario {
     ingredientes: string;
     passos: string;
     foto: string | null;
+    /** Nulo: não há foto da página para guardar, e a opção não aparece (C-125). */
+    letraCursiva: boolean | null;
 }
 
 export interface ReceitaCompleta {
@@ -40,6 +42,8 @@ export interface ReceitaCompleta {
     conferir: { titulo: boolean; trechos: string[] } | null;
     /** O link só trazia parte dos passos (C-123). */
     preparoIncompleto: boolean;
+    /** Manuscrita, guardada com a foto (C-125). */
+    letraCursiva: boolean;
     tipos: TipoDaReceita[];
     /** Os de uma parte vêm como "[Creme] 3 gemas"; quem agrupa é o lib/partes.ts. */
     ingredientes: string[];
@@ -53,6 +57,7 @@ export interface ItemDaLista {
     rascunho: boolean;
     favorita: boolean;
     miniatura: string | null;
+    letraCursiva: boolean;
     tipos: TipoDaReceita[];
 }
 
@@ -61,6 +66,7 @@ export interface FiltrosDeChip {
     tipo: string;
     favoritas: boolean;
     rascunhos: boolean;
+    cursiva: boolean;
 }
 
 /** Um livro no seletor da lista (passo 41). O pessoal vem com o nome "Meu livro". */

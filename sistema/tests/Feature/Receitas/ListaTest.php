@@ -84,6 +84,7 @@ class ListaTest extends TestCase
                 ->where('rascunho', true)
                 ->where('favorita', true)
                 ->where('miniatura', null)
+                ->where('letraCursiva', false)
                 ->where('tipos', [['slug' => 'doce', 'nome' => 'Doce'], ['slug' => 'assado', 'nome' => 'Assado']])));
     }
 

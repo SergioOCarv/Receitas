@@ -29,6 +29,8 @@ const form = useForm({
     ingredientes: props.receita?.ingredientes ?? '',
     passos: props.receita?.passos ?? '',
     link_origem: props.receita?.linkOrigem ?? '',
+    // Nulo: não há foto da página, e o campo nem vai.
+    ...(props.receita && props.receita.letraCursiva !== null ? { letra_cursiva: props.receita.letraCursiva } : {}),
     ...(props.receita ? {} : { livro_id: props.livroInicial ?? null }),
 });
 
@@ -83,6 +85,10 @@ function alternarTipo(slug: string) {
     form.tipos = form.tipos.includes(slug) ? form.tipos.filter((s) => s !== slug) : [...form.tipos, slug];
     form.clearErrors(...(Object.keys(form.errors).filter((campo) => campo.startsWith('tipos')) as never[]));
 }
+
+const avisoSemCursiva = props.receita?.letraCursiva
+    ? 'Ao salvar como receita, a foto original será apagada.'
+    : 'Marque se a receita foi escrita à mão e você quer guardar a foto dela.';
 
 const formulario = ref<HTMLFormElement | null>(null);
 
@@ -172,6 +178,17 @@ const botaoDaFoto = 'flex h-11 items-center justify-center gap-2 rounded-xl bg-b
                         </button>
                     </template>
                     <InputError :message="form.errors.foto" />
+                </div>
+
+                <div v-if="form.letra_cursiva !== undefined" class="grid gap-2">
+                    <label class="flex items-center gap-3 rounded-xl bg-bb-campo px-4 py-3">
+                        <input id="letra_cursiva" v-model="form.letra_cursiva" type="checkbox" class="h-5 w-5 flex-none accent-bb-laranja" aria-describedby="dica-da-cursiva" />
+                        <span class="text-[15px] font-bold leading-snug">Letra cursiva (guardar a foto original)</span>
+                    </label>
+                    <p id="dica-da-cursiva" role="status" class="text-[13px] leading-snug text-bb-texto-suave">
+                        {{ form.letra_cursiva ? 'A foto fica no botão “Ver a receita original”, para todos do livro.' : avisoSemCursiva }}
+                    </p>
+                    <InputError :message="form.errors.letra_cursiva" />
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">

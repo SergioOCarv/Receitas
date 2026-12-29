@@ -21,7 +21,7 @@ const props = defineProps<{
     proxima: number | null;
     filtros: FiltrosDeChip & { busca: string; livro: number | null };
     livros: LivroDaLista[];
-    chips: { tipos: TipoDaReceita[]; rascunhos: number };
+    chips: { tipos: TipoDaReceita[]; rascunhos: number; cursiva: boolean };
     /** "Ana pôs você no livro Família.": o servidor manda cada um uma vez só. */
     avisos: string[];
     /** Quantos envios do Compartilhar ainda estão virando receita. */
@@ -51,8 +51,8 @@ const livro = ref(props.filtros.livro);
 let enviada = props.filtros.busca;
 let espera: ReturnType<typeof setTimeout> | undefined;
 
-function soOsChips({ tipo, favoritas, rascunhos }: FiltrosDeChip): FiltrosDeChip {
-    return { tipo, favoritas, rascunhos };
+function soOsChips({ tipo, favoritas, rascunhos, cursiva }: FiltrosDeChip): FiltrosDeChip {
+    return { tipo, favoritas, rascunhos, cursiva };
 }
 
 // Uma visita comum (não parcial), que traz a lista inteira; só o "Ver mais" emenda.
@@ -60,7 +60,7 @@ function filtrar() {
     clearTimeout(espera);
     if (barrado(RECADO_DA_BUSCA)) return;
     enviada = busca.value.trim();
-    const { tipo, favoritas, rascunhos } = chips.value;
+    const { tipo, favoritas, rascunhos, cursiva } = chips.value;
     router.get(
         route('receitas.index'),
         {
@@ -69,6 +69,7 @@ function filtrar() {
             ...(tipo && { tipo }),
             ...(favoritas && { favoritas: 1 }),
             ...(rascunhos && { rascunhos: 1 }),
+            ...(cursiva && { cursiva: 1 }),
         },
         {
             preserveState: true,
@@ -137,7 +138,7 @@ function limparBusca() {
 
 function verTodas() {
     busca.value = '';
-    mudarChips({ tipo: '', favoritas: false, rascunhos: false });
+    mudarChips({ tipo: '', favoritas: false, rascunhos: false, cursiva: false });
 }
 
 // Enquanto houver envio sendo lido, pergunta de tempos em tempos só o número; quando um termina, traz a lista.
@@ -162,7 +163,7 @@ watch(
     (novos) => avisosNaTela.value.push(...novos.filter((novo) => !avisosNaTela.value.includes(novo))),
 );
 
-const temChip = computed(() => !!(props.filtros.tipo || props.filtros.favoritas || props.filtros.rascunhos));
+const temChip = computed(() => !!(props.filtros.tipo || props.filtros.favoritas || props.filtros.rascunhos || props.filtros.cursiva));
 
 // Quem ainda não tem receita nenhuma vê o convite para criar, sem busca, seletor nem chips.
 const semNenhumaReceita = computed(() => props.receitas.length === 0 && props.filtros.busca === '' && !temChip.value && !props.filtros.livro);
@@ -198,7 +199,7 @@ function desfazerApagar(id: number) {
                 <CampoDeBusca :model-value="busca" @update:model-value="esperarEBuscar" @buscar="buscar" />
             </div>
             <SeletorDeLivro v-if="livros.length > 1" :livros="livros" :escolhido="livro" @escolher="mudarLivro" />
-            <ChipsDeFiltro :tipos="props.chips.tipos" :rascunhos="props.chips.rascunhos" :filtros="chips" @mudar="mudarChips" />
+            <ChipsDeFiltro :tipos="props.chips.tipos" :rascunhos="props.chips.rascunhos" :cursiva="props.chips.cursiva" :filtros="chips" @mudar="mudarChips" />
         </PrecisaDeInternet>
 
         <div v-if="semNenhumaReceita" class="flex flex-col items-center px-8 pt-[18vh] text-center">

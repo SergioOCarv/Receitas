@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -42,8 +43,11 @@ class Receita extends Model
 
     protected function casts(): array
     {
-        return ['a_conferir' => 'boolean', 'duvidas' => 'array', 'preparo_incompleto' => 'boolean'];
+        return ['a_conferir' => 'boolean', 'duvidas' => 'array', 'preparo_incompleto' => 'boolean', 'letra_cursiva' => 'boolean'];
     }
+
+    /** @var list<string> fotos originais a tirar do disco depois do forceDelete, que as leva do banco */
+    private array $originaisApagadas = [];
 
     /** O `titulo_busca` acompanha o título, por qualquer caminho que a receita seja gravada. */
     protected static function booted(): void
@@ -55,7 +59,13 @@ class Receita extends Model
             }
         });
 
-        static::forceDeleted(fn (Receita $receita) => $receita->pedido?->apagarPaginasSemUso());
+        static::forceDeleting(function (Receita $receita) {
+            $receita->originaisApagadas = $receita->fotosOriginais()->pluck('arquivo')->all();
+        });
+        static::forceDeleted(function (Receita $receita) {
+            $receita->pedido?->apagarPaginasSemUso();
+            DB::afterCommit(fn () => Storage::disk('local')->delete($receita->originaisApagadas));
+        });
     }
 
     public function livro(): BelongsTo
@@ -89,6 +99,18 @@ class Receita extends Model
             && $this->link_origem === $this->pedido->link
             && ($this->pedido->origem !== 'foto' || $this->pedido->paginas()->exists()) // a foto já pode ter sido apagada
             && $this->esperaLeitura();
+    }
+
+    /** Só na receita em letra cursiva (C-125). */
+    public function fotosOriginais(): HasMany
+    {
+        return $this->hasMany(FotoOriginal::class)->orderBy('ordem');
+    }
+
+    /** Tem de onde guardar a foto original: as páginas do envio ou as que já são dela. */
+    public function temFotoOriginal(): bool
+    {
+        return $this->fotosOriginais()->exists() || ($this->pedido?->paginas->contains->pronta() ?? false);
     }
 
     public function ingredientes(): HasMany

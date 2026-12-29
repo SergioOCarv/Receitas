@@ -1,9 +1,10 @@
 <?php
 
 // Envios do Compartilhar do usuário de teste, sem internet nem IA, para o capturar-rascunho.mjs (só no banco de TESTES).
-// Uso: scripts/dc.sh php ../scripts/leituras-de-teste.php criar|terminar|limites
+// Uso: scripts/dc.sh php ../scripts/leituras-de-teste.php criar|terminar|cursiva|limites
 //      criar: um rascunho cuja leitura falhou e um link ainda sendo lido. terminar: conclui o que estiver sendo lido,
 //      links e fotos (as fotos são mandadas pela tela: ver capturar-conferir.mjs).
+//      cursiva: como terminar, mas a foto é de uma receita manuscrita (ver capturar-letra-cursiva.mjs).
 //      limites: dois rascunhos, um parado pela cota do dia e outro pelo teto do mês; mostra os endereços.
 // Antes: usuario-teste.php criar e receitas-de-teste.php criar (que também apaga o que este cria).
 require __DIR__.'/../sistema/vendor/autoload.php';
@@ -60,6 +61,11 @@ if (($argv[1] ?? '') === 'criar') {
         $pedido->forceFill(['situacao' => 'lendo'])->save();
         if ($pedido->origem === 'foto') {
             $pedido->paginas->each(fn ($pagina) => app(App\Acoes\PrepararPagina::class)->executar($pagina));
+            if (($argv[1] ?? '') === 'cursiva') {
+                $criar->dasFotos($pedido, App\Ia\LeituraDePaginas::daResposta(['situacao' => 'manuscrita', 'explicacao' => 'A receita está escrita à mão, e o app ainda não lê letra cursiva.', 'receitas' => []]));
+
+                continue;
+            }
             $criar->dasFotos($pedido, App\Ia\LeituraDePaginas::daResposta(['situacao' => 'ok', 'explicacao' => '', 'receitas' => [[
                 'titulo' => 'Bolo de fubá', 'titulo_deduzido' => true, 'descricao' => 'Bolo simples de fubá.', 'porcoes' => '10 fatias', 'tempo' => '50 min',
                 'ingredientes' => ['3 ovos', '2 xícaras de fubá', '1 xícara de açúcar', '½ xícara de óleo', '1 copo de leite'],

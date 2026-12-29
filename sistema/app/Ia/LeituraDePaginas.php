@@ -11,12 +11,15 @@ final readonly class LeituraDePaginas
 
     public const INCOMPLETA = 'incompleta';
 
+    /** Escrita à mão: o app não lê, e a foto original fica com a receita (C-125). */
+    public const MANUSCRITA = 'manuscrita';
+
     /** Cada situação, com o motivo do rascunho para quando a IA não explicar. */
     private const SITUACOES = [
         self::OK => '',
         self::INCOMPLETA => 'A receita está incompleta na foto.',
         'ilegivel' => 'Não deu para ler a foto. Tire outra, com boa luz e mais perto da página.',
-        'manuscrita' => 'O app ainda não lê receitas escritas à mão.',
+        self::MANUSCRITA => 'O app ainda não lê receitas escritas à mão.',
         'sem_receita' => 'O app não achou uma receita nessa foto.',
     ];
 

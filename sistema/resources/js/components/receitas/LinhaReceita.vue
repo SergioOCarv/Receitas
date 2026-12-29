@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Uma linha da lista (protótipo C): foto quadrada de 68 px, título, estrela e etiquetas.
 import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
+import EtiquetaCursiva from '@/components/receitas/EtiquetaCursiva.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import type { ItemDaLista } from '@/types/receitas';
 import { Link } from '@inertiajs/vue3';
@@ -29,6 +30,7 @@ defineProps<{
                     Rascunho
                 </span>
                 <EtiquetaTipo v-for="tipo in receita.tipos" :key="tipo.slug" :slug="tipo.slug" :nome="tipo.nome" />
+                <EtiquetaCursiva v-if="receita.letraCursiva" />
             </span>
         </span>
     </component>

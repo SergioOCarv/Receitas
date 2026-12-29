@@ -8,6 +8,7 @@ import CapaSemFoto from '@/components/receitas/CapaSemFoto.vue';
 import FolhaDeLivros from '@/components/livros/FolhaDeLivros.vue';
 import FolhaTirarDoLivro from '@/components/receitas/FolhaTirarDoLivro.vue';
 import PrecisaDeInternet from '@/components/PrecisaDeInternet.vue';
+import EtiquetaCursiva from '@/components/receitas/EtiquetaCursiva.vue';
 import EtiquetaTipo from '@/components/receitas/EtiquetaTipo.vue';
 import PaginasDaReceita from '@/components/receitas/PaginasDaReceita.vue';
 import IconeRendimento from '@/components/receitas/IconeRendimento.vue';
@@ -30,6 +31,8 @@ const props = defineProps<{
     pode: { editar: boolean; lerDeNovo: boolean; apagar: boolean; tirarDoLivro: boolean };
     /** Fotos das páginas de que ela foi lida; só para quem pode editar. */
     paginas: string[];
+    /** Fotos da receita em letra cursiva, para todos do livro (C-125). */
+    originais: string[];
     /** Vazio: não é o autor, ou só tem um livro. */
     livrosParaMover: LivroDaLista[];
     /** Todos os livros da pessoa, para copiar. */
@@ -58,6 +61,7 @@ watch(
 
 // "Conferi" (passo 56b): o aviso some e as fotos das páginas são apagadas.
 const vendoPaginas = ref(false);
+const vendoOriginal = ref(false);
 const formConferir = useForm({});
 function conferir() {
     formConferir.post(route('receitas.conferir', props.receita.id), {
@@ -240,6 +244,7 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                         Rascunho
                     </span>
                     <EtiquetaTipo v-for="tipo in receita.tipos" :key="tipo.slug" :slug="tipo.slug" :nome="tipo.nome" />
+                    <EtiquetaCursiva v-if="receita.letraCursiva" />
                 </div>
 
                 <section
@@ -325,14 +330,20 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
                     </ol>
                 </template>
 
+                <!-- A cópia guardada no celular antes do C-125 não tem `originais`. -->
+                <PrecisaDeInternet v-if="originais?.length" class="mt-6">
+                    <button type="button" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-bb-campo text-[15px] font-bold" @click="vendoOriginal = true">
+                        <FileText class="h-[18px] w-[18px]" aria-hidden="true" /> Ver a receita original
+                    </button>
+                </PrecisaDeInternet>
                 <a
                     v-if="receita.linkOrigem"
                     :href="receita.linkOrigem"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="mt-6 flex h-12 w-full items-center justify-center rounded-xl bg-bb-campo text-[15px] font-bold"
+                    class="flex h-12 w-full items-center justify-center rounded-xl bg-bb-campo text-[15px] font-bold" :class="originais?.length ? 'mt-2.5' : 'mt-6'"
                 >
-                    Ver a receita original
+                    {{ originais?.length ? 'Abrir o link da receita' : 'Ver a receita original' }}
                 </a>
             </div>
         </article>
@@ -363,6 +374,7 @@ const itemDoMenu = 'h-11 cursor-pointer gap-3 rounded-lg px-3 text-[15px] font-m
             :enviando="formConferir.processing"
             @conferi="conferir"
         />
+        <PaginasDaReceita v-if="originais?.length" v-model:aberta="vendoOriginal" :paginas="originais" :receita="receita" so-a-foto />
         <FolhaTirarDoLivro v-if="pode.tirarDoLivro && receita.autor" v-model:aberta="tirando" :receita-id="receita.id" :autor="receita.autor" />
     </div>
 </template>

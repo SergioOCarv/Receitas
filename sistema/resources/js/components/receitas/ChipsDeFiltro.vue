@@ -1,13 +1,16 @@
 <script setup lang="ts">
-// Chips de filtro da lista (passo 40). Um tipo por vez; "Favoritas" e "Rascunhos" somam (P49).
+// Chips de filtro da lista (passo 40). Um tipo por vez; "Favoritas", "Rascunhos" e "Letra cursiva" somam (P49).
 import { corDoTipo } from '@/lib/tipos';
 import type { FiltrosDeChip, TipoDaReceita } from '@/types/receitas';
-import { onMounted, ref } from 'vue';
+import { PenLine } from 'lucide-vue-next';
+import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps<{
     tipos: TipoDaReceita[];
     /** Quantos rascunhos existem. */
     rascunhos: number;
+    /** Há receita em letra cursiva (C-125). */
+    cursiva: boolean;
     filtros: FiltrosDeChip;
 }>();
 
@@ -18,7 +21,7 @@ const faixa = ref<HTMLElement>();
 // Ao abrir a lista já filtrada, o chip ativo do fim da faixa precisa aparecer. A conta é
 // refeita quando as fontes chegam, porque elas alargam os chips.
 function mostrarAtivo() {
-    const ativo = faixa.value?.querySelector<HTMLElement>('[data-tipo][aria-pressed="true"]');
+    const ativo = faixa.value?.querySelector<HTMLElement>('[data-rolar][aria-pressed="true"]');
     if (faixa.value && ativo) {
         faixa.value.scrollLeft = ativo.offsetLeft - (faixa.value.clientWidth - ativo.offsetWidth) / 2;
     }
@@ -28,6 +31,8 @@ onMounted(() => {
     mostrarAtivo();
     document.fonts?.ready.then(mostrarAtivo);
 });
+
+const semFiltro = computed(() => !props.filtros.tipo && !props.filtros.favoritas && !props.filtros.rascunhos && !props.filtros.cursiva);
 
 const mudar = (parte: Partial<FiltrosDeChip>) => emit('mudar', { ...props.filtros, ...parte });
 
@@ -40,9 +45,9 @@ const cheio = 'border-bb-texto bg-bb-texto text-bb-fundo';
     <div ref="faixa" role="group" aria-label="Filtros" class="relative flex gap-[7px] overflow-x-auto px-[18px] py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
             type="button"
-            :class="[chip, !filtros.tipo && !filtros.favoritas && !filtros.rascunhos ? cheio : solto]"
-            :aria-pressed="!filtros.tipo && !filtros.favoritas && !filtros.rascunhos"
-            @click="emit('mudar', { tipo: '', favoritas: false, rascunhos: false })"
+            :class="[chip, semFiltro ? cheio : solto]"
+            :aria-pressed="semFiltro"
+            @click="emit('mudar', { tipo: '', favoritas: false, rascunhos: false, cursiva: false })"
         >
             Todas
         </button>
@@ -61,7 +66,7 @@ const cheio = 'border-bb-texto bg-bb-texto text-bb-fundo';
         <button
             v-for="tipo in tipos"
             :key="tipo.slug"
-            data-tipo
+            data-rolar
             type="button"
             :class="[chip, filtros.tipo === tipo.slug ? 'border-transparent text-white' : solto]"
             :style="filtros.tipo === tipo.slug ? { background: corDoTipo(tipo.slug) } : undefined"
@@ -70,6 +75,17 @@ const cheio = 'border-bb-texto bg-bb-texto text-bb-fundo';
         >
             <i class="h-[9px] w-[9px] rounded-full" :style="{ background: filtros.tipo === tipo.slug ? '#fff' : corDoTipo(tipo.slug) }" aria-hidden="true" />
             {{ tipo.nome }}
+        </button>
+        <!-- Sempre o último da faixa (pedido do Sergio). -->
+        <button
+            v-if="cursiva || filtros.cursiva"
+            data-rolar
+            type="button"
+            :class="[chip, filtros.cursiva ? cheio : solto]"
+            :aria-pressed="filtros.cursiva"
+            @click="mudar({ cursiva: !filtros.cursiva })"
+        >
+            <PenLine class="h-3.5 w-3.5" aria-hidden="true" /> Letra cursiva
         </button>
     </div>
 </template>

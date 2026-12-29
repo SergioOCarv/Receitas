@@ -22,7 +22,7 @@ final class ListaDeReceitas
     /**
      * Os filtros somam uns com os outros (P49).
      *
-     * @param  array{busca?: string, tipo?: string, favoritas?: bool, rascunhos?: bool, livro?: ?int}  $filtros
+     * @param  array{busca?: string, tipo?: string, favoritas?: bool, rascunhos?: bool, cursiva?: bool, livro?: ?int}  $filtros
      */
     public function para(User $usuario, array $filtros): Builder
     {
@@ -42,6 +42,9 @@ final class ListaDeReceitas
         }
         if ($filtros['rascunhos'] ?? false) {
             $consulta->where('situacao', Receita::RASCUNHO);
+        }
+        if ($filtros['cursiva'] ?? false) {
+            $consulta->where('letra_cursiva', true);
         }
 
         return $consulta;
@@ -66,9 +69,9 @@ final class ListaDeReceitas
 
     /**
      * O que há para filtrar: os tipos com alguma receita, na ordem da lista fixa (P50), e
-     * quantos rascunhos existem. Não muda com o que já está filtrado.
+     * quantos rascunhos existem e se há receita em letra cursiva. Não muda com o que já está filtrado.
      *
-     * @return array{tipos: list<array{slug: string, nome: string}>, rascunhos: int}
+     * @return array{tipos: list<array{slug: string, nome: string}>, rascunhos: int, cursiva: bool}
      */
     public function chips(User $usuario, ?int $livro = null): array
     {
@@ -79,6 +82,7 @@ final class ListaDeReceitas
         return [
             'tipos' => Tipo::query()->whereIn('id', $emUso)->orderBy('ordem')->get(['slug', 'nome'])->toArray(),
             'rascunhos' => $this->visiveis($usuario, $livro)->where('situacao', Receita::RASCUNHO)->count(),
+            'cursiva' => $this->visiveis($usuario, $livro)->where('letra_cursiva', true)->exists(),
         ];
     }
 

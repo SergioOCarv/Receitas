@@ -34,6 +34,7 @@ class ReceitaRequest extends FormRequest
             'foto' => ['nullable', ...LeitorDeImagem::regras()],
             'tirar_foto' => ['nullable', 'boolean'],
             'rascunho' => ['nullable', 'boolean'],
+            'letra_cursiva' => ['nullable', 'boolean'],
             // Só na receita nova; depois, o livro muda pelo "Mover".
             ...($this->routeIs('receitas.store') ? ['livro_id' => ['nullable', ...LivroDaPessoa::regras($this->user())]] : []),
         ];

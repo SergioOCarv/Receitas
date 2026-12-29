@@ -17,6 +17,8 @@ use Throwable;
  */
 class CopiarReceita
 {
+    public function __construct(private GuardarFotosOriginais $originais) {}
+
     public function executar(Receita $original, Livro $destino, User $quem): Receita
     {
         $criados = [];
@@ -39,6 +41,8 @@ class CopiarReceita
                 if ($original->foto) {
                     $copia->forceFill($this->copiarFoto($original, $copia, $criados))->save();
                 }
+
+                $this->originais->copiar($original, $copia); // por último: depois dela, nada mais pode falhar
 
                 return $copia;
             });
