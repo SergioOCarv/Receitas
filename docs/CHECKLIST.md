@@ -7,12 +7,13 @@ Cada item tem um código fixo, que não muda nem é reaproveitado. `C-01` a `C-9
 ## A fazer
 
 ### Fase 7 – Adicionar pelo Compartilhar
-- [ ] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, publicado em 2026-12-26; a foto enviada em 24/12 virou receita na produção; falta conferir com 3 fotos novas do Sergio: letra cursiva, tremida ou escura, e direto da câmera)
+- [ ] C-55a 🙋 Leitura de foto de página impressa (código pronto em `0e1d8a4`, publicado em 2026-12-26; a foto enviada em 24/12 virou receita na produção; letra cursiva testada pelo Sergio no app em 2026-12-29: avisou que não lê, como previsto; falta conferir com 2 fotos novas: tremida ou escura, e direto da câmera)
 
 ### Fase 11 – Backup, segurança e lançamento
 - [ ] C-74 🙋 Convidar as primeiras pessoas
 
 ### Fora do plano
+- [ ] C-125 Receitas em letra cursiva: guardar a foto original, marca e filtro (desenho em `docs/superpowers/specs/2026-12-29-letra-cursiva-design.md`, aguardando aprovação)
 - [ ] C-107 Conferir que o Funnel e os contêineres de produção voltam sozinhos depois de reiniciar o notebook (`tailscale funnel status`, `docker compose -p receitas-producao ps`)
 - [ ] C-121 Capturas reais no README, no lugar do protótipo (precisa de receitas com fotos de verdade que possam ser públicas)
 
